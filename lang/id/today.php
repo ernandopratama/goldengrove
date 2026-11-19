@@ -1,0 +1,36 @@
+<?php
+
+// Beranda "Hari ini" (FRONTEND_ARCHITECTURE §3: KPI hari ini, live court, tagihan belum lunas, reminder).
+return [
+    'title' => 'Hari ini',
+    'kpi' => [
+        'sessions' => 'Sesi hari ini',
+        'sessions_hint' => ':done selesai · :cancelled batal',
+        'free_now' => 'Court kosong sekarang',
+        'free_now_value' => ':free dari :total',
+        'remaining' => 'Sesi tersisa',
+        'remaining_hint' => 'Sampai pukul 22.00',
+        'approvals' => 'Menunggu approval',
+        'unpaid' => 'Belum lunas',
+        'unpaid_hint' => 'DP atau belum bayar, semua booking aktif',
+        'reminders' => 'Reminder besok',
+        'reminders_hint' => 'Belum dikirim',
+    ],
+    'live' => 'Court sekarang',
+    'chart_title' => 'Sesi berjalan per jam',
+    'chart_desc' => 'Jumlah sesi aktif pada setiap jam hari ini. Batang jam sekarang ditandai.',
+    'chart_tooltip' => 'Pukul :hour: :count sesi',
+    'chart_table' => 'Lihat sebagai tabel',
+    'col_hour' => 'Jam',
+    'col_sessions' => 'Sesi',
+    'now' => 'sekarang',
+    'next' => 'Berikutnya',
+    'next_empty' => 'Tidak ada sesi lagi hari ini.',
+    'unpaid_list' => 'Tagihan belum lunas',
+    'see_all' => 'Lihat semua',
+    'reminders_list' => 'Reminder untuk besok',
+    'reminders_note' => 'Dikirim manual lewat wa.me dan dicatat (D-023, BR-91).',
+    'send' => 'Kirim',
+    'send_label' => 'Kirim reminder WhatsApp ke :name',
+    'sent_prototype' => 'Prototipe: WhatsApp tidak dibuka.',
+];

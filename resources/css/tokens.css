@@ -1,0 +1,115 @@
+/*
+ * Token desain Golden Grove Society (D-036, docs/frontend/DESIGN_SYSTEM.md §2).
+ * Satu-satunya tempat nilai warna, font, radius, bayangan, gerak, dan z-index.
+ * Tema: <html data-theme="light|dark">. Atribut diset sebelum paint oleh skrip di layout
+ * (mengikuti preferensi sistem bila belum ada pilihan manual). Tanpa atribut = terang.
+ * Pasangan kontras diuji otomatis: tests/Unit/DesignTokenContrastTest.php.
+ */
+
+:root {
+    color-scheme: light;
+
+    /* Warna dasar dan merek (§2.1) */
+    --gg-bg: #F7F4EC;
+    --gg-surface: #FFFFFF;
+    --gg-surface-2: #E6EEDF;
+    --gg-text: #1B2A1F;
+    --gg-text-strong: #103816;
+    --gg-text-muted: #5B6B60;
+    --gg-border: #DDD8CA;
+    --gg-primary: #1F5A2A;
+    --gg-on-primary: #FFFFFF;
+    --gg-link: #2E7D3C;
+    --gg-accent: #9D4021;
+    --gg-accent-soft: #F4DDD3;
+    --gg-gold: #D9A441;
+    --gg-on-gold: #103816;
+
+    /* Warna semantik (§2.2) */
+    --gg-success: #2E7D3C;
+    --gg-warning-bg: #FBEFD0;
+    --gg-warning-text: #6B4600;
+    --gg-danger: #B3261E;
+    --gg-info: #2F6FA8;
+    --gg-neutral: #5B6B60;
+
+    /* Cincin fokus: kontras >= 3:1 terhadap latar (WCAG 2.2, 1.4.11) */
+    --gg-focus: #1F5A2A;
+
+    /* Tipografi (§2.4) */
+    --gg-font-display: 'Rubik Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --gg-font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --gg-font-script: 'Yellowtail', cursive;
+
+    /* Radius (§2.5) */
+    --gg-radius-sm: 6px;
+    --gg-radius-md: 10px;
+    --gg-radius-lg: 16px;
+    --gg-radius-xl: 24px;
+
+    /* Bayangan minimal; tema gelap memakai border (§2.5) */
+    --gg-shadow-sm: 0 1px 2px rgb(16 56 22 / 0.06);
+    --gg-shadow-md: 0 4px 16px rgb(16 56 22 / 0.08);
+
+    /* Gerak (D-046, emil-design-eng): hanya transform/opacity, tanpa ease-in */
+    --gg-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --gg-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --gg-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --gg-dur-press: 160ms;
+    --gg-dur-ui: 200ms;
+    --gg-dur-panel: 240ms;
+    --gg-dur-exit: 150ms;
+    --gg-press-scale: 0.97;
+    --gg-enter-scale: 0.95;
+    --gg-enter-shift: 8px;
+
+    /* Lapisan (ui-ux-pro-max: skala z-index tetap) */
+    --gg-z-sticky: 10;
+    --gg-z-dropdown: 20;
+    --gg-z-drawer: 30;
+    --gg-z-modal: 40;
+    --gg-z-toast: 50;
+
+    /* Target sentuh minimal (DESIGN_SYSTEM §3, ui-ux-pro-max touch-target-size) */
+    --gg-touch: 44px;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --gg-bg: #0E1F16;
+    --gg-surface: #15291F;
+    --gg-surface-2: #1D3527;
+    --gg-text: #E8F0E8;
+    --gg-text-strong: #FFFFFF;
+    --gg-text-muted: #9DB0A2;
+    --gg-border: rgb(255 255 255 / 0.10);
+    --gg-primary: #8FBF7F;
+    --gg-on-primary: #0E1F16;
+    --gg-link: #8FBF7F;
+    --gg-accent: #E08A63;
+    --gg-accent-soft: #3A2118;
+    --gg-gold: #D9A441;
+    --gg-on-gold: #103816;
+
+    --gg-success: #8FBF7F;
+    --gg-warning-bg: #3B2E10;
+    --gg-warning-text: #E3B04B;
+    --gg-danger: #F2877F;
+    --gg-info: #7FB2E0;
+    --gg-neutral: #9DB0A2;
+
+    --gg-focus: #8FBF7F;
+
+    --gg-shadow-sm: none;
+    --gg-shadow-md: none;
+}
+
+/* Gerak dikurangi: hilangkan perpindahan dan skala, transisi opacity tetap boleh */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --gg-press-scale: 1;
+        --gg-enter-scale: 1;
+        --gg-enter-shift: 0px;
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "laravel",
+      "runtimeExecutable": "composer",
+      "runtimeArgs": ["dev"],
+      "port": 8000
+    },
+    {
+      "name": "laravel-8010",
+      "url": "http://127.0.0.1:8010",
+      "port": 8010
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 560" width="360" height="560" role="img" aria-label="Contoh bukti transfer fiktif">
+  <!-- Gambar contoh untuk prototipe antrean approval. Data fiktif, bukan bukti bayar asli, tanpa nama bank. -->
+  <rect width="360" height="560" rx="18" fill="#FFFFFF"/>
+  <rect x="0.5" y="0.5" width="359" height="559" rx="17.5" fill="none" stroke="#DDD8CA"/>
+  <rect x="24" y="24" width="312" height="44" rx="10" fill="#E6EEDF"/>
+  <text x="180" y="52" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#103816">CONTOH — BUKAN BUKTI ASLI</text>
+  <circle cx="180" cy="128" r="30" fill="#E6EEDF"/>
+  <path d="M166 128l10 10 20-20" fill="none" stroke="#2E7D3C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="180" y="190" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" fill="#5B6B60">Transfer berhasil</text>
+  <text x="180" y="228" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#1B2A1F">Rp 375.000</text>
+  <g font-family="Inter, Arial, sans-serif" font-size="14">
+    <text x="32" y="290" fill="#5B6B60">Tanggal</text><text x="328" y="290" text-anchor="end" fill="#1B2A1F">19 Nov 2026 · 10.12</text>
+    <text x="32" y="326" fill="#5B6B60">Dari</text><text x="328" y="326" text-anchor="end" fill="#1B2A1F">NAMA PENGIRIM</text>
+    <text x="32" y="362" fill="#5B6B60">Ke</text><text x="328" y="362" text-anchor="end" fill="#1B2A1F">REKENING TUJUAN</text>
+    <text x="32" y="398" fill="#5B6B60">Berita</text><text x="328" y="398" text-anchor="end" fill="#1B2A1F">RQ7M2KXA</text>
+    <text x="32" y="434" fill="#5B6B60">No. referensi</text><text x="328" y="434" text-anchor="end" fill="#1B2A1F">000000000000</text>
+  </g>
+  <line x1="32" y1="470" x2="328" y2="470" stroke="#DDD8CA" stroke-dasharray="6 6"/>
+  <text x="180" y="510" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" fill="#5B6B60">Data fiktif untuk prototipe Golden Grove Society</text>
+</svg>

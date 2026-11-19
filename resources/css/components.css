@@ -1,0 +1,426 @@
+/*
+ * Gaya komponen yang tidak praktis ditulis sebagai utilitas. Semua nilai dari tokens.css.
+ * Aturan gerak (DESIGN_SYSTEM §2.6): hanya transform/opacity, easing kustom, keluar lebih cepat dari masuk.
+ */
+@layer components {
+    /* Umpan balik tekan (emil-design-eng: scale 0.97 saat :active) */
+    .gg-press {
+        transition:
+            transform var(--gg-dur-press) var(--gg-ease-out),
+            background-color 150ms ease,
+            filter 150ms ease;
+        touch-action: manipulation;
+    }
+    .gg-press:active:not(:disabled) {
+        transform: scale(var(--gg-press-scale));
+    }
+
+    .gg-spin {
+        animation: gg-spin 700ms linear infinite;
+    }
+    @keyframes gg-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Kontrol form: tinggi >= 44 px, teks 16 px (cegah zoom iOS) */
+    .gg-control {
+        display: block;
+        width: 100%;
+        min-height: var(--gg-touch);
+        padding: 0.625rem 0.875rem;
+        border: 1px solid var(--gg-border);
+        border-radius: var(--gg-radius-md);
+        background-color: var(--gg-surface);
+        color: var(--gg-text);
+        font-size: 16px;
+        line-height: 1.5;
+    }
+    :root[data-theme='dark'] .gg-control {
+        border-color: rgb(255 255 255 / 0.22);
+    }
+    .gg-control::placeholder {
+        color: var(--gg-text-muted);
+        opacity: 1;
+    }
+    .gg-control:disabled {
+        background-color: var(--gg-surface-2);
+        color: var(--gg-text-muted);
+        cursor: not-allowed;
+    }
+    .gg-control[aria-invalid='true'] {
+        border-color: var(--gg-danger);
+        box-shadow: inset 0 0 0 1px var(--gg-danger);
+    }
+
+    .gg-switch {
+        appearance: none;
+        position: relative;
+        flex-shrink: 0;
+        width: 3rem;
+        height: 1.75rem;
+        border-radius: 999px;
+        background-color: var(--gg-surface-2);
+        border: 1px solid var(--gg-border);
+        cursor: pointer;
+        transition: background-color 150ms ease;
+    }
+    .gg-switch::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 1.375rem;
+        height: 1.375rem;
+        border-radius: 999px;
+        background-color: var(--gg-surface);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+        transition: transform var(--gg-dur-ui) var(--gg-ease-out);
+    }
+    .gg-switch:checked {
+        background-color: var(--gg-primary);
+        border-color: var(--gg-primary);
+    }
+    .gg-switch:checked::after {
+        transform: translateX(1.25rem);
+    }
+
+    .gg-skeleton {
+        animation: gg-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes gg-pulse {
+        50% { opacity: 0.55; }
+    }
+
+    /* Strip warna court + tepi lebih gelap agar gold tetap terlihat di krem (DESIGN_SYSTEM §2.3) */
+    .gg-court-strip {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 6px;
+        background-color: var(--court);
+        box-shadow: inset -1px 0 0 color-mix(in srgb, var(--court) 65%, black);
+    }
+
+    .gg-table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background-color: var(--gg-surface-2);
+        color: var(--gg-text-strong);
+        font-weight: 600;
+        text-align: left;
+        white-space: nowrap;
+    }
+    .gg-table th,
+    .gg-table td {
+        padding: 0.625rem 0.875rem;
+        border-bottom: 1px solid var(--gg-border);
+    }
+    .gg-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+    .gg-table .gg-num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    /* Ikon tema: tampilkan aksi berikutnya */
+    .gg-theme-icon-light { display: none; }
+    :root[data-theme='dark'] .gg-theme-icon-light { display: block; }
+    :root[data-theme='dark'] .gg-theme-icon-dark { display: none; }
+
+    /* Dialog: modal di tengah (origin tengah), drawer dari kanan / bawah di HP */
+    .gg-dialog {
+        margin: auto;
+        width: min(32rem, calc(100vw - 2rem));
+        max-height: calc(100dvh - 2rem);
+        padding: 0;
+        border: 1px solid var(--gg-border);
+        border-radius: var(--gg-radius-lg);
+        background-color: var(--gg-surface);
+        color: var(--gg-text);
+        box-shadow: var(--gg-shadow-md);
+        opacity: 0;
+        transform: scale(var(--gg-enter-scale));
+        transition:
+            opacity var(--gg-dur-exit) var(--gg-ease-out),
+            transform var(--gg-dur-exit) var(--gg-ease-out),
+            overlay var(--gg-dur-exit) allow-discrete,
+            display var(--gg-dur-exit) allow-discrete;
+    }
+    .gg-dialog[open] {
+        opacity: 1;
+        transform: none;
+        transition-duration: var(--gg-dur-ui);
+    }
+    @starting-style {
+        .gg-dialog[open] {
+            opacity: 0;
+            transform: scale(var(--gg-enter-scale));
+        }
+    }
+    .gg-dialog::backdrop {
+        background-color: rgb(14 31 22 / 0);
+        transition:
+            background-color var(--gg-dur-ui) ease,
+            overlay var(--gg-dur-ui) allow-discrete,
+            display var(--gg-dur-ui) allow-discrete;
+    }
+    .gg-dialog[open]::backdrop {
+        background-color: rgb(14 31 22 / 0.5);
+    }
+    @starting-style {
+        .gg-dialog[open]::backdrop {
+            background-color: rgb(14 31 22 / 0);
+        }
+    }
+
+    .gg-dialog-drawer {
+        margin: 0 0 0 auto;
+        width: min(28rem, 100vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: var(--gg-radius-lg) 0 0 var(--gg-radius-lg);
+        transform: translateX(100%);
+        transition-timing-function: var(--gg-ease-drawer);
+    }
+    .gg-dialog-drawer[open] {
+        transform: none;
+        transition-duration: var(--gg-dur-panel);
+    }
+    @starting-style {
+        .gg-dialog-drawer[open] {
+            transform: translateX(100%);
+        }
+    }
+    @media (max-width: 639px) {
+        .gg-dialog-drawer {
+            margin: auto 0 0;
+            width: 100vw;
+            max-width: 100vw;
+            height: auto;
+            max-height: 90dvh;
+            border-radius: var(--gg-radius-xl) var(--gg-radius-xl) 0 0;
+            padding-bottom: env(safe-area-inset-bottom);
+            transform: translateY(100%);
+        }
+        @starting-style {
+            .gg-dialog-drawer[open] {
+                transform: translateY(100%);
+            }
+        }
+    }
+
+    /* Toast: bawah tengah di HP, kanan bawah di desktop */
+    .gg-toast-region {
+        position: fixed;
+        z-index: var(--gg-z-toast);
+        inset: auto 1rem calc(1rem + env(safe-area-inset-bottom)) 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        pointer-events: none;
+    }
+    @media (min-width: 640px) {
+        .gg-toast-region {
+            left: auto;
+            width: 24rem;
+        }
+    }
+    .gg-toast {
+        pointer-events: auto;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.625rem;
+        padding: 0.75rem 0.5rem 0.75rem 0.875rem;
+        border: 1px solid var(--gg-border);
+        border-radius: var(--gg-radius-md);
+        background-color: var(--gg-surface);
+        color: var(--gg-text);
+        box-shadow: var(--gg-shadow-md);
+        font-size: 0.875rem;
+        opacity: 1;
+        transform: none;
+        transition:
+            opacity var(--gg-dur-ui) var(--gg-ease-out),
+            transform var(--gg-dur-ui) var(--gg-ease-out);
+    }
+    @starting-style {
+        .gg-toast {
+            opacity: 0;
+            transform: translateY(var(--gg-enter-shift));
+        }
+    }
+    .gg-toast[data-leaving] {
+        opacity: 0;
+        transform: translateY(var(--gg-enter-shift));
+        transition-duration: var(--gg-dur-exit);
+    }
+    .gg-toast[data-tone='success'] .gg-toast-icon { color: var(--gg-success); }
+    .gg-toast[data-tone='danger'] { border-color: var(--gg-danger); }
+    .gg-toast[data-tone='danger'] .gg-toast-icon { color: var(--gg-danger); }
+    .gg-toast[data-tone='info'] .gg-toast-icon { color: var(--gg-info); }
+
+    /* Chip pilihan */
+    .gg-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: var(--gg-touch);
+        max-width: 100%;
+        padding: 0 0.875rem;
+        border: 1px solid var(--gg-border);
+        border-radius: 999px;
+        background-color: var(--gg-surface);
+        color: var(--gg-text);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+        touch-action: manipulation;
+        transition: transform var(--gg-dur-press) var(--gg-ease-out), background-color 150ms ease;
+    }
+    :root[data-theme='dark'] .gg-chip { border-color: rgb(255 255 255 / 0.22); }
+    .gg-chip:active { transform: scale(var(--gg-press-scale)); }
+    .gg-chip:has(input:checked) {
+        border-color: var(--gg-primary);
+        background-color: var(--gg-surface-2);
+        color: var(--gg-text-strong);
+        box-shadow: inset 0 0 0 1px var(--gg-primary);
+    }
+    .gg-chip:has(input:focus-visible) {
+        outline: 2px solid var(--gg-focus);
+        outline-offset: 2px;
+    }
+    .gg-chip:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
+    .gg-chip-check { display: none; color: var(--gg-primary); }
+    .gg-chip:has(input:checked) .gg-chip-check { display: block; }
+    .gg-chip-swatch {
+        width: 0.75rem;
+        height: 0.75rem;
+        flex-shrink: 0;
+        border-radius: 999px;
+        background-color: var(--court);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--court) 65%, black);
+    }
+
+    /*
+     * Grid jadwal harian (FR-22): kolom jam + kolom court, baris 30 menit. Penempatan lewat
+     * --col / --row (diisi server). Di bawah md hanya court terpilih yang tampil (tab court).
+     */
+    .gg-day-grid {
+        --slot: 2.75rem;
+        display: grid;
+        grid-template-columns: 3.5rem repeat(var(--courts), minmax(9.5rem, 1fr));
+        grid-template-rows: auto repeat(var(--slots), var(--slot));
+        min-width: calc(3.5rem + var(--courts) * 9.5rem);
+    }
+    .gg-day-grid > [style*='--col'] {
+        grid-column: var(--col);
+        grid-row: var(--row);
+    }
+    .gg-grid-head {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background-color: var(--gg-surface);
+        border-bottom: 1px solid var(--gg-border);
+    }
+    .gg-grid-time {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background-color: var(--gg-surface);
+        border-right: 1px solid var(--gg-border);
+    }
+    .gg-grid-corner { z-index: 4; }
+    .gg-slot {
+        display: block;
+        border-bottom: 1px dashed color-mix(in srgb, var(--gg-border) 80%, transparent);
+        border-right: 1px solid var(--gg-border);
+    }
+    .gg-slot[data-hour] { border-bottom-style: solid; }
+    @media (hover: hover) and (pointer: fine) {
+        .gg-slot:hover { background-color: var(--gg-surface-2); }
+    }
+    .gg-now-line {
+        position: relative;
+        z-index: 2;
+        height: 2px;
+        align-self: start;
+        background-color: var(--gg-danger);
+        pointer-events: none;
+    }
+    .gg-now-line::before {
+        content: '';
+        position: absolute;
+        left: -4px;
+        top: -3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background-color: var(--gg-danger);
+    }
+    @media (max-width: 767px) {
+        .gg-day-grid { grid-template-columns: 3.5rem minmax(0, 1fr); min-width: 0; }
+        .gg-day-grid [data-court]:not([data-selected]) { display: none !important; }
+        .gg-day-grid > [data-selected][style*='--col'] { grid-column: 2; }
+        .gg-day-grid > .gg-now-line { grid-column: 2 !important; }
+    }
+
+    /* Grid mingguan: hari × court; di HP hanya court terpilih */
+    @media (max-width: 767px) {
+        /* !important: sel memakai utilitas display (flex) yang berada di layer lebih tinggi */
+        .gg-week [data-court]:not([data-selected]) { display: none !important; }
+    }
+
+    /* Unggah bukti: label "Ganti" ikut menampilkan fokus saat input file (sr-only) difokus lewat keyboard */
+    .gg-proof:has(input[type='file']:focus-visible) [data-proof-preview] label {
+        outline: 2px solid var(--gg-focus);
+        outline-offset: 2px;
+    }
+
+    /* Layar TV (M10): rem mengikuti viewport 16:9 — 1920×1080 = 20 px, 3840×2160 = 40 px */
+    html:has(.gg-tv) {
+        font-size: clamp(8px, min(100vw / 96, 100dvh / 54), 40px);
+    }
+
+    /* Tiket: garis sobek dengan lekukan setengah lingkaran di kedua sisi */
+    .gg-perforation {
+        position: relative;
+        height: 0;
+        margin: 0 1.25rem;
+        border-top: 2px dashed var(--gg-border);
+    }
+    .gg-perforation::before,
+    .gg-perforation::after {
+        content: '';
+        position: absolute;
+        top: -0.75rem;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 999px;
+        background-color: var(--gg-bg);
+        border: 1px solid var(--gg-border);
+    }
+    .gg-perforation::before { left: -2.05rem; }
+    .gg-perforation::after { right: -2.05rem; }
+
+    @media print {
+        @page { size: A5; margin: 10mm; }
+        .gg-no-print,
+        .gg-toast-region { display: none !important; }
+        html,
+        body { background: #fff !important; }
+        .gg-ticket { box-shadow: none !important; break-inside: avoid; }
+        .gg-invoice-page main { padding: 0; max-width: none; }
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .gg-spin,
+        .gg-skeleton {
+            animation: none;
+        }
+    }
+}

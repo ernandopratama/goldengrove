@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+/* Font di-host sendiri (D-039) */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/rubik';
+@import '@fontsource/yellowtail';
+@import './tokens.css';
+@import './components.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Tema terang/gelap dikendalikan atribut data-theme, bukan media query (D-046) */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Utilitas Tailwind membaca token --gg-*; nilai tidak pernah ditulis ulang di sini */
+@theme inline {
+    --color-bg: var(--gg-bg);
+    --color-surface: var(--gg-surface);
+    --color-surface-2: var(--gg-surface-2);
+    --color-text: var(--gg-text);
+    --color-strong: var(--gg-text-strong);
+    --color-muted: var(--gg-text-muted);
+    --color-border: var(--gg-border);
+    --color-primary: var(--gg-primary);
+    --color-on-primary: var(--gg-on-primary);
+    --color-link: var(--gg-link);
+    --color-accent: var(--gg-accent);
+    --color-accent-soft: var(--gg-accent-soft);
+    --color-gold: var(--gg-gold);
+    --color-on-gold: var(--gg-on-gold);
+    --color-success: var(--gg-success);
+    --color-warning-bg: var(--gg-warning-bg);
+    --color-warning-text: var(--gg-warning-text);
+    --color-danger: var(--gg-danger);
+    --color-info: var(--gg-info);
+    --color-neutral: var(--gg-neutral);
+    --color-focus: var(--gg-focus);
+
+    --font-sans: var(--gg-font-ui);
+    --font-display: var(--gg-font-display);
+    --font-script: var(--gg-font-script);
+
+    --radius-sm: var(--gg-radius-sm);
+    --radius-md: var(--gg-radius-md);
+    --radius-lg: var(--gg-radius-lg);
+    --radius-xl: var(--gg-radius-xl);
+
+    --shadow-sm: var(--gg-shadow-sm);
+    --shadow-md: var(--gg-shadow-md);
+
+    --ease-out: var(--gg-ease-out);
+    --ease-in-out: var(--gg-ease-in-out);
+}
+
+@layer base {
+    html {
+        font-family: var(--gg-font-ui);
+        background-color: var(--gg-bg);
+        color: var(--gg-text);
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+        /* Aplikasi, bukan dokumen: tanpa pull-to-refresh yang membajak scroll (mobile-native §6) */
+        overscroll-behavior: none;
+    }
+
+    /* Teks kontrol tidak terseleksi saat ditekan lama; teks konten tetap bisa disalin (mobile-native §8) */
+    button,
+    [role='button'],
+    [role='tab'],
+    .gg-press {
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: manipulation;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--gg-font-display);
+        color: var(--gg-text-strong);
+        text-wrap: balance;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--gg-focus);
+        outline-offset: 2px;
+    }
+
+    /* Cegah zoom otomatis iOS: input minimal 16 px (DESIGN_SYSTEM §2.4) */
+    input,
+    select,
+    textarea {
+        font-size: max(16px, 1em);
+    }
+}
+
+@utility tabular {
+    font-variant-numeric: tabular-nums;
+}

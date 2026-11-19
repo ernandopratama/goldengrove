@@ -1,0 +1,83 @@
+<?php
+
+return [
+    'title' => 'Component gallery',
+    'intro' => 'Every component and its states. Available in the local environment only.',
+    'theme_light' => 'Light',
+    'theme_dark' => 'Dark',
+    'theme_system' => 'Follow system',
+
+    'sections' => [
+        'buttons' => 'Buttons',
+        'badges' => 'Status badges',
+        'kpi' => 'KPI cards',
+        'sessions' => 'Session blocks',
+        'courts' => 'Live court cards',
+        'forms' => 'Inputs and forms',
+        'table' => 'Data table',
+        'overlays' => 'Modal, side panel, toast',
+        'misc' => 'Language, theme, Coming soon, loading',
+    ],
+
+    'states' => [
+        'normal' => 'Default',
+        'disabled' => 'Disabled',
+        'loading' => 'Loading',
+        'error' => 'Error',
+        'empty' => 'Empty',
+        'long' => 'Long text',
+    ],
+
+    'groups' => [
+        'session' => 'Session status',
+        'payment' => 'Payment status',
+        'approval' => 'Approval status',
+        'player' => 'Player status',
+        'court' => 'Court status',
+        'other' => 'Other',
+    ],
+
+    'sample' => [
+        'kpi_sessions' => 'Sessions today',
+        'kpi_revenue' => 'Revenue this month',
+        'kpi_occupancy' => 'Court occupancy',
+        'kpi_followup' => 'Needs follow-up',
+        'kpi_followup_hint' => 'Players who have not returned in over 30 days',
+        'class_private' => 'Private (1-on-1)',
+        'class_group' => 'Group / Clinic (1:4)',
+        'class_rental' => 'Court Rental (No Coaching)',
+        'class_academy' => 'Academy · Court',
+        'badge_gold' => '10-session package',
+        'badge_accent' => 'Weekend promo',
+
+        'player' => 'Player name',
+        'player_hint' => 'Type at least 2 letters to search.',
+        'whatsapp' => 'WhatsApp number',
+        'whatsapp_error' => 'WhatsApp number must be 10–15 digits.',
+        'class' => 'Class type',
+        'choose' => 'Choose…',
+        'ball_boy' => 'Use a ball boy',
+        'ball_boy_hint' => 'Charged per hour.',
+        'date' => 'Date',
+
+        'table_caption' => 'Sample booking list',
+        'col_code' => 'Booking code',
+        'col_player' => 'Billed player',
+        'col_status' => 'Payment status',
+        'col_total' => 'Total',
+        'empty_title' => 'No bookings yet',
+        'empty_body' => 'New bookings will appear here.',
+
+        'open_modal' => 'Open modal',
+        'open_drawer' => 'Open side panel',
+        'modal_title' => 'Reject payment proof',
+        'modal_body' => 'The customer will see the reason. The slot is released according to the current rules.',
+        'reason' => 'Rejection reason',
+        'drawer_title' => 'Session details',
+        'toast_success' => 'Show success toast',
+        'toast_error' => 'Show conflict toast',
+        'toast_success_msg' => 'Booking saved.',
+        'toast_error_msg' => 'Conflict: Court 2 is already booked 19:00–20:30.',
+        'competition' => 'Competition',
+    ],
+];
