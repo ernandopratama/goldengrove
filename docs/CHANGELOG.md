@@ -3,6 +3,84 @@
 > **Status dokumen:** Draft v0.6 · **Terakhir diperbarui:** 2026-11-20 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Riwayat perubahan kode dan dokumen, terbaru di atas. Format entri: `## YYYY-MM-DD — judul (D-/OQ- terkait)`, lalu Status, Perubahan, Diuji, Belum. Bila file menjadi terlalu panjang, entri lama dipindah ke arsip per tahun.
 
+## 2026-11-20 — Master paket coaching (FR-14 sebagian, BR-36, BR-72)
+
+- **Status:** Master paket coaching `IMPLEMENTED` (nama, kuota, diskon, masa berlaku, aktif). Kredit paket per pemain (BR-72) dan pemakaian diskon ke harga sesi belum ada. Aturan paket (OQ-19) masih terbuka.
+- **Perubahan:** migrasi `packages` (tipe `coaching` saja, kuota kosong = custom, `discount_rate` decimal(5,4) sebagai pecahan, masa berlaku kosong = belum diatur, soft delete), model `Package`. CRUD generik M03 bertambah tipe field `percent`: input dalam persen (maksimal 2 desimal, 0-100), disimpan sebagai pecahan 4 desimal (`App\Support\Ui\Percent` untuk tampil). Perubahan tercatat dengan nilai lama dan baru; simpan tanpa perubahan tidak membuat log.
+- **Seed:** Tanpa Paket 0%, Paket 5x 5%, Paket 10x 10%, Paket 15x 15%, Grove Team 30% dari sheet blok 11. Kuota 5/10/15 diambil dari nama paket; Tanpa Paket dan Grove Team tanpa kuota (asumsi, perlu konfirmasi). Masa berlaku kosong sampai OQ-19 dijawab.
+- **Diuji:** `PackageTest` (seed dan idempotensi, tampilan persen, konversi persen ke pecahan, validasi 0-100 dan 2 desimal, kuota dan masa berlaku boleh kosong, tipe academy ditolak, log hanya bila berubah, helper `Percent`). 113/113 lulus, Pint lulus. Migrasi dan seed dijalankan di DB lokal. Tampilan belum dilihat di browser.
+- **Belum:** paket academy dan `monthly_price` (menunggu OQ-18), masa berlaku/siapa boleh memakai/cakupan diskon (OQ-19), kredit dan pemakaian paket per pemain (M06), opsi diskon court (OQ-05), fee ball boy, master komisi.
+
+## 2026-11-20 — Master tarif coach (FR-13, FR-16, BR-34)
+
+- **Status:** FR-13 `IMPLEMENTED` sebagai master data. Penerapan ke harga sesi (mesin harga) belum ada.
+- **Perubahan:** migrasi `coach_rates` (coach, jumlah peserta 1-4, harga per peserta per jam, berlaku mulai; FK ke `coaches`, unik per coach + peserta + tanggal), model `CoachRate`. CRUD generik M03 bertambah tipe field `relation` (pilihan dari tabel lain, divalidasi `exists`). Versi baru ditambah sebagai baris baru; riwayat tidak diubah; perubahan tercatat dengan nilai lama dan baru. Daftar master tanpa kolom `is_active` tidak lagi tampil "nonaktif".
+- **Seed:** tidak ada. Tarif terikat ke coach, dan coach tidak di-seed (data pribadi); diisi lewat UI setelah coach dibuat.
+- **Diuji:** `CoachRateTest` (halaman dan pilihan coach, buat dan log, validasi, unik gabungan coach+peserta+tanggal, ubah dan log). 106/106 lulus, Pint lulus. Migrasi dijalankan di DB lokal. Tampilan belum dilihat di browser.
+- **Belum:** pemilihan tarif berlaku dan fallback ke harga kelas bila tarif tidak ada (BR-34) menunggu mesin harga; paket, opsi diskon, fee ball boy, master komisi.
+
+## 2026-11-20 — Master tarif court dan peak hour (FR-11, FR-12, FR-16, BR-30, BR-31)
+
+- **Status:** FR-11 dan FR-12 `IMPLEMENTED` sebagai master data. Penerapan tarif ke harga sesi (mesin harga) belum ada.
+- **Perubahan:** migrasi `court_rates` (tipe hari, kategori jam, harga per jam, berlaku mulai, aktif; unik per kombinasi + tanggal) dan `peak_hours` (hari 1-7, mulai/selesai boleh kosong = tanpa peak); model `CourtRate`, `PeakHour`. Memakai CRUD generik M03: ditambah tipe field `date` dan `time`, unik gabungan (`unique_with`), judul baris (`title`), urutan menurun, dan cek lintas-field (`check`) untuk peak hour (isi keduanya atau kosongkan keduanya, mulai < selesai). Versi tarif baru ditambah sebagai baris baru; riwayat tidak diubah. Perubahan tercatat dengan nilai lama dan baru.
+- **Seed:** 16 baris tarif dan 7 baris peak hour (17:00-22:00 semua hari) dari snapshot sheet `Referensi & Data Master` blok 6 dan 7. Versi 2026-09-01 (Rp80.000) dan 2026-10-01 (Rp100.000) tampak seperti uji coba tetapi disalin apa adanya; admin dapat menonaktifkan.
+- **Diuji:** `CourtRateTest` (seed dan idempotensi, tampilan id/en, versi baru tanpa mengubah riwayat, validasi, unik gabungan, ubah baris sendiri dan log, aturan peak hour, hari unik). 101/101 lulus, Pint lulus. Migrasi dan seed dijalankan di DB lokal. Tampilan belum dilihat di browser.
+- **Belum:** pemilihan tarif berlaku (tarif terbaru dengan tanggal berlaku <= tanggal sesi) dan flag `is_active` belum dipakai karena belum ada mesin harga; BR-32 (non-sewa selalu Off Peak sejak 2026-11-05) dan OQ-06 belum diimplementasikan; tarif coach, paket, opsi diskon, fee ball boy, master komisi.
+
+## 2026-11-20 — Tampilan log aktivitas (FR-65, SR-19)
+
+- **Status:** FR-65 `IMPLEMENTED`. Log hanya baca; tidak ada ubah/hapus lewat UI.
+- **Perubahan:** `ActivityLogController`, route `/app/admin/activity` (permission `activity-log.view`), view `admin/activity/index`, `lang/{id,en}/activity.php`, relasi `ActivityLog::user()`. Daftar terbaru dulu, 25 per halaman; filter aksi, pengguna, rentang tanggal (sampai tanggal tidak boleh sebelum dari tanggal); rincian perubahan dalam `<details>`, di-escape. Waktu mengikuti zona aplikasi (Asia/Jakarta). `RolePermissionSeeder` memberi `activity-log.view` ke role Owner hanya saat role itu pertama dibuat (tidak menimpa perubahan Superadmin).
+- **Diuji:** `ActivityLogViewTest` (akses Owner/Superadmin diizinkan, Admin ditolak, filter aksi/pengguna/tanggal, validasi tanggal, escape `<script>`, paginasi, seed Owner sekali). 94/94 lulus, Pint lulus. Tampilan belum dilihat di browser.
+- **Belum:** DB lokal yang sudah punya role Owner tidak otomatis mendapat izin (beri lewat halaman role); ekspor log; filter jenis subjek; retensi/pengarsipan log; log untuk modul yang belum ada.
+
+## 2026-11-20 — Settings M13 (FR-66, FR-08 sebagian, BR-02, BR-37 sebagian, BR-52, BR-63; SR-39)
+
+- **Status:** FR-66 `IMPLEMENTED` sebagian (tanpa logo dan template reminder). Jam operasional (FR-08) tersimpan sebagai pengaturan; daftar jam booking belum.
+- **Perubahan:** migrasi `settings` (key unik, value json, updated_by); `App\Domain\Settings\Settings` (definisi kunci, `get`, `all`, `put`; kunci tak dikenal ditolak, nilai kosong menghapus baris); `SettingsController` dan view `/app/admin/settings` (permission baru `settings.manage`, Superadmin otomatis); `SettingsSeeder`. Kunci: nama usaha, jam buka/tutup, rekening tujuan transfer, fee ball boy per jam, ambang CRM (active/returning/inactive). Perubahan tercatat dengan nilai lama dan baru; nilai rekening hanya ditandai berubah (SR-20). Jam tutup harus setelah jam buka.
+- **Seed:** hanya nilai yang diketahui: nama usaha (D-035) dan jam 06:00-22:00 (BR-02). Rekening, fee ball boy, dan ambang CRM sengaja kosong (milik pemilik; OQ-23 belum final). Modul pemakai harus menolak/menandai nilai kosong, bukan menebak.
+- **Diuji:** `SettingsTest` (seed dan idempotensi, akses, simpan dan hapus, validasi, log tanpa nilai rekening, tanpa log bila tidak berubah). 89/89 lulus, Pint lulus. Migrasi dan seed dijalankan di DB lokal. Tampilan belum dilihat di browser.
+- **Belum:** logo (butuh penyimpanan file), template reminder (menunggu M11), daftar jam booking (FR-08), pemakaian pengaturan oleh modul lain (belum ada modulnya), cache pengaturan.
+
+## 2026-11-20 — Master data M03 bagian pertama: court, jenis kelas, coach, staf, metode bayar (FR-07, FR-09, FR-10, FR-14 sebagian, FR-16, BR-01, BR-11, BR-60)
+
+- **Status:** FR-07, FR-09, FR-10 `IMPLEMENTED`; FR-14 hanya metode bayar. M03 belum lengkap.
+- **Perubahan:**
+  - Migrasi `courts` (+ kolom `color` untuk warna tampilan, FR-07), `class_types`, `coaches`, `staff`, `payment_methods`; model di `app/Domain/MasterData/Models`.
+  - CRUD generik `MasterDataController` + definisi di `MasterResources` (satu controller, dua view), route `/app/admin/master/{resource}`, permission baru `master.manage` (Superadmin otomatis). Master dinonaktifkan lewat `is_active`, tidak dihapus (FR-16). Setiap buat/ubah tercatat dengan nilai lama dan baru; nomor WA coach hanya ditandai (SR-20).
+  - `App\Support\PhoneNumber` menormalkan nomor WA ke 62xxx (BR-60), dipakai master coach.
+  - `MasterDataSeeder` (dipanggil `DatabaseSeeder`): 4 court + Off-Court, 10 jenis kelas dengan harga snapshot BR-11, 4 metode bayar. Aman dijalankan ulang. Coach dan staf tidak di-seed (data pribadi).
+- **Asumsi perlu konfirmasi:** klasifikasi seed mengikuti aturan teks lama BR-12 (OQ-18 belum final); durasi standar 60 menit dan skema harga tetap "tidak" tidak ada di snapshot; kolom `courts.color` ditambahkan di luar rancangan DATABASE §3.2.
+- **Diuji:** `MasterDataTest` (seed dan idempotensi, akses, semua daftar/form tampil, validasi court dan jenis kelas, log perubahan harga, nonaktif bukan hapus, WA dinormalisasi dan tidak masuk log, staf, metode bayar, `PhoneNumber`). 83/83 lulus, Pint lulus. Migrasi dan seed dijalankan di DB lokal. Tampilan belum dilihat di browser.
+- **Belum:** tarif court, peak hour, tarif coach, paket, opsi diskon, fee ball boy, master komisi (bertanggal berlaku; menunggu OQ-05, OQ-06, OQ-19, A-013), jam operasional (FR-08), perubahan master belum dibekukan ke transaksi karena belum ada transaksi, form pengguna masih memakai validasi nomor sendiri (belum `PhoneNumber`).
+
+## 2026-11-20 — CRUD pengguna staf (FR-05, FR-96, SR-40, BR-60)
+
+- **Status:** FR-96 dan SR-40 `IMPLEMENTED` untuk pengguna staf. M02 belum lengkap (reset password, pelanggan).
+- **Perubahan:** `app/Http/Controllers/Admin/UserController.php`, route `/app/admin/users` (permission `user.manage`), view `admin/users/{index,form}`, `lang/{id,en}/users.php`, middleware `EnsureUserIsActive` (akun yang dinonaktifkan keluar pada request berikutnya). Buat/ubah nama, email, nomor WA (62xxx, BR-60), password (kosong = tetap), role, status aktif. Pengguna tidak dihapus, hanya dinonaktifkan. Role Superadmin hanya bisa diberikan dan Superadmin hanya bisa diubah oleh pemegang `role.manage` (cegah eskalasi). Superadmin aktif terakhir tidak bisa dinonaktifkan atau dicabut rolenya (dicek dalam transaksi dengan kunci baris). Akun pelanggan tidak muncul (404). Log `user.created`/`user.updated` memuat selisih; password hanya ditandai `password_changed`, nomor WA hanya ditandai berubah (SR-20).
+- **Diuji:** `UserCrudTest` (akses, buat dan hash, validasi, ubah dan log, password tidak masuk log, Superadmin terakhir, batas `role.manage`, pelanggan 404, sesi nonaktif). 73/73 lulus, Pint lulus.
+- **Belum:** reset password oleh admin atau mandiri, tampilan di browser belum diperiksa, uji konkurensi nyata untuk Superadmin terakhir (hanya kunci baris, tanpa tes paralel), shell admin.
+
+## 2026-11-20 — CRUD role dan permission (FR-96, SR-40)
+
+- **Status:** Bagian FR-96 `IMPLEMENTED` (role dan matriks permission). CRUD pengguna belum ada, jadi FR-96 penuh dan SR-40 (Superadmin terakhir) belum lengkap.
+- **Perubahan:** `app/Http/Controllers/Admin/RoleController.php`, route `/app/admin/roles` (permission `role.manage`), view `admin/roles/{index,form}`, `lang/{id,en}/roles.php`, tautan dari `/app` untuk pemegang izin. Buat role (kode `[a-z][a-z0-9_]*` unik, tidak bisa diubah), ubah nama dan permission, hapus. Superadmin selalu memegang semua permission (tidak bisa dikurangi atau dihapus); role bawaan dan role yang masih dipakai pengguna tidak bisa dihapus. Semua perubahan tercatat di `activity_logs` (dibuat, diubah dengan selisih permission, dihapus), dalam transaksi.
+- **Diuji:** `RoleCrudTest` (akses guest/non-superadmin ditolak, daftar id/en, buat, validasi, ubah dan log selisih, Superadmin terkunci, aturan hapus, kode tidak bisa diubah). 63/63 lulus, Pint lulus. Tampilan belum dilihat di browser.
+- **Belum:** CRUD pengguna dan penetapan role, perlindungan Superadmin terakhir, aksi hapus memakai `confirm()` bawaan browser (ganti ke dialog komponen), shell admin untuk halaman ini.
+
+## 2026-11-20 — Fase 5 (awal): login staf, RBAC dan activity log (M01, M02, M12; FR-05, SR-03, SR-12, SR-19)
+
+- **Status:** Sebagian dari M01/M02/M12; modul belum `IMPLEMENTED` penuh. SR-03 dan SR-12 `IMPLEMENTED` untuk login staf.
+- **Perubahan:**
+  - Migrasi: kolom `users` (`phone`, `is_active`, `user_type`, `last_login_at`), tabel `roles`, `permissions`, `role_permissions`, `user_roles`, `activity_logs`.
+  - `Role`, `Permission`, `ActivityLog::record()`, `User::hasPermission()`; `Gate::before` memeriksa nama permission (D-032). Akun nonaktif tidak punya izin.
+  - `RolePermissionSeeder`: 7 role (Superadmin, Admin 1-3, Owner, Finance, Pelanggan) dan permission `user.manage`, `role.manage`, `activity-log.view`. Superadmin memegang semua; role lain kosong sampai modulnya ada. Aman dijalankan ulang (tidak menimpa perubahan Superadmin). `DatabaseSeeder` tidak lagi membuat akun uji berpassword bawaan (SR-02).
+  - `php artisan gg:create-superadmin {email}`: password lewat prompt, minimal 8 karakter.
+  - `/login`, `POST /login` (5 percobaan per email+IP, pesan generik untuk password salah, akun nonaktif, dan non-staf; session diregenerasi; login berhasil/gagal/logout tercatat), `POST /logout`, `/app` (beranda sementara, wajib login). Teks di `lang/{id,en}/auth.php`.
+- **Keputusan teknis (perlu konfirmasi pemilik):** RBAC dibuat sendiri, bukan paket pihak ketiga, supaya tanpa dependency baru (DATABASE §3.1 menyebut pustaka belum dipilih).
+- **Diuji:** `php artisan test` 55/55 lulus (1113 assertion), Pint lulus. Test baru: login/logout, regenerasi session, galat generik (4 kasus), password tidak masuk log, throttle, validasi, redirect, seeder idempoten, Gate berbasis permission, perintah superadmin. Migrasi dan seeder dijalankan di DB lokal; halaman `/login` dilihat di browser (tema gelap, 800x600).
+- **Belum:** CRUD pengguna dan role (FR-96) dengan perlindungan Superadmin terakhir (SR-40), fitur "Ingat saya", reset password, matriks permission Admin/Owner/Finance (menunggu modul), `players` dan `users.player_id`, master data M03, settings M13, tampilan activity log; CSRF tidak bisa dites di mode test Laravel (middleware dimatikan di sana).
+
 ## 2026-11-20 — Halaman daftar prototipe di `/` (lokal saja)
 
 - **Status:** Halaman internal, hanya `APP_ENV=local`. Di luar lokal `/` tetap halaman bawaan Laravel sampai halaman publik (D-040) dibangun.

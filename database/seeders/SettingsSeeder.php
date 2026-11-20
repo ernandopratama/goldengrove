@@ -1,0 +1,21 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Domain\Settings\Setting;
+use Illuminate\Database\Seeder;
+
+/**
+ * Seed pengaturan yang nilainya diketahui: nama usaha (D-035) dan jam operasional (BR-02).
+ * Rekening, fee ball boy, dan ambang CRM sengaja tidak di-seed: nilainya milik pemilik (BR-37, BR-52, OQ-23).
+ * Aman dijalankan ulang; tidak menimpa perubahan admin.
+ */
+class SettingsSeeder extends Seeder
+{
+    public function run(): void
+    {
+        foreach (['business.name' => 'Golden Grove Society', 'operating.open' => '06:00', 'operating.close' => '22:00'] as $key => $value) {
+            Setting::firstOrCreate(['key' => $key], ['value' => $value]);
+        }
+    }
+}

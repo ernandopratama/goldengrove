@@ -15,8 +15,8 @@
 |---|---|---|---|
 | SR-01 | Semua halaman dan aksi selain tautan invoice publik (SR-17), layar TV (SR-06a), dan halaman pendaftaran/login pelanggan (SR-28) wajib login. | PLANNED | Feature test: akses tanpa login → redirect/401 untuk setiap route. |
 | SR-02 | Password di-hash dengan hasher bawaan Laravel (bcrypt/argon2); panjang minimal 8 karakter; tidak ada password default di seeder production. | PLANNED | Review kode + test validasi. |
-| SR-03 | Rate limit login (mis. 5 percobaan/menit per email+IP) dan pesan galat generik. | PLANNED | Feature test throttle. |
-| SR-12 | Session ID diregenerasi saat login; logout menginvalidasi session; idle timeout dapat diatur. | PLANNED | Feature test. |
+| SR-03 | Rate limit login (mis. 5 percobaan/menit per email+IP) dan pesan galat generik. | IMPLEMENTED (login staf) | `app/Http/Controllers/Auth/LoginController.php`; `tests/Feature/Auth/LoginTest.php`. |
+| SR-12 | Session ID diregenerasi saat login; logout menginvalidasi session; idle timeout dapat diatur. | IMPLEMENTED (idle timeout lewat `SESSION_LIFETIME`) | `LoginController`; `LoginTest`. |
 
 ## B. Otorisasi (M02)
 

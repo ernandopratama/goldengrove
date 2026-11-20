@@ -141,6 +141,8 @@ Tipe ringkas: `id` = BIGINT UNSIGNED PK; `fk` = BIGINT UNSIGNED FK; `str` = VARC
 
 ### 3.1 M01/M02 — Authentication, Users & Roles
 
+> **Terimplementasi sebagian (2026-11-20):** migrasi `database/migrations/2026_11_20_1000*`–`1002*` membuat kolom `users` (kecuali `player_id`, menunggu `players`), `roles`, `permissions`, `role_permissions`, `user_roles`, dan `activity_logs`. RBAC memakai implementasi sendiri (tanpa paket pihak ketiga); keputusan pustaka resmi tetap menunggu pemilik. Seeder: `RolePermissionSeeder`.
+
 **users**
 
 | Kolom | Tipe | Aturan |
@@ -168,6 +170,8 @@ Tipe ringkas: `id` = BIGINT UNSIGNED PK; `fk` = BIGINT UNSIGNED FK; `str` = VARC
 **Seed awal (D-032, dapat diubah Superadmin):** Superadmin semua permission; Owner semua laporan; Finance invoice, pembayaran, komisi, laporan keuangan; Admin 1–3 operasional (BR-104). Chania adalah Admin 1 (admin kepala) tanpa permission tambahan (D-030).
 
 ### 3.2 M03 — Master Data
+
+> **Terimplementasi sebagian (2026-11-20):** `courts` (+ `color`), `class_types`, `coaches`, `staff`, `payment_methods` (migrasi `2026_11_20_110000`), `court_rates` dan `peak_hours` (migrasi `2026_11_20_130000`). `coach_rates` (migrasi `2026_11_20_140000`). `packages` bertipe coaching (migrasi `2026_11_20_150000`; tanpa `monthly_price`, menunggu OQ-18). Sisanya (opsi diskon, komisi) masih rancangan.
 
 **courts**
 
