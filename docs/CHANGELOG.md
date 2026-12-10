@@ -1,7 +1,49 @@
 # Changelog — Goldengrove
 
-> **Status dokumen:** Draft v0.6 · **Terakhir diperbarui:** 2026-11-20 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.11 · **Terakhir diperbarui:** 2026-12-10 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Riwayat perubahan kode dan dokumen, terbaru di atas. Format entri: `## YYYY-MM-DD — judul (D-/OQ- terkait)`, lalu Status, Perubahan, Diuji, Belum. Bila file menjadi terlalu panjang, entri lama dipindah ke arsip per tahun.
+
+## 2026-12-10 — Aplikasi v6 tahap 5: booking berulang, shift ball boy, reminder, dan laporan di MySQL (D-047, D-048; OQ-39)
+
+- **Status:** `IMPLEMENTED` untuk booking berulang (buat, perpanjang, hentikan), shift ball boy (isi, salin minggu, bagikan), catatan reminder, dan laporan pemasukan/coaching/ball boy (`app/Domain/Booking/{Recurring,Shift}Service.php`, `app/Http/Controllers/Desk/{Recurring,Shift,Reminder,Report}Controller.php`), diuji di `tests/Feature/DeskScheduleTest.php`.
+- **Perubahan:** migration `create_schedule_tables` (`recurring_rules`, `ballboy_shifts`, `reminder_log`, `bookings.rule_id`, `academy_enrollments.rule_ids`). Jadwal berulang dibuat 4 minggu ke depan lewat cek bentrok yang sama dengan booking biasa; tanggal bentrok dilewati. Menghentikan jadwal membatalkan sesi sesudah tanggalnya dan memindahkan uang masuk ke saldo. Murid Academy ikut jadwal yang dipilih saat daftar.
+- **Akses:** semua hanya akses penuh, kecuali mencatat reminder.
+- **Beda dari tiruan sebelumnya:** sesi berulang di tanggal lampau tetap `scheduled` (tidak otomatis `done`); perpanjangan dibatasi satu tahun dari hari ini.
+- **Diuji:** `php artisan test` 75 lulus, Pint lulus. Di browser (admin): buat dan hentikan jadwal berulang, isi shift, bagikan ball boy, tiga laporan, reminder.
+
+## 2026-12-10 — Aplikasi v6 tahap 4: invoice, pembayaran, saldo, dan bukti transfer di MySQL (D-047, D-048; OQ-39, OQ-40)
+
+- **Status:** `IMPLEMENTED` untuk invoice, pembayaran, alokasi, saldo customer, bukti transfer, dan pendaftaran Academy (`app/Domain/Billing/BillingService.php`, `app/Http/Controllers/Desk/{Billing,Proof}Controller.php`), diuji di `tests/Feature/DeskBillingTest.php`. Laporan masih disusun di browser dari salinan data server; shift, reminder, booking berulang, dan komisi periode masih `PLANNED`.
+- **Perubahan:** migration `create_billing_tables`. Pembayaran tidak pernah dihapus; sesi batal/dihapus memindahkan uangnya ke saldo customer dan membatalkan invoice yang jadi kosong; ubah sesi memperbarui baris invoice. Bukti transfer disimpan di `storage/app/private/payment-proofs` dengan nama buatan server (JPG/PNG/WebP, maks. 5 MB). `app.js` memakai nama berkas dari server.
+- **Akses:** semua aksi tagihan hanya akses penuh, kecuali pelunasan booking AYO. Front office menerima data invoice dan alokasi (untuk status lunas di jadwal), tanpa rincian pembayaran, saldo, atau bukti.
+- **Perilaku v6 yang dipertahankan:** bila harga sesi turun di bawah yang sudah dibayar, selisihnya belum otomatis menjadi saldo (sisa tampil negatif).
+- **Diuji:** `php artisan test` 69 lulus, Pint lulus. Di browser (admin): buat invoice, bayar sebagian dengan bukti, tagihan, customer, laporan pemasukan, gabung dan keluarkan item, batalkan invoice, daftar Academy.
+- **Belum:** kotak masuk bukti dari Pintasan iPhone / menu Bagikan tidak punya penerima di server; log aktivitas (SR-19); pembatalan atau koreksi pembayaran; paket coaching; backup folder bukti.
+
+## 2026-12-10 — Aplikasi v6 tahap 3: jadwal dan booking di MySQL (D-047, D-048; OQ-39 s.d. OQ-42)
+
+- **Status:** `IMPLEMENTED` untuk customer, booking, sesi, jadwal, dan hitungan harga (`app/Domain/Booking/`, `app/Domain/Pricing/QuoteService.php`, `app/Http/Controllers/Desk/{Booking,CourtSession,Schedule}Controller.php`), diuji di `tests/Feature/DeskBookingTest.php`. Tagihan, pembayaran, laporan, Academy, shift, reminder masih tiruan (`PLANNED`).
+- **Perubahan:** migration `create_booking_tables` (`customers`, `bookings`, `booking_sessions`, `booking_session_customer`). Bentrok court/coach diblokir dengan kunci baris di dalam transaksi (BR-23 s.d. BR-25). Harga disimpan per sesi dan hanya dihitung ulang bila jadwal, court, coach, kelas, atau peserta berubah (BR-39). Hapus sesi = soft delete. `server-bridge.js` menyalin jadwal dari server ke browser untuk dipakai tagihan tiruan; data transaksi fiktif di browser dibuang.
+- **Aturan akses di server:** batalkan sesi, hapus sesi, diskon manual, dan skema owner hanya akses penuh (SR-11). Kolom diskon disembunyikan dari front office.
+- **Harga belum diverifikasi:** SQL perhitungan v6 tidak tersedia (OQ-39). Rumus disusun dari BR-30, BR-34, BR-35, BR-37 dan perilaku layar v6; komisi coach persentase (`commission_pct_*`), komisi Academy per jam, dan fee ball boy adalah angka contoh di `business_settings`. Harus dicocokkan sebelum dipakai sungguhan.
+- **Diuji:** `php artisan test` 59 lulus, Pint lulus. Di browser: booking baru, ubah jam, tiket, invoice, bayar sebagian, bentrok ditolak, batal menjadi saldo, hapus sesi, jadwal pengunjung (nama depan), front office (3 menu, tanpa kolom diskon).
+- **Belum:** booking berulang dan pembagian ball boy otomatis menampilkan pesan "belum dipindahkan"; data tagihan hanya ada di browser yang membuatnya; ubah tarif tidak menghitung ulang sesi lama; jadwal dikirim utuh (belum dibatasi rentang); log aktivitas (SR-19) belum ada.
+
+## 2026-12-10 — Aplikasi v6 tahap 2: data master di MySQL dan login kode staf (D-047, D-048; OQ-42)
+
+- **Status:** `IMPLEMENTED` untuk login kode staf (`app/Http/Controllers/Desk/SessionController.php`, `app/Support/Desk/CurrentStaff.php`, `app/Console/Commands/DeskCodeCommand.php`) dan data master (`ReferenceController`, `MasterDataController`, `app/Domain/Pricing/CourtRateService.php`), diuji di `tests/Feature/DeskApiTest.php`. Booking, sesi, tagihan, dan laporan masih tiruan di browser (`PLANNED`).
+- **Perubahan:** migration `create_master_data_tables` (9 tabel) dan `create_desk_codes_table`; guard `desk`; middleware `desk` / `desk:full`; rute `/api/*` di `routes/web.php` (sesi + CSRF); `public/app/server-bridge.js` menyambungkan v6 ke server; `app.js` memuat ulang data master setelah login. Kode staf disimpan sebagai HMAC, sesi 12 jam, percobaan dibatasi 5/menit dan 20/jam per IP. `SESSION_LIFETIME=720`. Seeder tidak lagi membuat user `test@example.com`; di `local`/`testing` mengisi data contoh (`DemoMasterDataSeeder`).
+- **Kode staf:** `php artisan desk:code "Nama" admin` (kode diketik saat diminta); `php artisan desk:code "Nama" --disable`. Kode contoh lokal tetap 111111 (admin) dan 222222 (front office).
+- **Diuji:** `php artisan test` 50 lulus, Pint lulus. Di browser: masuk front office (menu 3, ubah data ditolak 403), masuk admin, simpan data usaha dan template ke server, form booking terbuka.
+- **Belum:** log aktivitas (SR-19); front office masih melihat uang pada layar yang dilayani backend tiruan (OQ-40); data master di server baru data contoh (OQ-39); ubah tarif belum menghitung ulang sesi; browser masih menyimpan salinan data contoh di localStorage.
+
+## 2026-12-10 — Tampilan aplikasi v6 dipindahkan, dengan data contoh (D-047, D-048; OQ-39 s.d. OQ-41)
+
+- **Status:** `PLANNED` untuk semua modul. Ini tampilan dan alur v6 dengan backend tiruan di browser; belum ada backend Laravel/MySQL.
+- **Perubahan:** `public/app/` berisi front-end v6; `vendor/supabase.js` diganti `public/app/demo/supabase-demo.js` (data fiktif di localStorage; harga dan komisi di dalamnya angka contoh, bukan aturan bisnis). ID spreadsheet lama di `sheets-sync.js` dikosongkan.
+- **Cara coba:** `http://127.0.0.1:8010/app/`; staf di `#/staf`, kode contoh 111111 (admin) atau 222222 (front office). Ketuk penanda "Mode contoh" untuk mereset data.
+- **Diuji:** `PortV6AssetsTest`; di browser 375px: beranda, masuk admin, 15 layar staf terbuka tanpa galat, satu booking tersimpan dan tiketnya tampil.
+- **Belum:** peran front office dan desktop belum diuji; sinkron Google Sheets, Pintasan iPhone, dan menu Bagikan tidak berfungsi. `public/app/` dapat diakses tanpa batas `APP_ENV`, jadi jangan di-deploy dalam keadaan ini. Skill UI (`CLAUDE.md` §10) tidak tersedia di folder proyek.
 
 ## 2026-11-20 — Halaman daftar prototipe di `/` (lokal saja)
 

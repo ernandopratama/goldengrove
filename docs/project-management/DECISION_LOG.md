@@ -1,6 +1,6 @@
 # Decision Log — Goldengrove
 
-> **Status dokumen:** Draft v0.5 · **Terakhir diperbarui:** 2026-11-19 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.6 · **Terakhir diperbarui:** 2026-12-10 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Sumber kebenaran tertinggi (lihat [README](../README.md) §2). Hanya keputusan yang **sudah disetujui pemilik proyek** yang boleh masuk §1. Rekomendasi AI yang belum disetujui masuk [OPEN_QUESTIONS](OPEN_QUESTIONS.md), bukan ke sini.
 
 ## Aturan penulisan
@@ -88,6 +88,15 @@ Sumber: pemilik proyek menyetujui seluruh rekomendasi analisis UI/UX Tahap A di 
 | D-044 | UI | **Interval refresh**: grid jadwal 120 detik, layar TV 60 detik, memakai `wire:poll.visible`. | Pemilik proyek | Mengikuti sistem lama. |
 | D-045 | Proses | **Skill UI proyek** `emil-design-eng` dan `ui-ux-pro-max` (`.claude/skills/`, tidak di-commit) wajib dipakai untuk pekerjaan UI; token D-036 dan DESIGN_SYSTEM menang atas saran skill. | Pemilik proyek | Aturan ditambahkan ke `CLAUDE.md`. |
 | D-046 | Arsitektur | **Arsitektur frontend Tahap A disetujui**: komponen Blade anonim `x-ui.*` dan komponen domain, Livewire hanya untuk bagian ber-state server, tema terang/gelap lewat `data-theme`, bilingual lewat file terjemahan per modul, prinsip gerak (tanpa animasi pada aksi frekuensi tinggi, hanya `transform`/`opacity`, easing kustom, hormati `prefers-reduced-motion`). | Pemilik proyek | Dirinci di FRONTEND_ARCHITECTURE dan DESIGN_SYSTEM saat Tahap B. |
+
+### 1f. Keputusan 10 Desember 2026
+
+Sumber: instruksi pengguna di sesi kerja, 10-12-2026. Konfirmasi pemilik proyek (D-030) disarankan karena mengubah D-024, D-036, dan D-046.
+
+| ID | Area | Keputusan | Diputuskan oleh | Dampak |
+|---|---|---|---|---|
+| D-047 | Produk | Aplikasi v6 buatan tim lain (statis + Supabase) **dipindahkan ke Laravel + MySQL** dengan tampilan, fitur, dan fungsi yang sama. | Pengguna (sesi 10-12-2026) | Fitur v6 menjadi acuan perilaku. Skema awal dan patch 5-8 tidak tersedia (OQ-39). |
+| D-048 | Teknologi | **Tampilan v6 (HTML + JavaScript) dipakai apa adanya**; Laravel + MySQL menggantikan Supabase. | Pengguna (sesi 10-12-2026) | Menggantikan D-024 dan D-046 untuk aplikasi v6; tampilan mengikuti v6, bukan D-036. |
 
 ## 2. Asumsi kerja
 
