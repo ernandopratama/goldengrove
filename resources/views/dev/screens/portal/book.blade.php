@@ -8,7 +8,7 @@
 @endphp
 
 <x-layouts.portal :title="__('portal.book.title')" active="slots" :theme="$theme">
-    <form class="mx-auto flex w-full max-w-lg flex-col gap-6" novalidate onsubmit="return false" data-proof-form>
+    <form class="flex flex-col gap-6" novalidate onsubmit="return false" data-proof-form>
         <h1 class="text-xl font-bold">{{ __('portal.book.title') }}</h1>
 
         @if (! $start)
@@ -41,7 +41,7 @@
                     </x-ui.select>
                 </x-ui.field>
                 <x-ui.field :label="__('portal.book.service')" for="pk-service" required>
-                    <x-ui.select id="pk-service" required data-proof-require>
+                    <x-ui.select id="pk-service" required>
                         <option value="">{{ __('booking.choose') }}</option>
                         @foreach (ScheduleFixture::classes() as $class) <option>{{ $class['name'] }}</option> @endforeach
                     </x-ui.select>
@@ -55,7 +55,6 @@
                     <span class="text-sm text-muted">{{ __('portal.book.price_server') }}</span>
                 </div>
                 <p class="-mt-2 text-xs text-muted">{{ __('portal.book.price_note') }}</p>
-                <x-ui.prototype-note>{{ __('portal.book.price_oq') }}</x-ui.prototype-note>
             </section>
 
             <section aria-labelledby="pk-pay" class="flex flex-col gap-4">
@@ -97,8 +96,7 @@
 
             {{-- Tombol utama sticky di HP (DESIGN_SYSTEM §4 HP pelanggan). Nonaktif sampai bukti dipilih (BR-96). --}}
             <div class="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-bg/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-                <p class="text-sm text-muted" data-proof-status aria-live="polite" data-ready="{{ __('portal.book.proof_ready') }}"
-                    data-need-proof="{{ __('portal.book.proof_required') }}" data-need-field="{{ __('portal.book.service_required') }}" data-need-both="{{ __('portal.book.need_both') }}">{{ __('portal.book.need_both') }}</p>
+                <p class="text-sm text-muted" data-proof-status aria-live="polite" data-ready="{{ __('portal.book.proof_ready') }}">{{ __('portal.book.proof_required') }}</p>
                 <x-ui.button size="lg" icon="check" class="w-full" disabled data-proof-submit :data-toast="__('portal.book.submitted_prototype')" data-toast-tone="info">{{ __('portal.book.submit') }}</x-ui.button>
             </div>
         @endif

@@ -2,7 +2,6 @@
 
 namespace App\Support\Demo;
 
-use App\Domain\Billing\Enums\PaymentStatus;
 use App\Domain\Booking\Enums\ApprovalStatus;
 use Carbon\CarbonImmutable;
 
@@ -27,69 +26,10 @@ class PortalFixture
         ];
 
         return array_map(fn (array $r) => $r + [
-            // BR-100 / D-020: batas ubah/batal = tanggal H-1 dari tanggal jadwal. Jam akhir 23.59 pada H-1 (D-050); hanya pelanggan terkena batas (D-051).
+            // BR-100 / D-020: batas ubah/batal = tanggal H-1 dari tanggal jadwal. Jam akhir pada H-1 menunggu OQ-30.
             'deadline' => $r['date']->subDay(),
             'can_change' => $r['status'] === ApprovalStatus::Approved && $today->lessThanOrEqualTo($r['date']->subDay()),
         ], $rows);
-    }
-
-    /**
-     * Tiket pelanggan untuk booking yang sudah disetujui (FR-84, SR-17); selain itu null (belum ada tiket).
-     * Nominal CONTOH: bukan tarif Golden Grove. Coach belum diketahui karena pilihan layanan self-booking masih OQ-29.
-     *
-     * @return array<string, mixed>|null struktur sama dengan BookingFixture agar komponen tiket dipakai bersama
-     */
-    public static function ticket(string $code, CarbonImmutable $now): ?array
-    {
-        $b = collect(self::myBookings($now))->first(fn (array $r) => $r['code'] === $code && $r['status'] === ApprovalStatus::Approved);
-        if ($b === null) {
-            return null;
-        }
-
-        $minutes = fn (string $t) => (int) substr($t, 0, 2) * 60 + (int) substr($t, 3, 2);
-        $hours = ($minutes($b['end']) - $minutes($b['start'])) / 60;
-        $coaching = $b['service'] === 'coaching';
-        $amount = (int) round(($coaching ? 400000 : 250000) * $hours, -3);
-        // Contoh: booking sewa baru dibayar sebagian (DP); aturan DP minimal dan pelunasan masih OQ-31.
-        $paid = $coaching ? $amount : intdiv($amount, 2);
-
-        return [
-            'code' => $b['code'],
-            'payment' => $paid >= $amount ? PaymentStatus::Paid : PaymentStatus::Partial,
-            'date' => $b['date'],
-            'start' => $b['start'],
-            'end' => $b['end'],
-            'courts' => [$b['court']],
-            'participant' => __('portal.ticket.customer'),
-            'sessions' => [[
-                'court' => $b['court'],
-                'start' => $b['start'],
-                'end' => $b['end'],
-                'class' => __('approvals.service.'.$b['service']),
-                'coach' => null,
-                'coach_open' => $coaching,
-                'lines' => [['kind' => $coaching ? 'coaching' : 'court', 'pax' => 1, 'hours' => $hours, 'amount' => $amount]],
-            ]],
-            'total' => $amount,
-            'paid' => $paid,
-            'submitted' => $b['submitted'],
-        ];
-    }
-
-    /**
-     * Invoice pelanggan: tiket yang sama ditambah riwayat pembayaran (BR-53: tiap pembayaran = transaksi terpisah).
-     * Satu pembayaran contoh per booking, metode TRANSFER (BR-27). Nomor invoice resmi dan pajak menunggu OQ-14.
-     *
-     * @return array<string, mixed>|null
-     */
-    public static function invoice(string $code, CarbonImmutable $now): ?array
-    {
-        $ticket = self::ticket($code, $now);
-        if ($ticket === null) {
-            return null;
-        }
-
-        return $ticket + ['payments' => [['at' => $ticket['submitted'], 'method' => 'TRANSFER', 'amount' => $ticket['paid']]]];
     }
 
     /**

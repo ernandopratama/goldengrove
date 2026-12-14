@@ -4,33 +4,18 @@
 
     $locale = app()->getLocale();
     $keep = \App\Support\Demo\PrototypeQuery::keep();
-    $isPending = $tab === 'pending';
-    $tabParam = $isPending ? [] : ['tab' => $tab];
-    $tabUrl = fn (string $t) => route('dev.screens.approvals', array_merge($keep, $t === 'pending' ? [] : ['tab' => $t]));
-    $itemUrl = fn (int $id, array $extra = []) => route('dev.screens.approvals', array_merge($keep, $tabParam, ['id' => $id], $extra));
+    $itemUrl = fn (int $id, array $extra = []) => route('dev.screens.approvals', array_merge($keep, ['id' => $id], $extra));
     // Desktop: detail selalu tampil (default item pertama). HP: daftar ATAU detail.
     $current = collect($items)->firstWhere('id', $selectedId ?? $items[0]['id'] ?? null);
 @endphp
 
 <x-layouts.app :title="__('approvals.title')" active="approvals" :theme="$theme">
-    {{-- Tab status pengajuan. Tab dan filter tidak dianimasikan (DESIGN_SYSTEM §2.6). --}}
-    <nav aria-label="{{ __('approvals.tabs.label') }}" class="{{ $selectedId ? 'hidden lg:flex' : 'flex' }} gap-2 overflow-x-auto px-4 pt-4">
-        @foreach (['pending', 'approved', 'rejected'] as $t)
-            @php $on = $tab === $t; @endphp
-            <a href="{{ $tabUrl($t) }}" @if ($on) aria-current="page" @endif
-                class="gg-chip shrink-0 {{ $on ? '!border-primary !bg-surface-2 !text-strong shadow-[inset_0_0_0_1px_var(--gg-primary)]' : '' }}">
-                {{ __('approvals.tabs.'.$t) }}
-                <span class="tabular rounded-sm bg-surface-2 px-1.5 text-xs font-semibold text-strong">{{ $counts[$t] }}</span>
-            </a>
-        @endforeach
-    </nav>
-
     <div class="grid grid-cols-1 gap-4 px-4 py-4 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
         {{-- Antrean --}}
         <section aria-labelledby="ap-list" class="{{ $selectedId ? 'hidden lg:flex' : 'flex' }} min-w-0 flex-col gap-3">
             <div>
-                <h2 id="ap-list" class="text-lg font-bold">{{ trans_choice('approvals.count_'.$tab, count($items), ['count' => count($items)]) }}</h2>
-                <p class="text-sm text-muted">{{ __($isPending ? 'approvals.sorted' : 'approvals.sorted_decided') }}</p>
+                <h2 id="ap-list" class="text-lg font-bold">{{ trans_choice('approvals.count', count($items), ['count' => count($items)]) }}</h2>
+                <p class="text-sm text-muted">{{ __('approvals.sorted') }}</p>
             </div>
             @forelse ($items as $item)
                 @php $active = $current && $current['id'] === $item['id']; @endphp
@@ -43,30 +28,23 @@
                     </span>
                     <span class="tabular text-sm text-text">{{ $item['date']->locale($locale)->translatedFormat('D, j M') }} · {{ $item['start'] }}–{{ $item['end'] }} · {{ $item['court'] }}</span>
                     <span class="flex flex-wrap items-center gap-2">
-                        @if ($isPending)
-                            <x-ui.badge tone="warning" icon="clock">{{ __('approvals.submitted', ['time' => $item['submitted_at']->locale($locale)->diffForHumans()]) }}</x-ui.badge>
-                        @else
-                            <x-ui.status-badge :status="$item['status']" />
-                            <span class="text-sm text-muted">{{ __('approvals.decided', ['time' => $item['decided_at']->locale($locale)->diffForHumans()]) }}</span>
-                        @endif
+                        <x-ui.badge tone="warning" icon="clock">{{ __('approvals.submitted', ['time' => $item['submitted_at']->locale($locale)->diffForHumans()]) }}</x-ui.badge>
                         @if ($item['conflict']) <x-ui.badge tone="danger" icon="triangle-alert">{{ __('approvals.flags.conflict') }}</x-ui.badge> @endif
                         @if ($item['duplicate']) <x-ui.badge tone="warning" icon="circle-alert">{{ __('approvals.flags.duplicate') }}</x-ui.badge> @endif
                     </span>
                 </a>
             @empty
                 <div class="rounded-lg border border-border bg-surface">
-                    <x-ui.empty-state icon="inbox" :title="__($isPending ? 'approvals.empty_title' : 'approvals.empty_decided_title')">{{ __($isPending ? 'approvals.empty_body' : 'approvals.empty_decided_body') }}</x-ui.empty-state>
+                    <x-ui.empty-state icon="inbox" :title="__('approvals.empty_title')">{{ __('approvals.empty_body') }}</x-ui.empty-state>
                 </div>
             @endforelse
-            @if ($isPending)
-                <p class="flex gap-1.5 text-xs text-muted"><x-ui.icon name="info" class="size-4 shrink-0" />{{ __('approvals.duty_note') }} {{ __('approvals.hold_note') }}</p>
-            @endif
+            <p class="flex gap-1.5 text-xs text-muted"><x-ui.icon name="info" class="size-4 shrink-0" />{{ __('approvals.duty_note') }} {{ __('approvals.hold_note') }}</p>
         </section>
 
         {{-- Detail pengajuan --}}
         @if ($current)
             <section aria-labelledby="ap-detail" class="{{ $selectedId ? 'flex' : 'hidden lg:flex' }} min-w-0 flex-col gap-4">
-                <a href="{{ route('dev.screens.approvals', array_merge($keep, $tabParam)) }}" class="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-link lg:hidden">
+                <a href="{{ route('dev.screens.approvals', $keep) }}" class="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-link lg:hidden">
                     <x-ui.icon name="chevron-left" class="size-4" />{{ __('approvals.back') }}
                 </a>
 
@@ -78,7 +56,7 @@
 
                 <header class="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <h2 id="ap-detail" class="min-w-0 break-words text-xl font-bold">{{ $current['customer'] }}</h2>
-                    <x-ui.status-badge :status="$current['status'] ?? ApprovalStatus::PendingApproval" />
+                    <x-ui.status-badge :status="ApprovalStatus::PendingApproval" />
                 </header>
 
                 @if ($current['conflict'])
@@ -122,25 +100,10 @@
                             <dd class="tabular font-semibold text-strong">{{ Money::format($current['amount']) }}</dd>
                             <dt class="text-muted">{{ __('approvals.detail.submitted_at') }}</dt>
                             <dd class="tabular">{{ $current['submitted_at']->locale($locale)->translatedFormat('j M Y, H.i') }}</dd>
-                            @unless ($isPending)
-                                <dt class="text-muted">{{ __('approvals.detail.decided_at') }}</dt>
-                                <dd class="tabular">{{ $current['decided_at']->locale($locale)->translatedFormat('j M Y, H.i') }}</dd>
-                                @if ($current['reason'])
-                                    <dt class="text-muted">{{ __('approvals.detail.reason') }}</dt>
-                                    <dd class="min-w-0 break-words">{{ $current['reason'] }}</dd>
-                                @endif
-                            @endunless
                         </dl>
                         <p class="text-xs text-muted">{{ __('bookings.invoice.sample_note') }}</p>
 
-                        @unless ($isPending)
-                            <p class="flex gap-2 rounded-lg border border-border bg-surface p-4 text-sm text-text">
-                                <x-ui.icon name="info" class="size-5 shrink-0 text-info" />{{ __('approvals.detail.decided_note') }}
-                            </p>
-                        @endunless
-
                         {{-- Approve dan Tolak dipisah jauh agar tidak salah tekan; Tolak selalu lewat konfirmasi (DESIGN_SYSTEM §3) --}}
-                        @if ($isPending)
                         <div class="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
                             <x-ui.button size="lg" icon="check" :disabled="$current['conflict']" :data-toast="__('approvals.detail.approved_prototype')" data-toast-tone="info">{{ __('approvals.detail.approve') }}</x-ui.button>
                             @if ($current['conflict'])
@@ -149,15 +112,13 @@
                             <hr class="my-2 border-border">
                             <x-ui.button variant="danger" icon="circle-x" data-dialog-open="reject-dialog" class="self-start">{{ __('approvals.detail.reject') }}</x-ui.button>
                         </div>
-                        @endif
-                        @if ($isPending && ! $taken)
+                        @unless ($taken)
                             <a href="{{ $itemUrl($current['id'], ['demo' => 'taken']) }}" class="text-sm font-semibold text-link underline underline-offset-2">{{ __('approvals.detail.demo_taken') }}</a>
-                        @endif
+                        @endunless
                     </div>
                 </div>
             </section>
 
-            @if ($isPending)
             <x-ui.dialog id="reject-dialog" :title="__('approvals.detail.reject_title', ['code' => $current['code']])">
                 <div class="flex flex-col gap-4">
                     <p class="text-sm text-text">{{ __('approvals.detail.reject_body') }}</p>
@@ -170,7 +131,6 @@
                     <x-ui.button variant="danger" icon="circle-x" data-dialog-close :data-toast="__('approvals.detail.rejected_prototype')" data-toast-tone="info">{{ __('approvals.detail.reject_confirm') }}</x-ui.button>
                 </x-slot:footer>
             </x-ui.dialog>
-            @endif
         @endif
     </div>
 </x-layouts.app>

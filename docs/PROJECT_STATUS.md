@@ -10,7 +10,7 @@
 | Fase saat ini | Fase 2 — Keputusan produk dan finalisasi dokumen (jawaban pemilik proyek diterima 16-11-2026) |
 | Kode | Belum ada. Tidak ada project Laravel, database, atau migrasi. |
 | Repo git | `git init` dijalankan 16-11-2026 di folder proyek (branch `main`, **belum ada commit**). Lokasi remote: OQ-33 (D-028). |
-| Modul `IMPLEMENTED` | 0 dari 17 (M01 login staf dan fondasi RBAC sudah ada, modul belum lengkap) |
+| Modul `IMPLEMENTED` | 0 dari 17 |
 | Modul `PLANNED` | 17 (M01–M17; M16 tampil "Coming soon", D-026) |
 | OQ | 36 total (OQ-01 s.d. OQ-36): **15 selesai** (OQ-01, 02, 04, 07, 08, 11, 12, 13, 15, 16, 17, 21, 26, 28, 32), **4 sebagian** (OQ-03, 22, 25, 27), 17 terbuka |
 | OQ P0 yang masih terbuka | **OQ-29** (detail self-booking; pemilik akan menjawab nanti); **OQ-25** sebagian (hanya Academy menunggu); sisa **OQ-03** (batas jam H-1 di OQ-30; DP/refund di OQ-31, keduanya P1) |

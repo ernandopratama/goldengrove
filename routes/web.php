@@ -1,12 +1,17 @@
 <?php
 
-use App\Http\Controllers\Admin\ActivityLogController;
-use App\Http\Controllers\Admin\MasterDataController;
-use App\Http\Controllers\Admin\PlayerController;
-use App\Http\Controllers\Admin\RoleController;
-use App\Http\Controllers\Admin\SettingsController;
-use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Desk\BillingController;
+use App\Http\Controllers\Desk\BookingController;
+use App\Http\Controllers\Desk\CourtSessionController;
+use App\Http\Controllers\Desk\MasterDataController;
+use App\Http\Controllers\Desk\ProofController;
+use App\Http\Controllers\Desk\RecurringController;
+use App\Http\Controllers\Desk\ReferenceController;
+use App\Http\Controllers\Desk\ReminderController;
+use App\Http\Controllers\Desk\ReportController;
+use App\Http\Controllers\Desk\ScheduleController;
+use App\Http\Controllers\Desk\SessionController;
+use App\Http\Controllers\Desk\ShiftController;
 use App\Http\Controllers\Dev\ComponentGalleryController;
 use App\Http\Controllers\Dev\ScreenPrototypeController;
 use App\Http\Middleware\EnsureLocalEnvironment;
@@ -20,51 +25,53 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 // Lokal: daftar prototipe UI. Di luar lokal tetap halaman bawaan sampai halaman publik (D-040) dibangun.
 Route::get('/', fn () => view(app()->isLocal() ? 'dev.index' : 'welcome'))->name('home');
 
-// M01: login staf (SR-01, SR-03, SR-12). Akun pelanggan menyusul di Fase 6a.
-Route::middleware('guest')->group(function () {
-    Route::get('login', [LoginController::class, 'create'])->name('login');
-    Route::post('login', [LoginController::class, 'store'])->name('login.store');
-});
-Route::middleware('auth')->group(function () {
-    Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
-    Route::view('app', 'app.home')->name('app.home');
+/*
+ * API aplikasi v6 (D-047/D-048): sesi dan CSRF bawaan web, otorisasi di server.
+ * Data master tanpa sesi staf hanya mengembalikan bagian publik.
+ */
+Route::prefix('api')->name('desk.')->group(function () {
+    Route::get('desk/session', [SessionController::class, 'show'])->name('session.show');
+    Route::post('desk/session', [SessionController::class, 'store'])->name('session.store');
+    Route::delete('desk/session', [SessionController::class, 'destroy'])->name('session.destroy');
+    Route::get('ref/{table}', [ReferenceController::class, 'show'])->name('ref');
+    Route::get('staff-contacts', [ReferenceController::class, 'contacts'])->middleware('desk')->name('contacts');
+    Route::get('public-board', [ScheduleController::class, 'public'])->name('board.public');
 
-    // M02: pengguna staf (dinonaktifkan, tidak dihapus).
-    Route::middleware('can:user.manage')->prefix('app/admin')->name('admin.')->group(function () {
-        Route::resource('users', UserController::class)->except(['show', 'destroy']);
+    Route::middleware('desk')->group(function () {
+        Route::get('snapshot', [ScheduleController::class, 'snapshot'])->name('snapshot');
+        Route::post('reminders', [ReminderController::class, 'store'])->name('reminders.store');
+        Route::post('bookings/{booking}/settle-ayo', [BillingController::class, 'settleAyo'])->name('bookings.settle-ayo');
+        Route::post('quote', [BookingController::class, 'quote'])->name('quote');
+        Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
+        Route::post('customers/quick', [BookingController::class, 'quickCustomers'])->name('customers.quick');
+        Route::put('customers/{customer}', [CourtSessionController::class, 'customer'])->name('customers.update');
+        Route::put('court-sessions/{session}', [CourtSessionController::class, 'update'])->name('court-sessions.update');
+        Route::patch('court-sessions/{session}', [CourtSessionController::class, 'patch'])->name('court-sessions.patch');
     });
 
-    // M05: pemain, hanya `player.manage`.
-    Route::middleware('can:player.manage')->prefix('app/players')->name('admin.players.')->group(function () {
-        Route::get('/', [PlayerController::class, 'index'])->name('index');
-        Route::get('create', [PlayerController::class, 'create'])->name('create');
-        Route::post('/', [PlayerController::class, 'store'])->name('store');
-        Route::get('{player}/edit', [PlayerController::class, 'edit'])->name('edit');
-        Route::put('{player}', [PlayerController::class, 'update'])->name('update');
-    });
-
-    // M12: log aktivitas (hanya baca), `activity-log.view`.
-    Route::get('app/admin/activity', [ActivityLogController::class, 'index'])->middleware('can:activity-log.view')->name('admin.activity.index');
-
-    // M13: pengaturan umum, hanya `settings.manage`.
-    Route::middleware('can:settings.manage')->group(function () {
-        Route::get('app/admin/settings', [SettingsController::class, 'edit'])->name('admin.settings.edit');
-        Route::put('app/admin/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
-    });
-
-    // M03: master data generik, hanya `master.manage`.
-    Route::middleware('can:master.manage')->prefix('app/admin/master')->name('admin.master.')->group(function () {
-        Route::get('{resource}', [MasterDataController::class, 'index'])->name('index');
-        Route::get('{resource}/create', [MasterDataController::class, 'create'])->name('create');
-        Route::post('{resource}', [MasterDataController::class, 'store'])->name('store');
-        Route::get('{resource}/{id}/edit', [MasterDataController::class, 'edit'])->whereNumber('id')->name('edit');
-        Route::put('{resource}/{id}', [MasterDataController::class, 'update'])->whereNumber('id')->name('update');
-    });
-
-    // M02: role dan permission, hanya `role.manage` (SR-40).
-    Route::middleware('can:role.manage')->prefix('app/admin')->name('admin.')->group(function () {
-        Route::get('roles/matrix', [RoleController::class, 'matrix'])->name('roles.matrix');
-        Route::resource('roles', RoleController::class)->except('show');
+    Route::middleware('desk:full')->group(function () {
+        Route::delete('court-sessions', [CourtSessionController::class, 'destroy'])->name('court-sessions.destroy');
+        Route::post('bookings/{booking}/invoice', [BillingController::class, 'forBooking'])->name('bookings.invoice');
+        Route::post('invoices', [BillingController::class, 'store'])->name('invoices.store');
+        Route::patch('invoices/{invoice}', [BillingController::class, 'patch'])->name('invoices.patch');
+        Route::post('invoices/{invoice}/items', [BillingController::class, 'addItems'])->name('invoices.items.store');
+        Route::delete('invoices/{invoice}/items', [BillingController::class, 'removeItem'])->name('invoices.items.destroy');
+        Route::post('invoices/{invoice}/payments', [BillingController::class, 'pay'])->name('invoices.payments.store');
+        Route::patch('payments/{payment}', [BillingController::class, 'payer'])->name('payments.patch');
+        Route::post('recurring-rules', [RecurringController::class, 'store'])->name('recurring.store');
+        Route::post('recurring-rules/{rule}/actions', [RecurringController::class, 'action'])->name('recurring.action');
+        Route::put('shifts', [ShiftController::class, 'set'])->name('shifts.set');
+        Route::post('shifts/copy-week', [ShiftController::class, 'copy'])->name('shifts.copy');
+        Route::post('shifts/assign', [ShiftController::class, 'assign'])->name('shifts.assign');
+        Route::get('reports/income', [ReportController::class, 'income'])->name('reports.income');
+        Route::get('reports/coaching', [ReportController::class, 'coaching'])->name('reports.coaching');
+        Route::get('reports/ballboy', [ReportController::class, 'ballboy'])->name('reports.ballboy');
+        Route::post('enrollments', [BillingController::class, 'enroll'])->name('enrollments.store');
+        Route::post('proofs', [ProofController::class, 'store'])->name('proofs.store');
+        Route::get('proofs/{path}', [ProofController::class, 'show'])->where('path', '.*')->name('proofs.show');
+        Route::put('settings', [MasterDataController::class, 'settings'])->name('settings.update');
+        Route::put('templates/{key}', [MasterDataController::class, 'template'])->name('templates.update');
+        Route::post('court-rates', [MasterDataController::class, 'courtRates'])->name('court-rates.store');
     });
 });
 
@@ -88,17 +95,10 @@ Route::prefix('dev')
         Route::get('screens/schedule', [ScreenPrototypeController::class, 'schedule'])->name('screens.schedule');
         Route::get('screens/booking/create', [ScreenPrototypeController::class, 'bookingCreate'])->name('screens.booking.create');
         Route::get('screens/today', [ScreenPrototypeController::class, 'today'])->name('screens.today');
-        Route::get('screens/today/day', [ScreenPrototypeController::class, 'courtDay'])->name('screens.today.day');
-        Route::get('screens/today/hour', [ScreenPrototypeController::class, 'todayHour'])->name('screens.today.hour');
         Route::get('screens/approvals', [ScreenPrototypeController::class, 'approvals'])->name('screens.approvals');
         Route::get('screens/portal', [ScreenPrototypeController::class, 'portal'])->name('screens.portal');
         Route::get('screens/portal/slots', [ScreenPrototypeController::class, 'portalSlots'])->name('screens.portal.slots');
-        Route::get('screens/portal/ubah/{code}', [ScreenPrototypeController::class, 'portalReschedule'])->where('code', '[A-Z0-9]{8}')->name('screens.portal.reschedule');
-        Route::get('screens/portal/masuk', [ScreenPrototypeController::class, 'portalLogin'])->name('screens.portal.login');
-        Route::get('screens/portal/daftar', [ScreenPrototypeController::class, 'portalRegister'])->name('screens.portal.register');
         Route::get('screens/portal/book', [ScreenPrototypeController::class, 'portalBook'])->name('screens.portal.book');
-        Route::get('screens/portal/tiket/{code}', [ScreenPrototypeController::class, 'portalTicket'])->where('code', '[A-Z0-9]{8}')->name('screens.portal.ticket');
-        Route::get('screens/portal/invoice/{code}', [ScreenPrototypeController::class, 'portalInvoice'])->where('code', '[A-Z0-9]{8}')->name('screens.portal.invoice');
         Route::get('screens/tv', [ScreenPrototypeController::class, 'tv'])->name('screens.tv');
         Route::get('screens/bookings', [ScreenPrototypeController::class, 'bookings'])->name('screens.bookings');
         Route::get('screens/bookings/{code}', [ScreenPrototypeController::class, 'bookingShow'])->where('code', '[A-Z0-9]{8}')->name('screens.bookings.show');

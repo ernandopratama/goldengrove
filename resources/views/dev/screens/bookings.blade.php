@@ -11,18 +11,6 @@
 
 <x-layouts.app :title="__('bookings.title')" active="bookings" :theme="$theme">
     <div class="flex flex-col gap-4 px-4 py-4">
-        {{-- Ringkasan seluruh data contoh (bukan hasil filter). Tanpa pembanding periode: tidak ada data historis. --}}
-        <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <x-ui.kpi-card :label="__('bookings.kpi.total')" :value="$summary['total']" :hint="__('bookings.range_note')" />
-            <a href="{{ route('dev.screens.approvals', $keep) }}" class="gg-press rounded-lg focus-visible:outline-2">
-                <x-ui.kpi-card :label="__('bookings.kpi.pending')" :value="$summary['pending']" :hint="__('bookings.kpi.pending_hint')" class="h-full" />
-            </a>
-            <a href="{{ $listUrl(['payment' => 'outstanding']) }}" class="gg-press rounded-lg focus-visible:outline-2">
-                <x-ui.kpi-card :label="__('bookings.kpi.outstanding')" :value="$summary['outstanding']" :hint="__('bookings.kpi.outstanding_hint')" class="h-full" />
-            </a>
-            <x-ui.kpi-card :label="__('bookings.kpi.cancelled')" :value="$summary['cancelled']" />
-        </div>
-
         {{-- Pencarian dan filter (DESIGN_SYSTEM §3 Tabel data) --}}
         <form method="get" action="{{ route('dev.screens.bookings') }}" role="search" class="flex gap-2">
             @foreach ($keep + ['payment' => $outstanding ? 'outstanding' : $payment?->value] as $name => $value)
@@ -68,14 +56,14 @@
             </div>
         @else
             {{-- HP/tablet: kartu (ui-ux-pro-max table-handling: card layout di layar sempit) --}}
-            <ul class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:hidden">
+            <ul class="grid gap-3 md:grid-cols-2 xl:hidden">
                 @foreach ($bookings as $b)
                     <li>
                         <a href="{{ $showUrl($b['code']) }}" aria-label="{{ __('bookings.open', ['code' => $b['code']]) }}"
                             class="gg-press flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
                             <span class="flex items-start justify-between gap-3">
                                 <span class="min-w-0">
-                                    <span class="flex items-baseline gap-1 font-semibold text-strong"><span class="truncate">{{ $b['participant'] }}</span>@if ($b['extra'])<span class="shrink-0 font-normal text-muted">+{{ $b['extra'] }}</span>@endif</span>
+                                    <span class="block truncate font-semibold text-strong">{{ $b['participant'] }} @if ($b['extra'])<span class="font-normal text-muted">+{{ $b['extra'] }}</span>@endif</span>
                                     <span class="tabular block text-sm text-muted">{{ $when($b) }}</span>
                                 </span>
                                 <span class="tabular shrink-0 font-semibold text-strong">{{ Money::format($b['total']) }}</span>

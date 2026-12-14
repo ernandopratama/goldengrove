@@ -2,13 +2,25 @@
 
 namespace Database\Seeders;
 
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
-// Tanpa akun/password bawaan (SR-02). Buat Superadmin dengan `php artisan gg:create-superadmin`.
 class DatabaseSeeder extends Seeder
 {
+    use WithoutModelEvents;
+
+    /**
+     * Seed the application's database.
+     */
     public function run(): void
     {
-        $this->call([RolePermissionSeeder::class, MasterDataSeeder::class, SettingsSeeder::class]);
+        // Data contoh dan kode staf contoh tidak pernah masuk ke production.
+        if (app()->environment('local', 'testing')) {
+            $this->call(DemoMasterDataSeeder::class);
+        }
+
+        if (app()->environment('local')) {
+            $this->call(DemoBookingSeeder::class);
+        }
     }
 }

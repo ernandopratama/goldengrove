@@ -1,7 +1,7 @@
 # Database — Goldengrove
 
-> **Status dokumen:** Draft v0.3 · **Terakhir diperbarui:** 2026-11-16 · **Pemilik:** Rifan Heriyadi (Owner)
-> **Peran:** Dokumentasi database lama (Google Sheets "Coaching Management System") dan rancangan database baru (MySQL). Seluruh skema baru berstatus `PLANNED`; belum ada migration. Aturan perhitungan mengacu ke [BUSINESS_RULES](../product/BUSINESS_RULES.md). Sumber fakta lama: ekspor `Coaching Management System.xlsx` 13-11-2026 (A-002).
+> **Status dokumen:** Draft v0.3 · **Terakhir diperbarui:** 2026-12-10 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Peran:** Dokumentasi database lama (Google Sheets "Coaching Management System") dan rancangan database baru (MySQL). Seluruh skema baru berstatus `PLANNED`; tabel aplikasi v6 yang sudah punya migration ada di §3.0. Aturan perhitungan mengacu ke [BUSINESS_RULES](../product/BUSINESS_RULES.md). Sumber fakta lama: ekspor `Coaching Management System.xlsx` 13-11-2026 (A-002).
 > ID spreadsheet, nama pemain, nomor telepon, dan nama pribadi sengaja tidak dicantumkan.
 
 ## 1. Database lama (Google Sheets) — fakta audit
@@ -137,11 +137,34 @@ Sekitar 90 named range. Kelompok utama:
 
 ## 3. Rancangan skema — `PLANNED`
 
+### 3.0 Tabel aplikasi v6 — `IMPLEMENTED` (D-047)
+
+Migration `database/migrations/2026_12_10_000001_*` s.d. `_000005_*`; nama kolom mengikuti v6, uang Rupiah integer, ID string.
+
+| Tabel | Isi | Terbaca tanpa sesi staf |
+|---|---|---|
+| `courts`, `class_types`, `academy_plans`, `discount_reasons` | Referensi | Ya |
+| `staff` | Coach & ball boy: nama, peran, WA, harga flat | Hanya nama & peran |
+| `business_settings` | Pasangan kunci-nilai data usaha | Hanya brand, alamat, WA, Instagram |
+| `class_prices`, `court_rates`, `message_templates` | Harga, tarif, template WA | Tidak |
+| `desk_codes` | Staf aplikasi: nama, peran, HMAC kode, aktif | Tidak (tidak diekspos) |
+| `customers` | Nama, WA, kode `C00001` | Hanya nama depan lewat jadwal publik |
+| `bookings` | Kode 8 karakter (BR-26), customer, kelas, kanal, skema harga | Tidak |
+| `booking_sessions` | Satu sesi per court: waktu, court, coach, ball boy, status, snapshot harga, diskon, komisi; soft delete | Waktu, court, coach, kelas, status |
+| `booking_session_customer` | Peserta per sesi | Tidak |
+| `academy_enrollments` | Murid, paket, periode, kuota, harga disepakati | Tidak |
+| `invoices`, `invoice_items` | Invoice (nomor `INV/YYYYMM/NNNN`, `draft`/`sent`/`void`) dan isinya (sesi atau paket) | Tidak |
+| `payments`, `payment_allocations` | Uang masuk dan pembagiannya ke sesi/paket; pembayaran tidak dihapus | Tidak |
+| `customer_credits` | Saldo customer (kelebihan bayar, sesi batal) | Tidak |
+| `recurring_rules` | Booking berulang mingguan; booking hasilnya menunjuk lewat `bookings.rule_id` | Tidak |
+| `ballboy_shifts` | Shift ball boy, satu per orang per hari | Tidak |
+| `reminder_log` | Catatan pesan WhatsApp yang dibuka staf | Tidak |
+
+Rancangan §3 di bawah (D-032 dan seterusnya) belum disamakan dengan tabel ini; lihat OQ-42.
+
 Tipe ringkas: `id` = BIGINT UNSIGNED PK; `fk` = BIGINT UNSIGNED FK; `str` = VARCHAR; `money` = BIGINT UNSIGNED Rupiah.
 
 ### 3.1 M01/M02 — Authentication, Users & Roles
-
-> **Terimplementasi sebagian (2026-11-20):** migrasi `database/migrations/2026_11_20_1000*`–`1002*` membuat kolom `users` (kecuali `player_id`, menunggu `players`), `roles`, `permissions`, `role_permissions`, `user_roles`, dan `activity_logs`. RBAC memakai implementasi sendiri (tanpa paket pihak ketiga); keputusan pustaka resmi tetap menunggu pemilik. Seeder: `RolePermissionSeeder`.
 
 **users**
 
@@ -170,8 +193,6 @@ Tipe ringkas: `id` = BIGINT UNSIGNED PK; `fk` = BIGINT UNSIGNED FK; `str` = VARC
 **Seed awal (D-032, dapat diubah Superadmin):** Superadmin semua permission; Owner semua laporan; Finance invoice, pembayaran, komisi, laporan keuangan; Admin 1–3 operasional (BR-104). Chania adalah Admin 1 (admin kepala) tanpa permission tambahan (D-030).
 
 ### 3.2 M03 — Master Data
-
-> **Terimplementasi sebagian (2026-11-20):** `courts` (+ `color`), `class_types`, `coaches`, `staff`, `payment_methods` (migrasi `2026_11_20_110000`), `court_rates` dan `peak_hours` (migrasi `2026_11_20_130000`). `coach_rates` (migrasi `2026_11_20_140000`). `packages` bertipe coaching (migrasi `2026_11_20_150000`; tanpa `monthly_price`, menunggu OQ-18). Sisanya (opsi diskon, komisi) masih rancangan.
 
 **courts**
 
@@ -285,8 +306,6 @@ Aturan BR-32 (Off Peak untuk non-sewa sejak tanggal tertentu) menjadi pengaturan
 | priority | smallint | urutan fallback BR-80 |
 
 ### 3.3 M05 — Players & CRM
-
-> **Terimplementasi sebagian (2026-11-20):** `players` (tanpa `gender` dan `birth_date`, menunggu OQ-20) dan `player_aliases` (migrasi `2026_11_20_160000`).
 
 **players**
 

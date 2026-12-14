@@ -24,24 +24,6 @@
     --gg-accent-soft: #F4DDD3;
     --gg-gold: #D9A441;
     --gg-on-gold: #103816;
-    /* Panel merek gelap (kartu utama dasbor, label grafik): hijau tua logo D-036, sama di dua tema */
-    --gg-brand-deep: #103816;
-    --gg-on-brand-deep: #FFFFFF;
-
-    /* Scrollbar halaman dan border item navbar (permintaan pemilik, sama di kedua tema). */
-    --gg-scrollbar: #1F5A2A;
-    --gg-nav-border: #9D4021;
-
-    /* Kalender "Jadwal court": hari Sebagian terisi dan tab court aktif. Hijau lebih dalam di tema gelap agar tidak menyilaukan. */
-    --gg-day-partial: #1F5A2A;
-    --gg-day-on-partial: #FFFFFF;
-
-    /* Kartu "Court-jam terpakai": emas di tema terang, permukaan gelap bernuansa emas di tema gelap */
-    --gg-hours-bg: #D9A441;
-    --gg-hours-ink: #103816;
-    --gg-hours-active: #103816;
-    --gg-hours-on-active: #FFFFFF;
-    --gg-hours-line: #103816;
 
     /* Warna semantik (§2.2) */
     --gg-success: #2E7D3C;
@@ -109,19 +91,6 @@
     --gg-accent-soft: #3A2118;
     --gg-gold: #D9A441;
     --gg-on-gold: #103816;
-    --gg-brand-deep: #103816;
-    --gg-on-brand-deep: #FFFFFF;
-
-    /* Kalender "Jadwal court": hari Sebagian terisi dan tab court aktif. Hijau lebih dalam di tema gelap agar tidak menyilaukan. */
-    --gg-day-partial: #338043;
-    --gg-day-on-partial: #FFFFFF;
-
-    /* Kartu "Court-jam terpakai": emas di tema terang, permukaan gelap bernuansa emas di tema gelap */
-    --gg-hours-bg: #2C3823;
-    --gg-hours-ink: #F1E3C4;
-    --gg-hours-active: #D9A441;
-    --gg-hours-on-active: #103816;
-    --gg-hours-line: #D9A441;
 
     --gg-success: #8FBF7F;
     --gg-warning-bg: #3B2E10;

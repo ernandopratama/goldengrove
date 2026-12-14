@@ -11,15 +11,6 @@
     $clock = fn (int $m) => sprintf('%02d.%02d', intdiv($m, 60), $m % 60);
     $step = $view === 'week' ? 7 : 1;
     $ballBoys = ['Rudi', 'Joko', 'Eko']; // fiktif
-    // Ringkasan hari (hanya tampilan harian): dihitung dari sesi yang tampil, tanpa angka pembanding.
-    $physicalIds = array_column(array_filter($courts, fn ($c) => $c['physical']), 'id');
-    $usedMinutes = array_sum(array_map(
-        fn ($s) => $s['end_minute'] - $s['start_minute'],
-        array_filter($sessions, fn ($s) => $s['status']->isActive() && in_array($s['court_id'], $physicalIds, true)),
-    ));
-    $capacityHours = count($physicalIds) * intdiv(ScheduleFixture::CLOSE_MINUTE - ScheduleFixture::OPEN_MINUTE, 60);
-    $usedHours = round($usedMinutes / 60, 1);
-    $usedPercent = $capacityHours > 0 ? min(100, (int) round($usedMinutes / 60 / $capacityHours * 100)) : 0;
 @endphp
 
 <x-layouts.app :title="__('schedule.title')" active="schedule" :theme="$theme">
@@ -82,8 +73,7 @@
 
         @if ($view === 'day')
             {{-- Grid harian: court × jam 06.00–22.00, jam sekarang disorot (MVP_SCOPE §4 M04) --}}
-            <div class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_17rem]">
-            <div class="min-w-0 max-h-[calc(100dvh-17rem)] overflow-auto overscroll-contain rounded-lg border border-border bg-surface lg:max-h-[calc(100dvh-14rem)]">
+            <div class="max-h-[calc(100dvh-17rem)] overflow-auto overscroll-contain rounded-lg border border-border bg-surface lg:max-h-[calc(100dvh-14rem)]">
                 <div class="gg-day-grid" style="--courts: {{ count($courts) }}; --slots: {{ $slots }}">
                     <div class="gg-grid-head gg-grid-time gg-grid-corner" style="--col: 1; --row: 1"></div>
                     @foreach ($courts as $i => $court)
@@ -137,32 +127,6 @@
                             style="--col: 2 / -1; --row: {{ intdiv($offset, ScheduleFixture::SLOT_MINUTES) + 2 }}; margin-top: calc(var(--slot) * {{ round(($offset % ScheduleFixture::SLOT_MINUTES) / ScheduleFixture::SLOT_MINUTES, 3) }})"></div>
                     @endif
                 </div>
-            </div>
-
-            {{-- Ringkasan hari: hanya xl ke atas; di layar kecil grid mengambil seluruh lebar. --}}
-            <section aria-labelledby="day-summary" class="hidden flex-col gap-4 rounded-lg border border-border bg-surface p-4 xl:flex">
-                <h3 id="day-summary" class="font-display text-lg font-bold text-strong">{{ __('schedule.summary.title') }}</h3>
-                <div>
-                    <p class="text-sm text-muted">{{ __('schedule.summary.used') }}</p>
-                    <p class="tabular font-display text-3xl font-bold text-strong">{{ $usedHours }} <span class="text-base font-semibold text-muted">{{ __('schedule.summary.hours') }}</span></p>
-                    <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $usedPercent }}" aria-label="{{ __('schedule.summary.used') }}">
-                        <div class="h-full rounded-full bg-primary" style="width: {{ $usedPercent }}%"></div>
-                    </div>
-                    <p class="tabular mt-1 text-sm text-muted">{{ __('schedule.summary.of', ['percent' => $usedPercent, 'capacity' => $capacityHours]) }}</p>
-                </div>
-                <div>
-                    <p class="mb-2 text-sm text-muted">{{ __('schedule.summary.by_status') }}</p>
-                    <ul class="flex flex-col gap-2">
-                        @foreach (SessionStatus::cases() as $case)
-                            <li class="flex items-center justify-between gap-2">
-                                <x-ui.status-badge :status="$case" />
-                                <span class="tabular font-semibold text-strong">{{ count(array_filter($sessions, fn ($s) => $s['status'] === $case)) }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-                <x-ui.button :href="$bookingUrl(['date' => $date->toDateString()])" icon="plus">{{ __('nav.new_booking_long') }}</x-ui.button>
-            </section>
             </div>
         @else
             {{-- Grid mingguan: hari × court; ketuk sesi atau hari untuk membuka tampilan harian --}}

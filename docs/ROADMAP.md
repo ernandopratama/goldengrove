@@ -40,7 +40,6 @@
 - Migrasi skema inti sesuai [DATABASE](database/DATABASE.md).
 - M01 Authentication, M02 Users & Roles (Superadmin, Admin 1–3, Owner, Finance; RBAC dinamis dengan seed D-032), M03 Master Data, M12 Activity Log, M13 Settings.
 - Seeder master dari snapshot `Referensi & Data Master` (BR-11 dan tarif).
-- **Progres (2026-11-20):** migrasi users/RBAC/activity_logs, seeder role dan permission, login-logout staf dengan throttle, perintah `gg:create-superadmin`, Gate berbasis nama permission. CRUD role dan pengguna selesai; master data M03 sebagian (court, jenis kelas, coach, staf, metode bayar, tarif court, peak hour, tarif coach, paket coaching). M05 Players: data dasar dan cegah duplikat selesai. Sisa: opsi diskon, komisi, Log aktivitas (tampilan) selesai. Settings M13 selesai sebagian (tanpa logo dan template reminder).
 - **Selesai jika:** admin bisa login dan mengelola master data; setiap perubahan tercatat di activity log.
 
 ### Fase 6 — Modul MVP

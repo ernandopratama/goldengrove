@@ -32,7 +32,7 @@
 | DP | Down payment, pembayaran sebagian. | Status Bayar = DP |
 | Reschedule | Sesi dipindah jadwal; sesi lama tidak ditagih. | Status Sesi = Reschedule |
 | Komisi coach | Bagian pendapatan coaching untuk coach. | Komisi Coach (kolom AJ) |
-| Status keaktifan | Baru (belum ada sesi), Active (≤ 30 hari), Returning (≤ 90 hari), Dormant (di atasnya), berdasarkan hari sejak kunjungan terakhir; ambang adalah pengaturan (D-049). Kategori Inactive tidak dipakai. | Status CRM |
+| Status keaktifan | Active, Returning, Inactive, Dormant berdasarkan hari sejak kunjungan terakhir. | Status CRM |
 | Reminder | Pesan WhatsApp pengingat jadwal ke penanggung tagihan dan ke coach (coach tanpa akun, D-019); dikirim manual lewat tautan wa.me (D-023). | Log Reminder / Reminder Log |
 | Mode TV | Layar besar di lobi yang menampilkan ketersediaan court, nama, dan inisial pemain (D-029). | TV.html / Court Monitor |
 | Superadmin | Role internal dengan semua akses; **satu-satunya** yang dapat menambah/mengurangi permission role (D-013, D-032). | — |

@@ -13,10 +13,8 @@
 @endphp
 
 <x-layouts.app :title="__('booking.title')" active="new_booking" :theme="$theme">
-    <form class="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-4 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8 lg:px-8" data-booking-form novalidate onsubmit="return false"
+    <form class="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 pt-4" data-booking-form novalidate onsubmit="return false"
         data-summary-tpl="{{ __('booking.summary') }}" data-summary-empty="{{ __('booking.summary_empty') }}">
-        {{-- Kolom isian; di ≥ lg ringkasan pindah ke kolom kanan yang menempel (susunan Stitch, hanya tata letak). --}}
-        <div class="flex min-w-0 flex-col gap-6">
 
         @if ($conflict)
             {{-- Bentrok diblokir server; pesan menyebut court/coach dan jam (BR-23–BR-25, DESIGN_SYSTEM §3 Toast) --}}
@@ -156,13 +154,11 @@
             @endunless
         </section>
 
-        </div>
-
-        {{-- Ringkasan + simpan: menempel di atas bottom nav di HP, kartu di kolom kanan di desktop (DESIGN_SYSTEM §3) --}}
-        <div class="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-(--gg-z-sticky) -mx-4 mt-2 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur lg:top-24 lg:bottom-auto lg:mx-0 lg:mt-0 lg:rounded-lg lg:border lg:bg-surface lg:p-4">
-            <div class="flex items-center gap-3 lg:flex-col lg:items-stretch">
+        {{-- Ringkasan + simpan, menempel di atas bottom nav (DESIGN_SYSTEM §3) --}}
+        <div class="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-(--gg-z-sticky) -mx-4 mt-2 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur lg:bottom-0">
+            <div class="flex items-center gap-3">
                 <div class="min-w-0 flex-1">
-                    <p class="tabular truncate text-sm font-semibold text-strong lg:whitespace-normal" data-summary aria-live="polite">{{ __('booking.summary_empty') }}</p>
+                    <p class="tabular truncate text-sm font-semibold text-strong" data-summary aria-live="polite">{{ __('booking.summary_empty') }}</p>
                     <p class="truncate text-xs text-muted" title="{{ __('booking.total_note') }}">{{ __('booking.total') }}: {{ __('booking.total_server') }}</p>
                 </div>
                 <x-ui.button size="lg" icon="check" :data-toast="__('booking.saved_prototype')" data-toast-tone="info">{{ __('booking.save') }}</x-ui.button>

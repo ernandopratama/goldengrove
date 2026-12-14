@@ -21,21 +21,14 @@ return [
         'cancelled' => 'Cancelled',
     ],
     'player' => [
-        'new' => 'New',
         'active' => 'Active',
         'returning' => 'Returning',
+        'inactive' => 'Inactive',
         'dormant' => 'Dormant',
     ],
     'court' => [
         'available' => 'Available',
         'booked' => 'Booked',
         'closed' => 'Closed',
-    ],
-    'court_day' => [
-        'available' => 'Available',
-        'partial' => 'Partly booked',
-        'full' => 'Full',
-        'maintenance' => 'Maintenance',
-        'holiday' => 'Closed day',
     ],
 ];

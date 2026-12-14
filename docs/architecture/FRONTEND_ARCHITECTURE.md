@@ -1,6 +1,6 @@
 # Frontend Architecture — Goldengrove
 
-> **Status dokumen:** Draft v0.5 · **Terakhir diperbarui:** 2026-11-20 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.4 · **Terakhir diperbarui:** 2026-11-19 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Inventaris UI lama (as-is, dari source `.html` dan pengamatan web app 14-11-2026) dan rancangan UI baru (`PLANNED`). **Teknologi frontend diputuskan: Blade + Livewire (D-024).**
 
 ## 1. UI lama (as-is)
@@ -30,7 +30,7 @@ Kelebihan yang perlu dipertahankan: input cepat dari HP, grid court × jam, kart
 | CSS | Tailwind CSS dengan token `--gg-*` dari [DESIGN_SYSTEM](../frontend/DESIGN_SYSTEM.md), build via Vite — **diputuskan D-037**. |
 | Ikon dan font | Ikon Lucide sebagai komponen Blade (D-038); font di-host sendiri (D-039). |
 | Galeri komponen | `/dev/components`, hanya `APP_ENV=local` (D-041). |
-| Navigasi | Desktop: navbar atas dengan item utama berbentuk pil dan panel "Lainnya" (D-054). HP admin: bottom nav Hari ini, Jadwal, + Booking, Approval, Lainnya (D-042). Item disaring permission. |
+| Navigasi | Desktop: sidebar berkelompok. HP admin: bottom nav Hari ini, Jadwal, + Booking, Approval, Lainnya (D-042). Item disaring permission. |
 | Refresh | Grid jadwal 120 detik, layar TV 60 detik, `wire:poll.visible` (D-044). |
 | Grid jadwal kaya (klik slot) | Komponen Livewire + Alpine; bila drag-and-drop dibutuhkan, dinilai terpisah. |
 | Larangan | Tanpa library UI yang meniru produk lain (D-005). |
@@ -89,7 +89,7 @@ Pesan kesalahan tidak boleh membocorkan keberadaan booking atau akun orang lain.
 | Status | `app/Domain/*/Enums/*` mengimplementasikan `App\Support\Ui\HasBadge` | Label dari `lang/*/status.php`, tone semantik, ikon. |
 | Bahasa | `lang/id`, `lang/en`; middleware `App\Http\Middleware\SetLocale` | Urutan: `?lang=`, lalu session, lalu `APP_LOCALE`; hanya nilai di `app.supported_locales`. |
 | Perilaku JS | `resources/js/app.js` | Tema, dialog, toast, saklar tampil/sembunyi (`data-reveal`), ringkasan form booking; tanpa dependency. Livewire/Alpine hanya di halaman yang memakai komponen Livewire. |
-| Shell admin | `resources/views/components/layouts/app.blade.php` | Navbar atas ≥ lg (D-054), bottom nav < lg (D-042), panel "Lainnya" (drawer kanan di desktop, sheet di HP), skip link, safe-area iOS. |
+| Shell admin | `resources/views/components/layouts/app.blade.php` | Sidebar ≥ lg, bottom nav < lg (D-042), sheet "Lainnya", safe-area iOS. |
 | Halaman internal | `/dev/*` (`EnsureLocalEnvironment`, tanpa session/cookie) | Galeri komponen dan prototipe layar dengan `App\Support\Demo\ScheduleFixture` (data fiktif). Diganti layar Livewire terhubung data saat modulnya dibangun. |
 
 ## 4. Aturan frontend — `PLANNED`

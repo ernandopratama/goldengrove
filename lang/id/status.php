@@ -22,21 +22,14 @@ return [
         'cancelled' => 'Dibatalkan',
     ],
     'player' => [
-        'new' => 'Baru',
         'active' => 'Active',
         'returning' => 'Returning',
+        'inactive' => 'Inactive',
         'dormant' => 'Dormant',
     ],
     'court' => [
         'available' => 'Available',
         'booked' => 'Booked',
         'closed' => 'Tutup',
-    ],
-    'court_day' => [
-        'available' => 'Tersedia',
-        'partial' => 'Sebagian terisi',
-        'full' => 'Penuh',
-        'maintenance' => 'Perawatan',
-        'holiday' => 'Libur',
     ],
 ];

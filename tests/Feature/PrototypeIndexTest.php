@@ -22,7 +22,7 @@ class PrototypeIndexTest extends TestCase
         $this->app['env'] = 'local';
 
         $html = $this->get('/')->assertOk()->assertSee('Prototipe UI')->assertSee('Area admin')->getContent();
-        foreach (['today', 'schedule', 'booking/create', 'bookings', 'approvals', 'portal/slots', 'portal', 'portal/masuk', 'portal/daftar', 'portal/book', 'portal/tiket/PC8N2QWE', 'portal/invoice/PC8N2QWE', 'portal/ubah/PC8N2QWE', 'tv'] as $path) {
+        foreach (['today', 'schedule', 'booking/create', 'bookings', 'approvals', 'portal/slots', 'portal', 'tv'] as $path) {
             $this->assertStringContainsString('/dev/screens/'.$path.'"', $html);
         }
         $this->assertStringContainsString('/dev/components"', $html);

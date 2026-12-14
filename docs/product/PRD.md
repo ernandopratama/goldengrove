@@ -107,7 +107,7 @@ Format: `FR-xx` · deskripsi · aturan terkait · status. Semua `PLANNED`.
 | FR-28 | Data pemain dengan ID unik permanen: nama, nama panggilan, WA ter-normalisasi, gender, tanggal lahir, level, jenis member, coach utama, tanggal gabung. Kolom pribadi final menunggu keputusan. | BR-60, BR-61 → OQ-20 | PLANNED |
 | FR-29 | Cegah duplikasi pemain: peringatan nama mirip dan nomor WA unik. | BR-61 | PLANNED |
 | FR-30 | Riwayat aktivitas pemain: first/last visit, total coaching, total sewa court, bulan aktif, total spending. | — | PLANNED |
-| FR-31 | Status keaktifan Baru (belum ada sesi) / Active / Returning / Dormant dengan ambang yang dapat diatur (seed 30 dan 90 hari). | BR-64, D-049 | PLANNED (kalkulator dan pengaturan sudah ada; belum tampil di UI) |
+| FR-31 | Status keaktifan Active / Returning / Inactive / Dormant dengan ambang yang dapat diatur. | BR-63, BR-64 → OQ-23 | PLANNED |
 | FR-32 | Dashboard komunitas: KPI status, pemain baru 30 hari, pemain sekali datang, kualitas identifikasi, daftar pemain dengan pencarian dan tombol WhatsApp. | BR-62, BR-65 | PLANNED |
 | FR-33 | Gabungkan (merge) dua data pemain duplikat beserta riwayatnya. | — | PLANNED |
 

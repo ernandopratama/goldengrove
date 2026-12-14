@@ -22,13 +22,6 @@ return [
     'week_range' => ':start – :end',
     'open_day' => 'Buka jadwal harian :date',
     'legend' => 'Keterangan',
-    'summary' => [
-        'title' => 'Ringkasan hari',
-        'used' => 'Court-jam terpakai',
-        'hours' => 'jam',
-        'of' => ':percent% dari :capacity jam court',
-        'by_status' => 'Sesi menurut status',
-    ],
 
     'detail' => [
         'title' => 'Detail sesi',
@@ -47,7 +40,7 @@ return [
         'reminder' => 'Kirim reminder WhatsApp',
         'save' => 'Simpan perubahan',
         'saved_prototype' => 'Prototipe: perubahan tidak disimpan.',
-        'h1_note' => 'Pelanggan boleh batal dan reschedule sampai 23.59 pada hari H-1 dari tanggal jadwal (D-020, D-050). Admin dan Superadmin boleh setelahnya dengan alasan wajib yang tercatat (D-051).',
-        'reschedule_note' => 'Sesi lama menjadi Reschedule dan sesi baru dibuat dalam booking yang sama (D-052).',
+        'h1_note' => 'Batal dan reschedule paling lambat H-1 dari tanggal jadwal (D-015, D-020). Batas jam dan override menunggu OQ-30.',
+        'reschedule_note' => 'Cara memindahkan jadwal menunggu OQ-37.',
     ],
 ];

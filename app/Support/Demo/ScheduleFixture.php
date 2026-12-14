@@ -4,7 +4,6 @@ namespace App\Support\Demo;
 
 use App\Domain\Billing\Enums\PaymentStatus;
 use App\Domain\Booking\Enums\SessionStatus;
-use App\Domain\Display\Enums\CourtDayStatus;
 use Carbon\CarbonImmutable;
 
 /**
@@ -36,46 +35,6 @@ class ScheduleFixture
     public static function physicalCourts(): array
     {
         return array_values(array_filter(self::courts(), fn ($c) => $c['physical']));
-    }
-
-    /** Prototipe OQ-39: tanggal libur venue fiktif (bulan-hari). Aturan penutupan sebenarnya belum diputuskan. */
-    private const PROTOTYPE_HOLIDAYS = ['11-26', '12-25', '01-01'];
-
-    /** Prototipe: jam terpakai per hari yang ditampilkan sebagai "Penuh". Data contoh tidak pernah mengisi 16 jam penuh. */
-    public const PROTOTYPE_FULL_HOURS = 12.0;
-
-    /** Prototipe: sekitar 1 dari 6 hari court dianggap tanpa booking, agar status Tersedia ikut terlihat. */
-    public static function isQuietDay(CarbonImmutable $date, int $courtId): bool
-    {
-        return crc32('quiet|'.$date->toDateString().'|'.$courtId) % 6 === 0;
-    }
-
-    /** Semua sesi satu court pada satu hari, urut jam mulai. Hari "tanpa booking" prototipe (kecuali hari ini) kosong, sama dengan kalender. */
-    public static function courtDaySessions(CarbonImmutable $day, int $courtId, CarbonImmutable $now): array
-    {
-        if (! $day->isSameDay($now) && self::isQuietDay($day, $courtId)) {
-            return [];
-        }
-
-        $list = array_values(array_filter(self::sessionsFor($day, $now), fn ($s) => $s['court_id'] === $courtId));
-        usort($list, fn ($a, $b) => $a['start_minute'] <=> $b['start_minute']);
-
-        return $list;
-    }
-
-    /**
-     * Status harian satu court untuk kalender. Libur (seluruh venue) dan Perawatan (satu court) adalah contoh fiktif
-     * (OQ-39); sisanya turunan dari jam terpakai. Urutan prioritas: Libur, Perawatan, Penuh, Sebagian terisi, Tersedia.
-     */
-    public static function dayStatus(CarbonImmutable $date, int $courtId, float $hours): CourtDayStatus
-    {
-        return match (true) {
-            in_array($date->format('m-d'), self::PROTOTYPE_HOLIDAYS, true) => CourtDayStatus::Holiday,
-            crc32($date->toDateString().'|'.$courtId) % 23 === 0 => CourtDayStatus::Maintenance,
-            $hours >= self::PROTOTYPE_FULL_HOURS => CourtDayStatus::Full,
-            $hours > 0 => CourtDayStatus::Partial,
-            default => CourtDayStatus::Available,
-        };
     }
 
     /** Metode bayar sesuai snapshot BR-27 (master data, tidak diterjemahkan). */

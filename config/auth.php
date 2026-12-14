@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\DeskCode;
 use App\Models\User;
 
 return [
@@ -38,6 +39,12 @@ return [
     */
 
     'guards' => [
+        // Staf aplikasi v6 masuk dengan kode 6 angka.
+        'desk' => [
+            'driver' => 'session',
+            'provider' => 'desk_codes',
+        ],
+
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -62,6 +69,11 @@ return [
     */
 
     'providers' => [
+        'desk_codes' => [
+            'driver' => 'eloquent',
+            'model' => DeskCode::class,
+        ],
+
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
