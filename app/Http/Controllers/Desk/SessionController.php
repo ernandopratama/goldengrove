@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Desk;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\DeskCode;
 use App\Support\Desk\CurrentStaff;
 use Illuminate\Http\JsonResponse;
@@ -40,6 +41,8 @@ class SessionController extends Controller
             foreach ($limits as $key => [, $seconds]) {
                 RateLimiter::hit($key, $seconds);
             }
+
+            rescue(fn () => ActivityLog::record('session.failed'));
 
             return response()->json(['error' => __('desk.wrong_code')], 422);
         }

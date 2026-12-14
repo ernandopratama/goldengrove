@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\Staff\Enums\DeskRole;
+use App\Models\ActivityLog;
 use App\Models\DeskCode;
 use Illuminate\Console\Command;
 
@@ -19,6 +20,10 @@ class DeskCodeCommand extends Command
 
         if ($this->option('disable')) {
             $found = DeskCode::where('name', $name)->update(['is_active' => false]);
+            if ($found) {
+                ActivityLog::record('staff-code.disabled', changes: ['name' => $name], actor: 'console');
+            }
+
             $this->components->{$found ? 'info' : 'error'}($found ? "Kode {$name} dinonaktifkan." : "Tidak ada staf bernama {$name}.");
 
             return $found ? self::SUCCESS : self::FAILURE;
@@ -49,6 +54,7 @@ class DeskCodeCommand extends Command
         }
 
         DeskCode::updateOrCreate(['name' => $name], ['role' => $role, 'code_hash' => $hash, 'is_active' => true]);
+        ActivityLog::record('staff-code.saved', changes: ['name' => $name, 'role' => $role->value], actor: 'console');
         $this->components->info("Kode {$name} ({$role->value}) disimpan.");
 
         return self::SUCCESS;

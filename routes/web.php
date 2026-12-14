@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Desk\BillingController;
 use App\Http\Controllers\Desk\BookingController;
+use App\Http\Controllers\Desk\CommunityController;
 use App\Http\Controllers\Desk\CourtSessionController;
 use App\Http\Controllers\Desk\MasterDataController;
 use App\Http\Controllers\Desk\ProofController;
@@ -14,7 +15,9 @@ use App\Http\Controllers\Desk\SessionController;
 use App\Http\Controllers\Desk\ShiftController;
 use App\Http\Controllers\Dev\ComponentGalleryController;
 use App\Http\Controllers\Dev\ScreenPrototypeController;
+use App\Http\Controllers\TvController;
 use App\Http\Middleware\EnsureLocalEnvironment;
+use App\Http\Middleware\LogDeskActivity;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -37,7 +40,7 @@ Route::prefix('api')->name('desk.')->group(function () {
     Route::get('staff-contacts', [ReferenceController::class, 'contacts'])->middleware('desk')->name('contacts');
     Route::get('public-board', [ScheduleController::class, 'public'])->name('board.public');
 
-    Route::middleware('desk')->group(function () {
+    Route::middleware(['desk', LogDeskActivity::class])->group(function () {
         Route::get('snapshot', [ScheduleController::class, 'snapshot'])->name('snapshot');
         Route::post('reminders', [ReminderController::class, 'store'])->name('reminders.store');
         Route::post('bookings/{booking}/settle-ayo', [BillingController::class, 'settleAyo'])->name('bookings.settle-ayo');
@@ -49,7 +52,7 @@ Route::prefix('api')->name('desk.')->group(function () {
         Route::patch('court-sessions/{session}', [CourtSessionController::class, 'patch'])->name('court-sessions.patch');
     });
 
-    Route::middleware('desk:full')->group(function () {
+    Route::middleware(['desk:full', LogDeskActivity::class])->group(function () {
         Route::delete('court-sessions', [CourtSessionController::class, 'destroy'])->name('court-sessions.destroy');
         Route::post('bookings/{booking}/invoice', [BillingController::class, 'forBooking'])->name('bookings.invoice');
         Route::post('invoices', [BillingController::class, 'store'])->name('invoices.store');
@@ -69,11 +72,24 @@ Route::prefix('api')->name('desk.')->group(function () {
         Route::post('enrollments', [BillingController::class, 'enroll'])->name('enrollments.store');
         Route::post('proofs', [ProofController::class, 'store'])->name('proofs.store');
         Route::get('proofs/{path}', [ProofController::class, 'show'])->where('path', '.*')->name('proofs.show');
+        Route::get('community', CommunityController::class)->name('community');
         Route::put('settings', [MasterDataController::class, 'settings'])->name('settings.update');
         Route::put('templates/{key}', [MasterDataController::class, 'template'])->name('templates.update');
         Route::post('court-rates', [MasterDataController::class, 'courtRates'])->name('court-rates.store');
     });
 });
+
+// Layar TV lobi: tautan rahasia, hanya baca, tanpa sesi atau cookie (SR-06a).
+Route::get('tv/{token}', TvController::class)
+    ->middleware('throttle:30,1')
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+    ])
+    ->name('tv');
 
 /*
  * Halaman internal (D-041): galeri komponen dan prototipe layar Tahap C dengan data fixture palsu.

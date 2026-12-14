@@ -136,6 +136,7 @@
     fn_set_ballboy_shift: a => write('PUT', 'shifts', a),
     fn_copy_ballboy_week: a => write('POST', 'shifts/copy-week', a),
     fn_assign_ballboys: async a => ok(await write('POST', 'shifts/assign', a)),
+    fn_community: async () => ok(await request('GET', 'community')),
     fn_income_report: async a => ok(await request('GET', 'reports/income?' + params(a))),
     fn_coaching_report: async a => ok(await request('GET', 'reports/coaching?' + params(a))),
     fn_ballboy_report: async a => ok(await request('GET', 'reports/ballboy?' + params(a))),

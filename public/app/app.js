@@ -82,7 +82,7 @@
   }
   const canvasBlob = (c, type = 'image/png', q) => new Promise(r => c.toBlob(r, type, q));
   const safeName = s => String(s).replace(/[^\w.-]+/g, '-');
-  function setTitle(t, sub) { $('#title').innerHTML = `${esc(t)}<small>${esc(sub || 'Golden Grove Padel')}</small>`; }
+  function setTitle(t, sub) { $('#title').innerHTML = `<span>${esc(t)}</span><small>${esc(sub || 'Golden Grove Padel')}</small>`; }
   function dateLabel(s) { return R.dLong(s); }
   function relLabel(s) {
     const t = today(); if (s === t) return 'Hari ini'; if (s === addDays(t, 1)) return 'Besok'; if (s === addDays(t, -1)) return 'Kemarin';
@@ -124,7 +124,7 @@
   const ROLE = { admin: 'Admin', finance: 'Finance', front_office: 'Front office', owner: 'Owner', manager: 'Manajer' };
   let desk = null;
   const isFull = () => !!desk && desk.role !== 'front_office';
-  function setDesk(d) { desk = d && !d.error && d.name ? d : null; document.body.classList.toggle('public', !desk); buildNav(); }
+  function setDesk(d) { desk = d && !d.error && d.name ? d : null; document.body.classList.toggle('public', !desk); buildNav(); buildSide(); }
   // menu bawah: front office = Schedule & Booking saja; admin / finance = semua
   const NAVI = {
     home: ['Beranda', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
@@ -139,17 +139,68 @@
     n.style.setProperty('--n', keys.length);
     n.innerHTML = keys.map(k => `<a href="#/${k}" data-v="${k}" class="${k === 'booking' ? 'plus' : ''}">${k === 'booking' ? `<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${NAVI[k][1]}</svg></span>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${NAVI[k][1]}</svg>`}${NAVI[k][0]}</a>`).join('');
   }
+  // ---------------------------------------------------------------- desktop (≥1100px): sidebar, jam, menu profil
+  const wide = matchMedia('(min-width:1100px)');
+  const SIDE = [
+    ['', [['home', 'Beranda', 'home']]],
+    ['Operasional', [['papan', 'Schedule', 'cal'], ['booking', 'Booking baru', 'plus'], ['sesi', 'Sesi', 'list'], ['tagihan', 'Tagihan', 'bill'], ['customer', 'Customer', 'user'], ['komunitas', 'Komunitas', 'user'], ['bukti', 'Bukti transfer', 'scan'], ['pengingat', 'Reminder', 'bell']]],
+    ['Program', [['berulang', 'Booking berulang', 'rep'], ['academy', 'Paket Academy', 'star'], ['shift', 'Shift ball boy', 'ball']]],
+    ['Laporan & data', [['laporan', 'Laporan', 'chart'], ['pesan', 'Template pesan', 'chat'], ['data', 'Data usaha', 'gear']]]
+  ];
+  const svgIco = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${d}</svg>`;
+  const sideIcon = k => ({ home: () => svgIco(NAVI.home[1]), plus: () => svgIco(NAVI.booking[1]), bill: () => svgIco(NAVI.tagihan[1]), chart: () => svgIco(NAVI.laporan[1]) }[k] || (() => IC[k] || ''))();
+  function markSide() { const v = location.hash.replace(/^#\/?/, '').split('/')[0] || 'home'; $$('#sideNav a').forEach(a => a.classList.toggle('on', a.dataset.v === v)); }
+  function buildSide() {
+    const nav = $('#sideNav'); if (!nav) return;
+    const allowed = k => isFull() || ['home', 'papan', 'booking'].includes(k);
+    nav.innerHTML = SIDE.map(([title, items]) => {
+      const list = items.filter(i => allowed(i[0]));
+      return list.length ? (title ? `<h4>${title}</h4>` : '') + list.map(([k, label, ico]) => `<a href="#/${k}" data-v="${k}" title="${label}">${sideIcon(ico)}<span>${label}</span></a>`).join('') : '';
+    }).join('');
+    markSide();
+    $('#topSearch').classList.toggle('hidden', !isFull()); $('#topBell').classList.toggle('hidden', !isFull());
+    $('#who').innerHTML = desk ? `<summary><i>${esc(desk.name.slice(0, 2).toUpperCase())}</i><span>Selamat datang<b>${esc(desk.name)}</b></span></summary>
+      <div class="drop"><a href="#" data-lock>Kunci mode staf · ${esc(ROLE[desk.role] || desk.role)}</a></div>` : '';
+  }
+  document.addEventListener('click', e => { const w = $('#who'); if (w.open && (!w.contains(e.target) || e.target.closest('a'))) w.open = false; });
+  function tickClock() {
+    if (!wide.matches) return;
+    const n = new Date();
+    $('#clock').innerHTML = [n.getHours(), n.getMinutes(), n.getSeconds()].map(v => [...pad(v)].map(c => `<b>${c}</b>`).join('')).join('<s>:</s>');
+  }
+  setInterval(tickClock, 1000);
+  wide.addEventListener('change', () => { tickClock(); route(); });
+
   // tema terang / gelap (disimpan di HP ini)
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#0d1310' : '#f5f3ec';
+    const sw = $('#sideTheme'); if (sw) sw.checked = t === 'dark';
   }
   applyTheme(document.documentElement.dataset.theme || 'light');
   $('#themeBtn').addEventListener('click', () => {
     const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('gg-theme', t); } catch (e) { }
-    applyTheme(t);
+    applyTheme(t); $('#themeAuto').checked = false;
   });
+  // "Otomatis": tema mengikuti sistem selama tidak ada pilihan tersimpan.
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const savedTheme = () => { try { return localStorage.getItem('gg-theme'); } catch (e) { return null; } };
+  $('#sideTheme').addEventListener('change', () => $('#themeBtn').click());
+  // Sidebar bisa diciutkan menjadi deretan ikon; pilihan disimpan di perangkat ini.
+  const fold = on => {
+    document.body.classList.toggle('rail', on);
+    $('#sideFold').setAttribute('aria-label', on ? 'Perluas menu' : 'Ciutkan menu'); $('#sideFold').setAttribute('aria-expanded', String(!on));
+  };
+  $('#sideFold').addEventListener('click', () => { const on = !document.body.classList.contains('rail'); try { localStorage.setItem('gg-rail', on ? '1' : ''); } catch (e) { } fold(on); });
+  try { fold(!!localStorage.getItem('gg-rail')); } catch (e) { fold(false); }
+  $('#themeAuto').checked = !savedTheme();
+  $('#themeAuto').addEventListener('change', e => {
+    try { e.target.checked ? localStorage.removeItem('gg-theme') : localStorage.setItem('gg-theme', document.documentElement.dataset.theme); } catch (err) { }
+    if (e.target.checked) applyTheme(dark.matches ? 'dark' : 'light');
+  });
+  dark.addEventListener('change', () => { if (!savedTheme()) applyTheme(dark.matches ? 'dark' : 'light'); });
+  tickClock();
   async function deskCheck() {
     const { data } = await sb.auth.getSession();
     if (!data || !data.session) return setDesk(null);
@@ -228,13 +279,13 @@
   // ---------------------------------------------------------------- router
   // Link umum: /  → beranda & jadwal.   Link staf: /#/staf → papan kode.
   const PUBLIC = ['home', 'papan', 'staf'];
-  const FULL_ONLY = ['laporan', 'berulang', 'academy', 'shift', 'pengingat', 'pesan', 'data', 'tagihan', 'invoice', 'sesi', 'customer', 'bukti'];
-  const SUBPAGES = ['tiket', 'invoice', 'berulang', 'academy', 'shift', 'pengingat', 'pesan', 'data', 'bukti', 'staf', 'sesi', 'customer'];
+  const FULL_ONLY = ['laporan', 'berulang', 'academy', 'shift', 'pengingat', 'pesan', 'data', 'tagihan', 'invoice', 'sesi', 'customer', 'bukti', 'komunitas'];
+  const SUBPAGES = ['tiket', 'invoice', 'berulang', 'academy', 'shift', 'pengingat', 'pesan', 'data', 'bukti', 'staf', 'sesi', 'customer', 'komunitas'];
   const TITLES = {
     tagihan: ['Tagihan', 'Invoice & pembayaran'], laporan: ['Laporan', 'Pemasukan, coaching, ball boy'], berulang: ['Booking berulang', 'Jadwal tetap tiap minggu'],
     academy: ['Paket Academy', 'Murid aktif & sisa sesi'], shift: ['Shift ball boy', 'Jadwal mingguan'], pengingat: ['Reminder', 'Customer, grup coach & ball boy'],
     pesan: ['Template pesan', 'WhatsApp ke customer'], data: ['Data usaha', 'Rekening, alamat, catatan'], bukti: ['Bukti transfer', 'Kotak masuk & baca otomatis'],
-    staf: ['Masuk staf', 'Admin & front office'], sesi: ['Sesi', 'Terjadwal, selesai, batal'], customer: ['Customer', 'Sisa tagihan, deposit, paket']
+    staf: ['Masuk staf', 'Admin & front office'], sesi: ['Sesi', 'Terjadwal, selesai, batal'], customer: ['Customer', 'Sisa tagihan, deposit, paket'], komunitas: ['Komunitas', 'Keaktifan pemain']
   };
   let afterLogin = null;
   function route() {
@@ -245,10 +296,11 @@
     if (desk && !isFull() && FULL_ONLY.includes(v)) { toast('Front office hanya bisa membuka Schedule dan Booking'); location.replace('#/home'); return; }
     $$('.view').forEach(x => x.classList.remove('on'));
     st.after = null;
-    $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v || (a.dataset.v === 'home' && ['berulang', 'academy', 'shift', 'pengingat', 'pesan', 'data', 'bukti', 'sesi', 'customer'].includes(v))));
+    $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v || (a.dataset.v === 'home' && ['berulang', 'academy', 'shift', 'pengingat', 'pesan', 'data', 'bukti', 'sesi', 'customer', 'komunitas'].includes(v))));
     const sub = SUBPAGES.includes(v) || (!desk && v === 'papan');
     $('#backBtn').classList.toggle('hidden', !sub);
     $('.hmark').classList.toggle('hidden', sub);
+    markSide();
     $('#quoteBar').classList.add('hidden');
     closeSheet();
     window.scrollTo(0, 0);
@@ -274,8 +326,9 @@
     else if (v === 'sesi') { show('sesi'); sesShow(); }
     else if (v === 'customer' && id) { show('customer'); custDetail(id); }
     else if (v === 'customer') { show('customer'); custShow(); }
+    else if (v === 'komunitas') { show('komunitas'); comShow(); }
     else if (v === 'papan') { $('#v-papan').classList.add('on'); setTitle('Daily Schedule', 'Golden Grove Padel'); loadBoard(); }
-    else { $('#v-home').classList.add('on'); setTitle('Golden Grove', desk ? 'Padel · ' + (ROLE[desk.role] || desk.role) : 'Padel · Malang'); renderHome(); }
+    else { $('#v-home').classList.add('on'); setTitle(wide.matches && desk ? 'Beranda' : 'Golden Grove', desk ? 'Padel · ' + (ROLE[desk.role] || desk.role) : 'Padel · Malang'); renderHome(); }
   }
   window.addEventListener('hashchange', route);
   $('#backBtn').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/home'));
@@ -1691,7 +1744,7 @@
   }
   // menu beranda = yang TIDAK ada di bilah bawah (Schedule, Booking, Tagihan, Laporan sudah di bawah)
   const APPS = [
-    ['sesi', 'list', 'Sesi', 'pri'], ['customer', 'user', 'Customer', 'acc'], ['bukti', 'scan', 'Bukti TF'], ['pengingat', 'bell', 'Reminder', '', 1],
+    ['sesi', 'list', 'Sesi', 'pri'], ['customer', 'user', 'Customer', 'acc'], ['komunitas', 'user', 'Komunitas'], ['bukti', 'scan', 'Bukti TF'], ['pengingat', 'bell', 'Reminder', '', 1],
     ['berulang', 'rep', 'Berulang', '', 1], ['academy', 'star', 'Academy', '', 1], ['shift', 'ball', 'Shift', '', 1], ['pesan', 'chat', 'Template', '', 1],
     ['data', 'gear', 'Data usaha', '', 1]
   ];
@@ -1712,6 +1765,7 @@
       try { const b = await getBoard(d0); $('#homeCourts').innerHTML = courtCards(b); } catch (e) { }
       return;
     }
+    if (wide.matches) return renderDash(el, d0);
     const apps = isFull() ? APPS : [];
     el.innerHTML = `<div class="hero">${wm}<span class="cap">Golden Grove Padel</span><span class="rolepill">${esc(ROLE[desk.role] || desk.role)}</span><div class="line"></div>
         <h2>${greet()},<br><em>${esc(desk.name)}</em></h2><p>${esc(dateLabel(d0))}</p>
@@ -1731,6 +1785,53 @@
       if (!isFull()) $('#hDue').textContent = live.filter(s => s.status === 'done').length; else $('#hDue').textContent = due >= 1e6 ? (due / 1e6).toFixed(1).replace('.', ',') + ' jt' : due ? Math.round(due / 1000) + ' rb' : '0';
       $('#hBb').textContent = live.filter(s => s.needs_ballboy && !s.ballboy).length;
     } catch (e) { $('#homeAgenda').innerHTML = `<div class="none">${esc(errMsg(e))}</div>`; }
+  }
+
+  // Beranda desktop. Kartu minggu ini memakai fn_board_range; angka hari ini memakai papan hari ini (sama dengan beranda HP).
+  const juta = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace('.', ',') + ' jt' : v ? Math.round(v / 1000) + ' rb' : '0';
+  const gaugeSvg = pct => `<svg viewBox="0 0 200 110" aria-hidden="true">${Array.from({ length: 29 }, (_, i) => {
+    const a = Math.PI * (1 - i / 28);
+    return `<circle cx="${(100 + 88 * Math.cos(a)).toFixed(1)}" cy="${(100 - 88 * Math.sin(a)).toFixed(1)}" r="4" fill="var(${i < Math.round(pct / 100 * 29) ? '--brand-tx' : '--surface3'})"/>`;
+  }).join('')}</svg>`;
+  async function renderDash(el, d0) {
+    const full = isFull();
+    el.innerHTML = '<div class="dash"><section class="hello" style="grid-column:1/-1"><span class="spin"></span></section></div>';
+    try {
+      const from = monday(d0);
+      const [b, week, inbox] = await Promise.all([
+        getBoard(d0),
+        call(sb.rpc('fn_board_range', { p_from: from, p_to: addDays(from, 6) })),
+        full ? sb.rpc('fn_inbox_count').then(r => r.data || 0, () => 0) : 0
+      ]);
+      const live = b.sessions.filter(s => ['scheduled', 'done'].includes(s.status));
+      const done = live.filter(s => s.status === 'done').length;
+      const unpaid = live.filter(s => Number(s.outstanding) > 0);
+      const due = unpaid.reduce((a, s) => a + Number(s.outstanding), 0);
+      const bb = live.filter(s => s.needs_ballboy && !s.ballboy).length;
+      const good = s => full ? !(Number(s.outstanding) > 0) : s.status === 'done';
+      const [labA, labB] = full ? ['Lunas', 'Belum lunas'] : ['Selesai', 'Terjadwal'];
+      const days = Array.from({ length: 7 }, (_, i) => addDays(from, i)).map(d => {
+        const a = week.filter(s => s.date === d && ['scheduled', 'done'].includes(s.status));
+        return { d, a: a.filter(good).length, b: a.length - a.filter(good).length };
+      });
+      const max = Math.max(1, ...days.map(x => x.a + x.b));
+      const pct = live.length ? Math.round(live.filter(good).length / live.length * 100) : 0;
+      el.innerHTML = `<div class="dash">
+        <section class="hello"><span class="date">${esc(dateLabel(d0))}</span><h2>${greet()}, ${esc(desk.name)}</h2>
+          <p>${live.length} sesi hari ini. ${full ? unpaid.length + ' belum lunas. ' : ''}${bb} butuh ball boy.</p>
+          <div class="btns"><a class="btn" href="#/booking">Booking baru</a><a class="btn ghost" href="#/papan">Lihat Schedule</a></div></section>
+        <a class="stat2" href="#/papan"><small>Sesi hari ini</small><b>${live.length}</b><span>${done} sudah selesai</span></a>
+        <a class="stat2" href="#/${full ? 'tagihan' : 'papan'}"><small>${full ? 'Belum dibayar' : 'Sudah selesai'}</small><b>${full ? juta(due) : done}</b><span>${full ? unpaid.length + ' sesi hari ini' : 'sesi hari ini'}</span></a>
+        <a class="stat2" href="#/${full && inbox ? 'bukti' : 'papan'}"><small>Perlu tindakan</small><b>${bb + inbox}</b><span>${bb} butuh ball boy${full ? ', ' + inbox + ' bukti masuk' : ''}</span></a>
+        <section class="chart"><h3>Sesi minggu ini</h3><div class="key"><span><i></i>${labA}</span><span><i class="b"></i>${labB}</span></div>
+          <div class="bars">${days.map(x => `<div title="${esc(dateLabel(x.d))}: ${x.a} ${labA}, ${x.b} ${labB}" aria-label="${esc(dateLabel(x.d))}: ${x.a} ${labA}, ${x.b} ${labB}">
+            <b>${x.a + x.b}</b><i class="b" style="height:${x.b / max * 130}px"></i><i style="height:${x.a / max * 130}px"></i>${esc(dateLabel(x.d).slice(0, 3))}</div>`).join('')}</div></section>
+        <section class="gauge"><h3>${full ? 'Pembayaran hari ini' : 'Sesi selesai hari ini'}</h3>${gaugeSvg(pct)}<div class="pct">${pct}%</div>
+          <p>${live.filter(good).length} dari ${live.length} sesi ${full ? 'lunas' : 'selesai'}</p></section>
+        <section class="half"><h3>Court sekarang</h3><div class="courts">${courtCards(b)}</div></section>
+        <section class="half"><h3>Berikutnya hari ini</h3><div class="agenda">${agendaHtml(b)}</div></section></div>`;
+      const n = $('#bellCount'); n.textContent = inbox; n.classList.toggle('hidden', !inbox);
+    } catch (e) { el.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; }
   }
 
   // =================================================================== SESI (terjadwal / selesai / batal)
@@ -1776,6 +1877,39 @@
       ${by[d].map(r => `<button class="srow" data-sid="${r.id}" style="--c:${courtColor(r.court_id)}"><span class="tm">${hm(r.start)}<small>${hm(r.end)}</small></span>
         <span class="bd"><b>${esc(r.customer)}</b><small>${esc(shortClass(r.class))}${r.coach ? ' · ' + esc(r.coach) : ''} · ${esc(r.court || 'Off')}</small></span>
         <span class="rt"><span class="pill st-${r.status}">${STAT[r.status] || r.status}</span>${r.total > 0 && !['cancelled', 'rescheduled', 'no_show'].includes(r.status) ? `<span class="pill ${r.pay_status}">${PAYL[r.pay_status] || ''}</span>` : ''}</span></button>`).join('')}</div>`).join('');
+  }
+
+  // =================================================================== KOMUNITAS (keaktifan pemain)
+  const COM = { active: ['Active', 'var(--ok)'], returning: ['Returning', '#b7791f'], inactive: ['Inactive', 'var(--bad)'], dormant: ['Dormant', '#7b8794'] };
+  const com = { init: false, data: null, s: '' };
+  function comDraw() {
+    const { summary: m, players } = com.data, q = $('#comQ').value.trim().toLowerCase();
+    const hit = players.filter(p => (!com.s || p.status === com.s) && (!q || p.name.toLowerCase().includes(q) || String(p.phone || '').includes(q)));
+    $('#comOut').innerHTML = hit.length ? '<div class="list" style="padding:0">' + hit.slice(0, 100).map(p => `<div class="item"><div class="bd"><b>${esc(p.name)}</b>
+        <span><em style="font-style:normal;font-weight:700;color:${COM[p.status][1]}">${COM[p.status][0]}</em> · ${p.days} hari lalu · ${p.total}× (coach ${p.coach}, court ${p.court})</span></div>
+        <div class="rt">${p.phone ? `<a class="btn light" href="${esc(waLink(p.phone, ''))}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(p.name)}">WA</a>` : '<small>tanpa WA</small>'}</div></div>`).join('') + '</div>'
+      + (hit.length > 100 ? `<p class="hint">Menampilkan 100 dari ${hit.length}. Cari nama untuk mempersempit.</p>` : '') : '<div class="empty">Tidak ada pemain.</div>';
+  }
+  async function comShow() {
+    if (!com.init) {
+      com.init = true;
+      $('#comQ').addEventListener('input', debounce(() => com.data && comDraw(), 200));
+      $('#comSeg').addEventListener('click', e => {
+        const b = e.target.closest('[data-s]'); if (!b) return;
+        com.s = b.dataset.s; $$('#comSeg button').forEach(x => x.classList.toggle('on', x === b)); if (com.data) comDraw();
+      });
+    }
+    $('#comSum').innerHTML = ''; $('#comOut').innerHTML = '<div class="empty"><span class="spin"></span></div>';
+    try {
+      com.data = await call(sb.rpc('fn_community'));
+      const m = com.data.summary, max = Math.max(1, ...Object.keys(COM).map(k => m[k])), [a, r, i] = m.thresholds;
+      const kpi = (label, v) => `<div class="kpi"><span>${label}</span><b>${v}</b></div>`;
+      $('#comSum').innerHTML = `<div class="kpis">${kpi('Total komunitas', m.total)}${kpi(`Baru ${m.new_days} hari`, m.new)}${kpi('Total aktivitas', m.activities)}${kpi('Teridentifikasi', m.identified_pct == null ? '-' : String(m.identified_pct).replace('.', ',') + '%')}</div>
+        <div class="card" style="margin-bottom:12px">${Object.entries(COM).map(([k, [label, color]]) => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:84px">${label}</span>
+          <span style="flex:1;height:8px;border-radius:9px;background:var(--surface3)"><i style="display:block;height:100%;border-radius:9px;width:${m[k] / max * 100}%;background:${color}"></i></span><b class="num" style="width:40px;text-align:right">${m[k]}</b></div>`).join('')}
+          <p class="hint" style="margin:8px 0 0">Kunjungan terakhir: Active ≤ ${a} hari, Returning ≤ ${r}, Inactive ≤ ${i}, selebihnya Dormant.</p></div>`;
+      comDraw();
+    } catch (e) { $('#comOut').innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; }
   }
 
   // =================================================================== CUSTOMER (sisa tagihan, deposit, paket)

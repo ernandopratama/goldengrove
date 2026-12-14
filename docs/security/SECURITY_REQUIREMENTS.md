@@ -1,6 +1,6 @@
 # Security Requirements — Goldengrove
 
-> **Status dokumen:** Draft v0.3 · **Terakhir diperbarui:** 2026-11-16 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.3 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Persyaratan keamanan sistem baru (`SR-xx`). Semua `PLANNED`. Ancaman dan temuan sistem lama ada di [THREAT_MODEL](THREAT_MODEL.md).
 > Rujukan: OWASP Top 10 (2021) dan OWASP ASVS 4.x dipakai sebagai **panduan**, bukan bukti kepatuhan. UU No. 27 Tahun 2022 (PDP) menjadi pertimbangan untuk data pribadi; kepatuhan hukum perlu ditinjau pihak yang berwenang.
 
@@ -25,7 +25,7 @@
 | SR-04 | RBAC dinamis (D-032): role Superadmin, Admin 1–3, Owner, Finance, plus pelanggan (D-014); izin disimpan sebagai data (role × permission) dan diperiksa di server. Hanya Superadmin yang boleh mengubah matriks permission (SR-40). Coach tidak memiliki akun (D-019). | PLANNED | Test matriks role × aksi. |
 | SR-05 | Otorisasi di server lewat Policy/Gate untuk setiap model dan aksi; UI yang disembunyikan bukan kontrol keamanan. | PLANNED | Policy test per model. |
 | SR-06 | Coach tidak memiliki akun (D-019). Pengingat WhatsApp ke coach hanya berisi jadwal sesinya dan tidak memuat nomor WA atau data pribadi pemain lain (BR-105). | PLANNED | Policy test. |
-| SR-06a | Layar TV memakai token perangkat/URL rahasia yang tidak dapat ditebak, dapat dicabut, read-only. Layar menampilkan **nama dan inisial** pemain sesuai keputusan pemilik (D-029; format A-014): risiko SEC-08 diterima bersyarat bahwa tautan tidak bocor, dengan data pribadi lain (nomor WA, status bayar) tidak pernah tampil. | PLANNED | Feature test token + review tampilan. |
+| SR-06a | Layar TV memakai token perangkat/URL rahasia yang tidak dapat ditebak, dapat dicabut, read-only. Layar menampilkan **nama dan inisial** pemain sesuai keputusan pemilik (D-029; format A-014): risiko SEC-08 diterima bersyarat bahwa tautan tidak bocor, dengan data pribadi lain (nomor WA, status bayar) tidak pernah tampil. | IMPLEMENTED (`/tv/{token}`, `TV_TOKEN`) | `tests/Feature/TvScreenTest.php`; tampilan ditinjau 1920x1080. |
 | SR-40 | Hanya role dengan permission `role.manage` (seed: Superadmin) yang boleh menambah/mengurangi permission suatu role atau membuat role baru (D-032, FR-96). Sistem mencegah Superadmin terakhir dinonaktifkan atau kehilangan role, dan setiap perubahan matriks tercatat di activity log (SR-19). | PLANNED | Policy test; test lockout Superadmin terakhir; test log. |
 
 ## C. Session dan cookie
@@ -74,7 +74,7 @@
 
 | ID | Persyaratan | Status | Verifikasi |
 |---|---|---|---|
-| SR-19 | Activity log (M12) untuk create/update/delete booking, sesi, pembayaran, diskon manual, master tarif, komisi, user, dan login gagal. | PLANNED | Feature test entri log. |
+| SR-19 | Activity log (M12) untuk create/update/delete booking, sesi, pembayaran, diskon manual, master tarif, komisi, user, dan login gagal. | IMPLEMENTED (aplikasi v6, tabel `activity_logs`; layar baca log belum ada) | `tests/Feature/DeskActivityLogTest.php`. |
 | SR-39 | Perubahan tarif court/coach, aturan komisi, promo/voucher, dan permission memerlukan permission khusus dan tercatat (siapa, kapan, nilai lama dan baru). Aturan komisi dan harga disimpan sebagai **data berparameter**; tidak ada evaluasi ekspresi/rumus bebas dari input pengguna (D-022, A-013, asumsi) karena berisiko eksekusi kode. | PLANNED | Policy test; test log; review kode bahwa tidak ada `eval`/ekspresi dinamis. |
 
 ## J. Import dan upload

@@ -1,0 +1,127 @@
+/* Tampilan desktop (≥1100px): sidebar, bilah atas, dan dashboard Beranda. HP tidak berubah. Warna memakai token di index.html. */
+.side, .deskonly { display: none; }
+
+@media (min-width: 1100px) {
+  body:not(.public) .nav { display: none; }
+  body:not(.public) .side { display: flex; }
+  body:not(.public) .deskonly { display: grid; }
+  body:not(.public) main, body:not(.public) .top, body:not(.public) .datebar { max-width: none; }
+  body:not(.public) main { max-width: none; margin-left: 324px; margin-right: 20px; padding-bottom: 32px; }
+  body.rail:not(.public) main { margin-left: 112px; }
+  body:not(.public) .view:not(#v-home) { max-width: 900px; margin-inline: auto; }
+  body:not(.public) .quote { left: 324px; bottom: 0; }
+  body.rail:not(.public) .quote { left: 112px; }
+  body:not(.public) .datebar { top: calc(var(--topH, 58px) + 16px); }
+  body:not(.public) .board .hd { top: calc(var(--stick, 120px) + 16px); }
+
+  .side { position: fixed; left: 20px; top: 92px; bottom: 16px; width: 288px; flex-direction: column; gap: 12px; z-index: 19; transition: width .2s cubic-bezier(.23,1,.32,1); }
+  .side .box { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); }
+  .clock { padding: 8px; flex: none; }
+  .clock .head { display: flex; align-items: center; gap: 4px; padding: 4px 0 0 8px; }
+  .clock .t { flex: 1; display: flex; justify-content: center; align-items: center; }
+  .clock .t b { position: relative; width: 26px; height: 44px; margin: 0 1px; border-radius: 5px; background: var(--hero1); color: var(--hero-tx); font: 700 28px/44px ui-monospace, Consolas, monospace; text-align: center; border: 1px solid var(--line2); box-shadow: inset 0 2px 0 var(--accent); }
+  .clock .t b::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(255,255,255,.22); }
+  .clock .t s { text-decoration: none; width: 10px; text-align: center; font: 700 28px/44px ui-monospace, Consolas, monospace; }
+  .clock .r { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); margin-top: 10px; padding: 8px 8px 0; font-size: 13px; }
+  .clock .auto { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 44px; }
+  .clock .auto input { width: 17px; height: 17px; accent-color: var(--brand); }
+  .side nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+  .side nav h4 { margin: 16px 8px 4px; font: 700 11px "Jakarta"; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .side nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-bottom: 2px; padding: 0 8px; border-radius: 16px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 13.5px; transition: background-color .16s, transform .16s; }
+  .side nav a svg { width: 20px; height: 20px; flex: none; }
+  .side nav a:hover { background: var(--surface2); }
+  .side nav a:active { transform: scale(.98); }
+  .side nav a.on { background: var(--brand); color: var(--on-brand); }
+
+  body.rail .side { width: 76px; }
+  body.rail .clock .t, body.rail .clock .auto, body.rail .side nav h4, body.rail .side nav a span { display: none; }
+  body.rail .clock .head { padding: 0; justify-content: center; }
+  body.rail #sideFold svg { transform: rotate(180deg); }
+  body.rail .clock .r { justify-content: center; padding: 8px 0 0; }
+  body.rail .side nav { scrollbar-width: none; }
+  body.rail .side nav a { justify-content: center; width: 44px; margin-inline: auto; padding: 0; margin-bottom: 8px; }
+
+  /* saklar siang/malam 90x50 diperkecil */
+  .tfs { position: relative; display: grid; place-items: center; min-width: 50px; min-height: 44px; cursor: pointer; }
+  .tfs input { position: absolute; inset: 0; z-index: 2; margin: 0; opacity: 0; cursor: pointer; }
+  .tfs-box { display: block; width: 50.4px; height: 28px; border-radius: 84px; }
+  .tfs input:focus-visible + .tfs-box { outline: 2px solid var(--brand-tx); outline-offset: 2px; }
+  .tfs-track { display: block; position: relative; width: 90px; height: 50px; border-radius: 84px; overflow: hidden; background: #83d8ff; transform: scale(.56); transform-origin: top left; transition: background-color .2s; }
+  .tfs-handler { position: absolute; z-index: 1; top: 3px; left: 3px; width: 44px; height: 44px; border-radius: 50%; background: #ffd43b; box-shadow: 0 0 10px 2px rgba(255,212,59,.85), 0 2px 6px rgba(0,0,0,.2); transform: rotate(-45deg); transition: transform .4s cubic-bezier(.68,-.55,.265,1.55), background-color .4s; }
+  .tfs-handler i { position: absolute; border-radius: 50%; background: #e8cda5; opacity: 0; transition: opacity .2s; }
+  .tfs-handler i:nth-child(1) { top: 18px; left: 10px; width: 4px; height: 4px; }
+  .tfs-handler i:nth-child(2) { top: 28px; left: 22px; width: 6px; height: 6px; }
+  .tfs-handler i:nth-child(3) { top: 10px; left: 25px; width: 8px; height: 8px; }
+  .tfs-track b { position: absolute; border-radius: 50%; background: #fff; transition: all .3s; }
+  .tfs-track b:nth-of-type(1) { top: 10px; left: 35px; width: 30px; height: 3px; }
+  .tfs-track b:nth-of-type(2) { top: 18px; left: 28px; width: 30px; height: 3px; z-index: 1; }
+  .tfs-track b:nth-of-type(3) { top: 27px; left: 40px; width: 30px; height: 3px; }
+  .tfs-track b:nth-of-type(n+4) { opacity: 0; transform: translateX(3px); }
+  .tfs-track b:nth-of-type(4) { top: 16px; left: 11px; width: 2px; height: 2px; }
+  .tfs-track b:nth-of-type(5) { top: 32px; left: 17px; width: 3px; height: 3px; }
+  .tfs-track b:nth-of-type(6) { top: 36px; left: 28px; width: 2px; height: 2px; }
+  .tfs input:checked + .tfs-box .tfs-track { background: #749dd6; }
+  .tfs input:checked + .tfs-box .tfs-handler { background: #ffe5b5; box-shadow: 0 2px 6px rgba(0,0,0,.3); transform: translateX(40px); }
+  .tfs input:checked + .tfs-box i { opacity: 1; }
+  .tfs input:checked + .tfs-box b:nth-of-type(1), .tfs input:checked + .tfs-box b:nth-of-type(3) { width: 2px; height: 2px; }
+  .tfs input:checked + .tfs-box b:nth-of-type(2) { width: 4px; height: 4px; transform: translateX(-5px); }
+  .tfs input:checked + .tfs-box b:nth-of-type(n+4) { opacity: 1; transform: none; }
+
+  /* bilah atas melayang selebar halaman: logo, remah roti di tengah, aksi dan profil di kanan */
+  body:not(.public) .top { top: 16px; margin: 16px 20px 0; min-height: 56px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); padding: 6px 10px 6px 22px; }
+  body:not(.public) .hmark { display: none; }
+  .wordmark { align-content: center; width: 150px; flex: none; }
+  .wordmark img { max-height: 30px; max-width: 150px; }
+  .wordmark img.dk, :root[data-theme=dark] .wordmark img.lt { display: none; }
+  :root[data-theme=dark] .wordmark img.dk { display: block; }
+  body:not(.public) .top h1 { display: flex; justify-content: center; }
+  body:not(.public) .top h1 span { display: inline-block; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 13px; }
+  body:not(.public) .top h1 span::before { content: "Golden Grove  /  "; color: var(--muted); font-weight: 500; }
+  body:not(.public) .top h1 small { display: none; }
+  body:not(.public) #themeBtn { display: none; }
+  .top .iconbtn.deskonly { position: relative; text-decoration: none; }
+  .top .iconbtn em { position: absolute; top: 2px; right: 2px; background: var(--bad); color: var(--surface); border-radius: 999px; min-width: 16px; height: 16px; font: 800 10px/16px "Jakarta"; font-style: normal; text-align: center; }
+  .who { position: relative; }
+  .who summary { list-style: none; display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 2px 6px; border-radius: 12px; }
+  .who summary::-webkit-details-marker { display: none; }
+  .who summary i { width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; font: 800 13px "Jakarta"; font-style: normal; }
+  .who summary::after { content: ""; width: 7px; height: 7px; margin: -4px 4px 0 0; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); }
+  .who summary span { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .who summary b { display: block; font-size: 13px; color: var(--ink); }
+  .who .drop { position: absolute; right: 0; top: calc(100% + 8px); width: 210px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 6px; z-index: 40; }
+  .who .drop a { display: block; padding: 10px 12px; border-radius: 9px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 13px; }
+  .who .drop a:hover { background: var(--surface2); }
+
+  .dash { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; padding: 16px; }
+  .dash > section, .dash > a { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 20px; color: var(--ink); text-decoration: none; }
+  .dash h3 { margin: 0; font: 700 15px "Jakarta"; }
+  .dash .hello { grid-column: span 6; }
+  .dash .hello .date { display: inline-flex; align-items: center; gap: 7px; background: var(--surface2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; }
+  .dash .hello .date::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  .dash .hello h2 { margin: 16px 0 6px; font: 800 26px/1.15 "Jakarta"; letter-spacing: -.025em; }
+  .dash .hello p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+  .dash .hello .btns { display: flex; gap: 10px; }
+  .dash .hello .btn { width: auto; min-height: 40px; border-radius: 999px; font-size: 13px; }
+  .dash .stat2 { grid-column: span 2; display: flex; flex-direction: column; }
+  .dash .stat2 small { font-size: 12px; font-weight: 600; color: var(--ink2); }
+  .dash .stat2 b { font: 800 30px/1.1 "Jakarta"; margin-top: 14px; font-variant-numeric: tabular-nums; }
+  .dash .stat2 span { margin-top: auto; padding-top: 14px; font-size: 12px; color: var(--muted); }
+  .dash .chart { grid-column: span 8; }
+  .dash .gauge { grid-column: span 4; text-align: center; }
+  .dash .gauge h3 { text-align: left; }
+  .dash .key { display: flex; gap: 16px; margin: 10px 0; font-size: 12px; color: var(--muted); }
+  .dash .key i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); margin-right: 6px; }
+  .dash .key i.b { background: var(--accent); }
+  .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; height: 190px; }
+  .bars > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; font-size: 11.5px; color: var(--muted); }
+  .bars i { display: block; width: 100%; max-width: 42px; border-radius: 6px; background: var(--brand); }
+  .bars i.b { background: var(--accent); }
+  .bars b { color: var(--ink); font-size: 12px; }
+  .gauge svg { width: 100%; max-width: 260px; margin-top: 8px; }
+  .gauge .pct { font: 800 32px/1 "Jakarta"; margin-top: -34px; }
+  .gauge p { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+  .dash .half { grid-column: span 6; padding: 14px 0; }
+  .dash .half h3 { padding: 0 20px 10px; }
+  .dash .half .courts { grid-template-columns: 1fr 1fr; padding: 0 14px; }
+  .dash .half .agenda { margin: 0 14px; }
+}

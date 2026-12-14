@@ -203,7 +203,8 @@ class ScreenPrototypeController extends Controller
             ->values()
             ->all();
 
-        return view('dev.screens.tv', [
+        return view('tv', [
+            'note' => __('tv.prototype_note'),
             'now' => $now,
             'frozen' => $frozen,
             'live' => $this->liveCourts($active, $nowMinute, $open, $tvName),

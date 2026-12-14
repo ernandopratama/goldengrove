@@ -3,6 +3,47 @@
 > **Status dokumen:** Draft v0.12 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Riwayat perubahan kode dan dokumen, terbaru di atas. Format entri: `## YYYY-MM-DD — judul (D-/OQ- terkait)`, lalu Status, Perubahan, Diuji, Belum. Bila file menjadi terlalu panjang, entri lama dipindah ke arsip per tahun.
 
+## 2026-12-14 — Aplikasi v6 desktop: struktur bilah atas dan sidebar disamakan dengan acuan (D-048)
+
+- **Status:** `IMPLEMENTED` (`public/app/desktop.css`, `app.js`, `index.html`).
+- **Perubahan:** bilah atas melayang selebar halaman (logo, remah roti, aksi, profil); sidebar di bawahnya berisi kartu jam papan balik + tombol ciut + "Otomatis" dan saklar siang/malam (Uiverse, MIT), serta kartu menu; mode ciut menjadi deretan ikon dan diingat per perangkat. Struktur mengikuti Tuffero (hanya dibaca), warna Golden Grove. HP tidak berubah.
+- **Diuji:** browser 1100 dan 1440 px, mode ciut, 375 px; `php artisan test`.
+
+## 2026-12-14 — Layar TV lobi (M10, FR-60, D-029, SR-06a)
+
+- **Status:** `IMPLEMENTED` (`app/Http/Controllers/TvController.php`, `resources/views/tv.blade.php`, `config/tv.php`), diuji di `tests/Feature/TvScreenTest.php`.
+- **Perubahan:** halaman `/tv/{token}` hanya-baca: jam, status 4 court, jadwal berikutnya berputar tiap 15 detik, muat ulang 60 detik; nama depan + inisial, tanpa nomor WA dan uang. Tampilan prototipe TV dipindah ke `resources/views/tv.blade.php` dan dipakai bersama.
+- **Konfigurasi:** `TV_TOKEN` (minimal 32 karakter) di `.env`; kosong berarti layar mati, ganti nilainya untuk mencabut tautan.
+- **Diuji:** `php artisan test` 85 lulus, Pint lulus. Di browser 1920x1080 dengan data contoh.
+- **Belum:** jam operasional masih 06.00–22.00 (OQ-41); format nama masih asumsi A-014.
+
+## 2026-12-14 — Dashboard Komunitas di aplikasi v6 (OQ-23)
+
+- **Status:** `IMPLEMENTED` (`app/Http/Controllers/Desk/CommunityController.php`, `config/community.php`, layar `#/komunitas` di `public/app/`), diuji di `tests/Feature/DeskCommunityTest.php`.
+- **Perubahan:** ringkasan status pemain (Active, Returning, Inactive, Dormant, baru 30 hari, total aktivitas, persen teridentifikasi), komposisi, daftar pemain dengan pencarian, filter status, dan tautan WhatsApp. Hanya akses penuh karena memuat nomor WA.
+- **Ambang:** 14 / 30 / 60 hari mengikuti dashboard sistem lama; belum keputusan resmi (OQ-23).
+- **Diuji:** `php artisan test` 83 lulus, Pint lulus. Di browser (admin, data contoh): layar Komunitas tampil.
+- **Belum:** ambang belum bisa diubah dari aplikasi; data asli.
+
+## 2026-12-14 — Aplikasi v6: tampilan desktop dengan sidebar dan Beranda (D-047, D-048)
+
+- **Status:** `IMPLEMENTED` untuk tampilan (`public/app/desktop.css`, `app.js`, `index.html`); diverifikasi di browser (login kode contoh) 1440 px terang dan gelap, dan 375 px tidak berubah. `php artisan test` 83 lulus.
+- **Perubahan:** di layar ≥ 1100 px aplikasi v6 (`public/app`) mendapat sidebar (jam, tema, menu berkelompok sesuai peran), bilah atas (judul, cari customer, bukti masuk, menu profil), dan Beranda berbentuk dashboard (sapaan, tiga angka, grafik sesi minggu ini, persentase lunas/selesai, court sekarang, sesi berikutnya). HP tidak berubah. Mengubah D-048 untuk layar desktop atas permintaan pengguna (belum dicatat di DECISION_LOG).
+- **Insiden:** `php artisan test` dijalankan saat `bootstrap/cache/config.php` ada, sehingga memakai database MySQL lokal dan membangun ulang semua tabelnya (11.09). Jangan jalankan test selama `bootstrap/cache/config.php` ada. Hasil periksa binary log: database itu baru dibuat hari yang sama (10.58) dan hanya berisi data contoh, jadi tidak ada data yang hilang.
+
+## 2026-12-14 — Lembar pertanyaan untuk tim (OQ terbuka)
+
+- **Status:** dokumen saja; tidak ada perubahan kode.
+- **Perubahan:** `docs/project-management/PERTANYAAN_TIM_2026-12-14.pdf`, formulir PDF isian berisi 18 pertanyaan terbuka dalam bahasa awam. Sumbernya tetap `OPEN_QUESTIONS.md`; jawaban dicatat di sana dan di `DECISION_LOG.md`.
+- **Belum:** OQ-09, 22, 27, 29, 34, 35, 36, dan 37 tidak dimasukkan.
+
+## 2026-12-14 — Activity log aplikasi v6 (SR-19, SR-20)
+
+- **Status:** `IMPLEMENTED` untuk pencatatan (`app/Http/Middleware/LogDeskActivity.php`, `app/Models/ActivityLog.php`), diuji di `tests/Feature/DeskActivityLogTest.php`. Layar untuk membaca log (FR-65) masih `PLANNED`.
+- **Perubahan:** migration `create_activity_logs_table`. Semua aksi tulis staf yang berhasil dicatat (pelaku, aksi, ID, isian, IP), juga login gagal dan perubahan kode staf lewat `php artisan desk:code`. Telepon, catatan, pesan, nilai pengaturan, dan kode tidak disimpan.
+- **Diuji:** `php artisan test` 80 lulus, Pint lulus.
+- **Belum:** nilai lama/baru per kolom; batas retensi log; migration belum dijalankan di database lokal (akses MySQL ditolak).
+
 ## 2026-12-14 — Push branch `port-v6` ke GitHub (D-049; OQ-33)
 
 - **Status:** dokumen saja; tidak ada perubahan kode.

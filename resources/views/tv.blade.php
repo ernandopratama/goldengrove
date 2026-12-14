@@ -91,7 +91,7 @@
         </main>
 
         <footer class="flex flex-wrap justify-between gap-x-8 gap-y-1 text-base text-muted">
-            <p>{{ __('tv.prototype_note') }}</p>
+            <p>{{ $note ?? '' }}</p>
             <p class="tabular">{{ __('tv.updated', ['time' => $now->format('H.i')]) }}</p>
         </footer>
     </div>

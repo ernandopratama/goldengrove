@@ -1,6 +1,6 @@
 # Database — Goldengrove
 
-> **Status dokumen:** Draft v0.3 · **Terakhir diperbarui:** 2026-12-10 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.3 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Dokumentasi database lama (Google Sheets "Coaching Management System") dan rancangan database baru (MySQL). Seluruh skema baru berstatus `PLANNED`; tabel aplikasi v6 yang sudah punya migration ada di §3.0. Aturan perhitungan mengacu ke [BUSINESS_RULES](../product/BUSINESS_RULES.md). Sumber fakta lama: ekspor `Coaching Management System.xlsx` 13-11-2026 (A-002).
 > ID spreadsheet, nama pemain, nomor telepon, dan nama pribadi sengaja tidak dicantumkan.
 
@@ -469,7 +469,7 @@ Perubahan `promotions`/`vouchers` memerlukan permission `promo.manage` dan terca
 
 **reminders**: `id`, `booking_id` fk, `player_id` fk null, `whatsapp` str(20), `channel` (`wa_link` / `wa_api`), `status` (`opened` / `sent` / `failed`), `opened_at` / `sent_at` timestamp null, `created_by` fk (BR-90–BR-92, D-023). Saat ini hanya `wa_link` yang dipakai (WhatsApp API ditunda). Pengingat ke coach: `recipient_type` (`player` / `coach`) dan `coach_id` fk null (BR-105, FR-95).
 
-**activity_logs**: `id`, `user_id` fk null, `action` str(60), `subject_type` str(120), `subject_id` bigint, `changes` json null, `ip` str(45) null, `created_at`. Tanpa nilai rahasia atau nomor WA penuh.
+**activity_logs** (`IMPLEMENTED` untuk aplikasi v6): `id`, `desk_code_id` fk null, `actor` str null, `action` str(60), `subject_id` str(64) null, `changes` json null (isian permintaan, bukan nilai lama/baru), `ip` str(45) null, `created_at`. Telepon, catatan, pesan, nilai pengaturan, dan kode hanya ditandai `true`; nomor HP di isian bebas diganti `[nomor]`.
 
 **settings**: `id`, `key` str(100) unik, `value` json, `updated_by` fk null. Contoh kunci: jam operasional, ambang CRM, fee ball boy, rekening tujuan (nilai tidak ditulis di dokumen).
 
