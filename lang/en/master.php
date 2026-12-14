@@ -78,4 +78,21 @@ return [
         'updated' => 'Saved.',
     ],
     'menu' => 'Master data',
+    'filter' => [
+        'label' => 'Filter master data',
+        'search' => 'Search',
+        'status' => 'Status',
+        'all' => 'All',
+        'active' => 'Active',
+        'inactive' => 'Inactive',
+        'apply' => 'Apply',
+        'reset' => 'Reset',
+        'count' => 'Showing :shown of :total',
+        'no_match' => 'No matching records.',
+    ],
+    'form' => [
+        'never_deleted' => 'Records are deactivated, never deleted. Changes do not alter transactions already created (FR-16).',
+        'flags' => 'Settings',
+    ],
+    'subtitle' => 'Rates, courts, coaches, and other options. Records are deactivated, never deleted.',
 ];

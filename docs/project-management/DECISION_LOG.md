@@ -1,6 +1,6 @@
 # Decision Log — Goldengrove
 
-> **Status dokumen:** Draft v0.5 · **Terakhir diperbarui:** 2026-11-19 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.6 · **Terakhir diperbarui:** 2026-11-20 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Sumber kebenaran tertinggi (lihat [README](../README.md) §2). Hanya keputusan yang **sudah disetujui pemilik proyek** yang boleh masuk §1. Rekomendasi AI yang belum disetujui masuk [OPEN_QUESTIONS](OPEN_QUESTIONS.md), bukan ke sini.
 
 ## Aturan penulisan
@@ -89,6 +89,21 @@ Sumber: pemilik proyek menyetujui seluruh rekomendasi analisis UI/UX Tahap A di 
 | D-045 | Proses | **Skill UI proyek** `emil-design-eng` dan `ui-ux-pro-max` (`.claude/skills/`, tidak di-commit) wajib dipakai untuk pekerjaan UI; token D-036 dan DESIGN_SYSTEM menang atas saran skill. | Pemilik proyek | Aturan ditambahkan ke `CLAUDE.md`. |
 | D-046 | Arsitektur | **Arsitektur frontend Tahap A disetujui**: komponen Blade anonim `x-ui.*` dan komponen domain, Livewire hanya untuk bagian ber-state server, tema terang/gelap lewat `data-theme`, bilingual lewat file terjemahan per modul, prinsip gerak (tanpa animasi pada aksi frekuensi tinggi, hanya `transform`/`opacity`, easing kustom, hormati `prefers-reduced-motion`). | Pemilik proyek | Dirinci di FRONTEND_ARCHITECTURE dan DESIGN_SYSTEM saat Tahap B. |
 
+### 1f. Keputusan dari pemilik proyek (20 November 2026)
+
+Sumber: pemilik proyek menjawab OQ-20 dan OQ-23 di percakapan, 20-11-2026.
+
+| ID | Area | Keputusan | Diputuskan oleh | Dampak |
+|---|---|---|---|---|
+| D-047 | Data | **Data pribadi pemain minimum**: wajib nama dan nomor WA; opsional gender, tanggal lahir (wajib hanya untuk kelas Kids/Junior), dan level; **tidak dikumpulkan**: domisili dan tahun mulai main. | Pemilik proyek (OQ-20) | DATABASE (tabel `players`), BR-60, THREAT_MODEL. Kolom gender dan tanggal lahir boleh ditambahkan di M05. |
+| D-048 | Data | **Retensi data pemain**: disimpan selama pemain aktif; dianonimkan atas permintaan pemain atau setelah 3 tahun tanpa aktivitas. | Pemilik proyek (OQ-20) | Perlu proses anonimisasi (belum dibangun) dan dicatat di SECURITY_REQUIREMENTS. |
+| D-049 | Bisnis | **Ambang status keaktifan pemain** memakai set sheet: Active ≤ 30 hari, Returning ≤ 90 hari, di atas 90 = Dormant, pemain tanpa sesi = Baru (BR-64). Disimpan sebagai pengaturan (Settings), bukan konstanta. Kategori Inactive tidak dipakai. | Pemilik proyek (OQ-23) | BR-63 diganti BR-64 sebagai acuan; seed Settings dan `ActivityStatusCalculator`. |
+| D-050 | Bisnis | **Batas H-1**: pelanggan boleh mengubah/membatalkan sampai **23.59 pada hari H-1** (hari sebelum tanggal sesi; D-020). | Pemilik proyek (OQ-30a) | Penegakan di M04/M07 dan pesan ke pelanggan. |
+| D-051 | Bisnis | **Batas H-1 hanya berlaku untuk pelanggan**. Admin dan Superadmin boleh mengubah/membatalkan setelah batas dengan **alasan wajib** yang tercatat di activity log. | Pemilik proyek (OQ-30b, c) | Permission dan activity log; Owner/Finance tidak termasuk. |
+| D-052 | Bisnis | **Mekanisme reschedule**: sesi lama berstatus `Reschedule` (tidak ditagih, BR-28), sesi baru dibuat dalam booking yang sama, pembayaran tetap melekat ke booking. | Pemilik proyek (OQ-37) | FR-25, BR-27, alur UI ubah jadwal. |
+| D-053 | Produk | **Kanal booking** menjadi master data yang diatur admin; isi awal AYO, Self-booking, Walk-in, WhatsApp, Telepon. | Pemilik proyek (OQ-38) | FR-17, BR-99, laporan per kanal. Wajib-isi atau tidak belum diputuskan. |
+| D-054 | UI | **Navigasi admin desktop memakai navbar atas** (merek, item utama berbentuk pil: Hari ini, Jadwal, Daftar booking, Approval; item lain lewat panel "Lainnya"; tombol tema dan + Booking baru di kanan). Beranda "Hari ini" memakai susunan dasbor dari referensi visual yang dipilih pemilik, dengan warna, tipografi, ikon, dan ilustrasi Golden Grove. Menggantikan bagian desktop D-042 (sidebar); bottom nav HP tetap. | Pemilik proyek (2026-11-20) | Referensi hanya untuk susunan, aset dan palet referensi tidak disalin (D-005). FRONTEND_ARCHITECTURE §3, DESIGN_SYSTEM §3. |
+
 ## 2. Asumsi kerja
 
 Asumsi dipakai agar dokumentasi bisa disusun. Setiap asumsi harus dikonfirmasi atau dibatalkan.
@@ -113,6 +128,10 @@ Asumsi dipakai agar dokumentasi bisa disusun. Setiap asumsi harus dikonfirmasi a
 | A-015 | Pada OQ-25, **Komisi, Laporan, Mode TV, dan Reminder wajib ada saat go-live**; hanya **Academy** yang menunggu jawaban. | Jawaban pemilik: "khusus academy akan saya tanyakan nanti". | Konfirmasi pemilik proyek. |
 
 ## 3. Riwayat versi
+
+### v0.6 — 2026-11-20
+- Menambah D-047 s.d. D-049 (jawaban OQ-20 dan OQ-23) dan D-050 s.d. D-053 (OQ-30, OQ-37, OQ-38).
+- Menambah D-054 (navbar atas desktop dan tata letak dasbor "Hari ini").
 
 ### v0.5 — 2026-11-19
 - Menambah D-037 s.d. D-046 (persetujuan rekomendasi UI/UX Tahap A); A-012 dikonfirmasi.

@@ -21,6 +21,13 @@ return [
     'week_range' => ':start – :end',
     'open_day' => 'Open day schedule for :date',
     'legend' => 'Legend',
+    'summary' => [
+        'title' => 'Day summary',
+        'used' => 'Court-hours used',
+        'hours' => 'h',
+        'of' => ':percent% of :capacity court-hours',
+        'by_status' => 'Sessions by status',
+    ],
 
     'detail' => [
         'title' => 'Session details',
@@ -39,7 +46,7 @@ return [
         'reminder' => 'Send WhatsApp reminder',
         'save' => 'Save changes',
         'saved_prototype' => 'Prototype: changes are not saved.',
-        'h1_note' => 'Cancellation and rescheduling are allowed until one day before the session date (D-015, D-020). The cut-off time and overrides await OQ-30.',
-        'reschedule_note' => 'How a session is moved awaits OQ-37.',
+        'h1_note' => 'Customers may cancel and reschedule until 23.59 on the day before the session date (D-020, D-050). An Admin or Superadmin may do so afterwards with a required, recorded reason (D-051).',
+        'reschedule_note' => 'The old session becomes Rescheduled and a new session is created in the same booking (D-052).',
     ],
 ];

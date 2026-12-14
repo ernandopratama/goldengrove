@@ -2,6 +2,24 @@
 
 return [
     'title' => 'Role dan permission',
+    'matrix' => [
+        'link' => 'Lihat matriks',
+        'title' => 'Matriks role dan permission',
+        'note' => 'Hanya baca. Untuk mengubah, buka role-nya; setiap perubahan tercatat di log aktivitas.',
+        'permission' => 'Permission',
+        'granted' => 'Punya',
+        'denied' => 'Tidak',
+        'legend' => 'Keterangan',
+        'edit_role' => 'Ubah role :label',
+        'back' => 'Kembali ke daftar role',
+        'groups' => [
+            'users' => 'Pengguna dan role',
+            'master' => 'Master data',
+            'players' => 'Pemain',
+            'settings' => 'Pengaturan',
+            'activity' => 'Log aktivitas',
+        ],
+    ],
     'create' => 'Tambah role',
     'edit' => 'Ubah',
     'delete' => 'Hapus',

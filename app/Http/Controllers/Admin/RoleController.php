@@ -29,6 +29,18 @@ class RoleController extends Controller
         ]);
     }
 
+    /** Matriks permission × role, hanya baca. Perubahan lewat form tiap role (tercatat, SR-40). */
+    public function matrix(): View
+    {
+        $roles = Role::with('permissions:id')->orderBy('id')->get();
+
+        return view('admin.roles.matrix', [
+            'roles' => $roles,
+            'groups' => $this->groups(),
+            'granted' => $roles->mapWithKeys(fn (Role $r) => [$r->id => $r->permissions->pluck('id')->flip()->all()])->all(),
+        ]);
+    }
+
     public function create(): View
     {
         return view('admin.roles.form', ['role' => new Role, 'groups' => $this->groups(), 'selected' => []]);

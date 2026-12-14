@@ -129,19 +129,28 @@
     :root[data-theme='dark'] .gg-theme-icon-light { display: block; }
     :root[data-theme='dark'] .gg-theme-icon-dark { display: none; }
 
-    /* Dialog: modal di tengah (origin tengah), drawer dari kanan / bawah di HP */
+    /*
+     * Dialog (D-054): semua modal tampil di tengah layar (≥ 640 px) dengan latar belakang tertutup penuh,
+     * animasi masuk naik + skala dari tengah, dan hanya isi dialog yang bergulir. Di HP, varian drawer berupa bottom sheet.
+     * Pengecualian: panel samping "Lainnya" (.gg-dialog-side) tetap panel dari kanan dengan latar setengah transparan.
+     */
     .gg-dialog {
+        --gg-modal-shift: 16px;
+        --gg-modal-scale: 0.96;
+        --gg-dur-modal: 280ms;
         margin: auto;
         width: min(32rem, calc(100vw - 2rem));
         max-height: calc(100dvh - 2rem);
+        /* Hanya isi dialog yang bergulir (lihat x-ui.dialog); dialog sendiri tidak menambah scrollbar. */
+        overflow: hidden;
         padding: 0;
         border: 1px solid var(--gg-border);
-        border-radius: var(--gg-radius-lg);
+        border-radius: var(--gg-radius-xl);
         background-color: var(--gg-surface);
         color: var(--gg-text);
         box-shadow: var(--gg-shadow-md);
         opacity: 0;
-        transform: scale(var(--gg-enter-scale));
+        transform: translateY(var(--gg-modal-shift)) scale(var(--gg-modal-scale));
         transition:
             opacity var(--gg-dur-exit) var(--gg-ease-out),
             transform var(--gg-dur-exit) var(--gg-ease-out),
@@ -151,23 +160,32 @@
     .gg-dialog[open] {
         opacity: 1;
         transform: none;
-        transition-duration: var(--gg-dur-ui);
+        transition-duration: var(--gg-dur-modal);
     }
     @starting-style {
         .gg-dialog[open] {
             opacity: 0;
-            transform: scale(var(--gg-enter-scale));
+            transform: translateY(var(--gg-modal-shift)) scale(var(--gg-modal-scale));
         }
     }
+    @media (prefers-reduced-motion: reduce) {
+        .gg-dialog {
+            --gg-modal-shift: 0px;
+            --gg-modal-scale: 1;
+        }
+    }
+
+    /* Latar belakang tertutup penuh: halaman di belakang modal tidak terlihat. */
     .gg-dialog::backdrop {
         background-color: rgb(14 31 22 / 0);
         transition:
-            background-color var(--gg-dur-ui) ease,
-            overlay var(--gg-dur-ui) allow-discrete,
-            display var(--gg-dur-ui) allow-discrete;
+            background-color var(--gg-dur-exit) ease,
+            overlay var(--gg-dur-exit) allow-discrete,
+            display var(--gg-dur-exit) allow-discrete;
     }
     .gg-dialog[open]::backdrop {
-        background-color: rgb(14 31 22 / 0.5);
+        background-color: rgb(14 31 22 / 1);
+        transition-duration: var(--gg-dur-modal);
     }
     @starting-style {
         .gg-dialog[open]::backdrop {
@@ -175,26 +193,20 @@
         }
     }
 
-    .gg-dialog-drawer {
-        margin: 0 0 0 auto;
-        width: min(28rem, 100vw);
-        height: 100dvh;
-        max-height: 100dvh;
-        border-radius: var(--gg-radius-lg) 0 0 var(--gg-radius-lg);
-        transform: translateX(100%);
-        transition-timing-function: var(--gg-ease-drawer);
-    }
-    .gg-dialog-drawer[open] {
-        transform: none;
-        transition-duration: var(--gg-dur-panel);
-    }
-    @starting-style {
-        .gg-dialog-drawer[open] {
-            transform: translateX(100%);
+    /* Drawer: modal biasa di tengah, lebih lebar; bottom sheet di HP. */
+    @media (min-width: 640px) {
+        .gg-dialog-drawer {
+            width: min(40rem, calc(100vw - 2rem));
+        }
+        /* Modal Detail hari (kalender Jadwal court): 75% lebar layar. */
+        .gg-dialog-drawer.gg-dialog-day {
+            width: 75vw;
         }
     }
+
     @media (max-width: 639px) {
-        .gg-dialog-drawer {
+        .gg-dialog-drawer,
+        .gg-dialog-side {
             margin: auto 0 0;
             width: 100vw;
             max-width: 100vw;
@@ -203,11 +215,342 @@
             border-radius: var(--gg-radius-xl) var(--gg-radius-xl) 0 0;
             padding-bottom: env(safe-area-inset-bottom);
             transform: translateY(100%);
+            transition-timing-function: var(--gg-ease-drawer);
+        }
+        .gg-dialog-drawer[open],
+        .gg-dialog-side[open] {
+            transform: none;
         }
         @starting-style {
-            .gg-dialog-drawer[open] {
+            .gg-dialog-drawer[open],
+            .gg-dialog-side[open] {
                 transform: translateY(100%);
             }
+        }
+    }
+
+    /* Panel samping "Lainnya": dari kanan di desktop, latar setengah transparan. */
+    @media (min-width: 640px) {
+        .gg-dialog-side {
+            margin: 0 0 0 auto;
+            width: min(28rem, 100vw);
+            height: 100dvh;
+            max-height: 100dvh;
+            border-radius: var(--gg-radius-lg) 0 0 var(--gg-radius-lg);
+            transform: translateX(100%);
+            transition-timing-function: var(--gg-ease-drawer);
+        }
+        .gg-dialog-side[open] {
+            transform: none;
+            transition-duration: var(--gg-dur-panel);
+        }
+        @starting-style {
+            .gg-dialog-side[open] {
+                transform: translateX(100%);
+            }
+        }
+    }
+    .gg-dialog-side[open]::backdrop {
+        background-color: rgb(14 31 22 / 0.5);
+        transition-duration: var(--gg-dur-ui);
+    }
+
+    /* Saat modal terbuka, halaman di belakangnya tidak ikut bergulir. Gutter tetap agar tata letak tidak bergeser;
+       untuk modal tertutup penuh, ruang gutter diwarnai sama dengan latar belakang sehingga tidak ada sisa scrollbar. */
+    html {
+        transition: background-color var(--gg-dur-modal, 280ms) ease;
+    }
+    html:has(dialog) {
+        scrollbar-gutter: stable;
+    }
+    html:has(dialog:modal) {
+        overflow: hidden;
+    }
+    html:has(dialog:modal:not(.gg-dialog-side)) {
+        background-color: rgb(14 31 22);
+    }
+
+    /* Kartu berputar (saklar "Sesi berjalan per jam"): dua sisi bertumpuk di satu sel, sisi belakang diputar 180°. */
+    .gg-flip {
+        perspective: 1200px;
+    }
+    .gg-flip-inner {
+        display: grid;
+        transform-style: preserve-3d;
+        transition: transform 520ms var(--gg-ease-in-out);
+    }
+    .gg-flip-inner[data-flipped='true'] {
+        transform: rotateY(180deg);
+    }
+    .gg-flip-face {
+        grid-area: 1 / 1;
+        min-width: 0;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+    }
+    .gg-flip-back {
+        transform: rotateY(180deg);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .gg-flip-inner {
+            transition-duration: 1ms;
+        }
+    }
+
+    /* Isi modal yang diambil lewat fetch muncul dengan naik tipis. */
+    [data-court-day] {
+        animation: gg-content-in var(--gg-dur-modal, 280ms) var(--gg-ease-out) both;
+    }
+    /* Cincin "Status sesi" tumbuh dari nol saat halaman dibuka (sekali). */
+    .gg-ring {
+        animation: gg-ring-in 700ms var(--gg-ease-out) both;
+    }
+    @keyframes gg-ring-in {
+        from {
+            stroke-dasharray: 0.01 var(--c);
+        }
+    }
+    .gg-swap-in {
+        animation: gg-content-in var(--gg-dur-ui) var(--gg-ease-out) both;
+    }
+    [data-pager-item]:not([hidden]) {
+        animation: gg-content-in var(--gg-dur-ui) var(--gg-ease-out) both;
+    }
+    @keyframes gg-content-in {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        [data-court-day],
+        .gg-ring,
+        .gg-swap-in,
+        [data-pager-item] {
+            animation: none;
+        }
+    }
+
+    /* Scrollbar tipis berwarna hijau di semua halaman (dan semua area yang bergulir); lintasan transparan. */
+    :root {
+        scrollbar-width: thin;
+        scrollbar-color: var(--gg-scrollbar) transparent;
+    }
+
+    /* Pita "Prototipe ...": paling atas, hilang sendiri setelah 3 detik (skrip data-auto-dismiss). */
+    .gg-banner {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition:
+            grid-template-rows 320ms var(--gg-ease-out),
+            opacity 240ms var(--gg-ease-out);
+    }
+    .gg-banner[data-gone='true'] {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .gg-banner {
+            transition: none;
+        }
+    }
+
+    /* Tombol notifikasi: lonceng berayun saat disorot (hanya perangkat dengan hover, bukan sentuh). */
+    @media (hover: hover) and (pointer: fine) {
+        .gg-bell:hover .gg-bell-icon {
+            transform-origin: top;
+            animation: gg-bell-ring 900ms both;
+        }
+    }
+    @keyframes gg-bell-ring {
+        15% {
+            transform: rotate(10deg);
+        }
+        30% {
+            transform: rotate(-10deg);
+        }
+        45% {
+            transform: rotate(5deg);
+        }
+        60% {
+            transform: rotate(-5deg);
+        }
+        75% {
+            transform: rotate(2deg);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .gg-bell:hover .gg-bell-icon {
+            animation: none;
+        }
+    }
+
+    /*
+     * Saklar tema: siang (tema terang) = matahari kuning dan awan di jalur hijau; malam (tema gelap) = bulan sabit dan bintang
+     * di jalur gelap. Bentuk bulan, matahari, bintang, dan awan dibuat dari box-shadow, tanpa gambar. Keadaan mengikuti
+     * data-theme di <html>, jadi tidak berkedip saat halaman dimuat.
+     */
+    .gg-ts-track {
+        --ts-bg: #1f5a2a;
+        position: relative;
+        display: block;
+        width: 3.5em;
+        height: 2em;
+        font-size: 17px;
+        border-radius: 30px;
+        background-color: var(--ts-bg);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+        transition: background-color 500ms;
+    }
+    .gg-ts-knob {
+        position: absolute;
+        left: 10%;
+        bottom: 15%;
+        height: 1.4em;
+        width: 1.4em;
+        border-radius: 50%;
+        background: var(--ts-bg);
+        transform: translateX(100%);
+        box-shadow:
+            inset 15px -4px 0 15px #f2c14e,
+            0 0 10px 0 #f2c14e;
+        transition:
+            transform 500ms var(--gg-ease-in-out),
+            box-shadow 500ms;
+    }
+    .gg-ts-deco {
+        position: absolute;
+        right: 20%;
+        top: 15%;
+        height: 10px;
+        width: 10px;
+        border-radius: 50%;
+        background: #fff;
+        transform: translateX(-20px);
+        box-shadow:
+            -12px 0 0 #fff,
+            -6px 0 0 1.6px #fff,
+            5px 15px 0 1px #fff,
+            1px 17px 0 #fff,
+            10px 17px 0 #fff;
+        transition: all 500ms;
+    }
+    :root[data-theme='dark'] .gg-ts-track {
+        --ts-bg: #0a1a10;
+    }
+    :root[data-theme='dark'] .gg-ts-knob {
+        transform: none;
+        box-shadow:
+            inset 8px -4px 0 0 #ececd9,
+            -4px 1px 4px 0 #dadada;
+    }
+    :root[data-theme='dark'] .gg-ts-deco {
+        height: 2px;
+        width: 2px;
+        background: #d9a441;
+        transform: none;
+        box-shadow:
+            -7px 10px 0 #d9a441,
+            8px 15px 0 #d9a441,
+            -17px 1px 0 #d9a441,
+            -20px 10px 0 #d9a441,
+            -7px 23px 0 #d9a441,
+            -15px 25px 0 #d9a441;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .gg-ts-track,
+        .gg-ts-knob,
+        .gg-ts-deco {
+            transition-duration: 1ms;
+        }
+    }
+
+    /*
+     * Tombol melayang (booking baru, ke atas): hilang saat dialog atau panel samping terbuka. "Ke atas" mengangkat 3 px saat disorot,
+     * ikon membesar, dan label muncul di atasnya (hanya perangkat dengan hover); ditekan turun 2 px.
+     */
+    .gg-fab-group {
+        transition:
+            opacity 200ms var(--gg-ease-out),
+            transform 200ms var(--gg-ease-out),
+            visibility 0s;
+    }
+    html:has(dialog:modal) .gg-fab-group {
+        opacity: 0;
+        transform: translateY(8px);
+        visibility: hidden;
+        transition:
+            opacity 150ms var(--gg-ease-out),
+            transform 150ms var(--gg-ease-out),
+            visibility 0s 150ms;
+    }
+    .gg-top {
+        transition:
+            transform 300ms var(--gg-ease-out),
+            background-color 300ms,
+            color 300ms,
+            opacity 200ms;
+    }
+    .gg-top[data-visible='false'] {
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+    }
+    .gg-top:active {
+        transform: translateY(2px);
+    }
+    .gg-top-icon {
+        transition: transform 300ms var(--gg-ease-out);
+    }
+    .gg-top-tip {
+        transform: scale(0);
+        transform-origin: bottom;
+        transition: transform 250ms var(--gg-ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .gg-top:hover {
+            transform: translateY(-3px);
+            background-color: var(--gg-primary);
+            color: var(--gg-on-primary);
+        }
+        .gg-top:hover .gg-top-icon {
+            transform: scale(1.2);
+        }
+        .gg-top-tip {
+            display: block;
+        }
+        .gg-top:hover .gg-top-tip {
+            transform: scale(1);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .gg-fab-group,
+        .gg-top,
+        .gg-top-icon,
+        .gg-top-tip {
+            transition-duration: 1ms;
+        }
+        .gg-top:hover {
+            transform: none;
+        }
+        .gg-top:hover .gg-top-icon {
+            transform: none;
+        }
+    }
+
+    /* Dropdown profil: muncul dari pojok kanan atas (asal transformasi = pemicu). */
+    .gg-menu-panel:not([hidden]) {
+        animation: gg-menu-in 160ms var(--gg-ease-out) both;
+    }
+    @keyframes gg-menu-in {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .gg-menu-panel:not([hidden]) {
+            animation: none;
         }
     }
 
@@ -415,6 +758,29 @@
         .gg-ticket { box-shadow: none !important; break-inside: avoid; }
         .gg-invoice-page main { padding: 0; max-width: none; }
         * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    /*
+     * Grafik tren (kartu Court-jam): sorotan = pita, penanda, dan pil hari.
+     * Bawaan di hari puncak ([data-peak]); bila ada hari yang di-hover atau difokus, sorotan pindah ke hari itu.
+     * Tanpa transisi: dipindai cepat (D-046).
+     */
+    .gg-trend {
+        & .gg-trend-band,
+        & .gg-trend-ring {
+            opacity: 0;
+        }
+
+        & [data-trend-point]:is(:hover, :focus) :is(.gg-trend-band, .gg-trend-ring),
+        &:not(:has([data-trend-point]:is(:hover, :focus))) [data-peak] :is(.gg-trend-band, .gg-trend-ring) {
+            opacity: 1;
+        }
+
+        & [data-trend-point]:is(:hover, :focus) .gg-trend-pill,
+        &:not(:has([data-trend-point]:is(:hover, :focus))) [data-peak] .gg-trend-pill {
+            background-color: var(--gg-hours-active);
+            color: var(--gg-hours-on-active);
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {

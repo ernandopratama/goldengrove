@@ -4,6 +4,9 @@
     $locale = app()->getLocale();
     $toneText = ['success' => 'text-success', 'info' => 'text-info', 'neutral' => 'text-neutral', 'warning' => 'text-warning-text', 'danger' => 'text-danger'];
     $color = fn ($c) => \App\Support\Ui\CourtColor::safe($c);
+    $isOpen = $live && $live[0]['status'] !== \App\Domain\Display\Enums\CourtLiveStatus::Closed;
+    $bookedCount = count(array_filter($live, fn ($l) => $l['status'] === \App\Domain\Display\Enums\CourtLiveStatus::Booked));
+    $readyCount = count(array_filter($live, fn ($l) => $l['status'] === \App\Domain\Display\Enums\CourtLiveStatus::Available));
 @endphp
 
 <x-layouts.base :title="__('tv.title')" theme="dark" class="gg-tv">
@@ -17,6 +20,10 @@
             <p class="font-display text-4xl font-extrabold uppercase leading-none tracking-wide text-strong">
                 Golden Grove <span class="font-script text-5xl normal-case tracking-normal text-accent">{{ __('ui.brand_tagline') }}</span>
             </p>
+            {{-- Ringkasan court: dihitung dari status live, tidak ada cuaca atau pengumuman (OQ-40). --}}
+            @if ($isOpen)
+                <p class="w-full text-2xl text-muted md:order-last md:w-auto">{{ __('tv.summary', ['booked' => $bookedCount, 'ready' => $readyCount]) }}</p>
+            @endif
             <div class="text-right">
                 <p class="text-2xl text-muted">{{ $now->locale($locale)->translatedFormat('l, j F Y') }}</p>
                 <p class="tabular font-display text-7xl font-bold leading-none text-strong">
@@ -42,10 +49,19 @@
                             </header>
                             <dl class="flex min-w-0 flex-col gap-3">
                                 <div class="min-w-0">
-                                    <dt class="text-xl text-muted">{{ __('ui.court.now') }}</dt>
+                                    <dt class="text-xl text-muted">{{ $l['now'] ? __('ui.court.now') : __('tv.court_status') }}</dt>
                                     <dd class="truncate text-3xl font-bold text-strong">
-                                        @if ($l['now']) <span class="tabular">{{ $l['now']['time'] }}</span> · {{ $l['now']['name'] }} @else {{ __('ui.court.none') }} @endif
+                                        @if ($l['now']) <span class="tabular">{{ $l['now']['time'] }}</span> · {{ $l['now']['name'] }}
+                                        @elseif ($l['status'] === \App\Domain\Display\Enums\CourtLiveStatus::Available)
+                                            <span class="inline-flex items-center gap-2 text-success"><x-ui.icon name="circle-check" class="size-8" />{{ __('tv.ready') }}</span>
+                                        @else {{ __('ui.court.none') }} @endif
                                     </dd>
+                                    @if ($l['now'])
+                                        {{-- Bar progres sesi berjalan: angka tidak dianimasikan, diperbarui saat halaman dimuat ulang (D-044). --}}
+                                        <div class="mt-3 h-3 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $l['now']['progress'] }}" aria-label="{{ __('tv.progress') }}">
+                                            <div class="h-full rounded-full bg-primary" style="width: {{ $l['now']['progress'] }}%"></div>
+                                        </div>
+                                    @endif
                                 </div>
                                 <div class="min-w-0">
                                     <dt class="text-xl text-muted">{{ __('ui.court.next') }}</dt>

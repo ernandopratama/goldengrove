@@ -68,6 +68,50 @@ class MasterDataTest extends TestCase
         $su->get('/app/admin/master/class-types/'.ClassType::first()->id.'/edit')->assertOk();
     }
 
+    public function test_list_filters_by_search_status_and_select_field_and_ignores_bad_values(): void
+    {
+        $su = $this->as('superadmin');
+        $names = fn (string $resource, string $qs) => $su->get("/app/admin/master/{$resource}?{$qs}")->assertOk()->viewData('items')->count();
+
+        $all = $names('class-types', '');
+        $this->assertGreaterThan(1, $all);
+
+        // Filter kategori (select yang tampil di daftar) menyaring; nilai di luar opsi dan array diabaikan.
+        $coaching = $names('class-types', 'f_category=coaching');
+        $this->assertGreaterThan(0, $coaching);
+        $this->assertLessThan($all, $coaching);
+        $this->assertSame($all, $names('class-types', 'f_category=bukan-opsi'));
+        $this->assertSame($all, $names('class-types', 'f_category[]=coaching&q[]=x&status[]=active'));
+
+        // Pencarian memakai judul baris; huruf besar-kecil tidak berpengaruh.
+        $this->assertSame(0, $names('class-types', 'q=zzzzzz'));
+        $this->assertSame($all, $names('class-types', 'q='));
+
+        // Status: nonaktifkan satu court, lalu filter aktif/nonaktif; resource tanpa is_active mengabaikan status.
+        $court = Court::orderBy('id')->first();
+        $court->update(['is_active' => false]);
+        $total = $names('courts', '');
+        $this->assertSame(1, $names('courts', 'status=inactive'));
+        $this->assertSame($total - 1, $names('courts', 'status=active'));
+        $this->assertSame($names('coach-rates', ''), $names('coach-rates', 'status=inactive'));
+
+        // Ringkasan memuat jumlah tampil dan total, bukan hanya hasil filter.
+        $su->get('/app/admin/master/courts?status=inactive')->assertSee('Menampilkan 1 dari '.$total);
+        $su->get('/app/admin/master/courts?status=inactive&lang=en')->assertSee('Showing 1 of '.$total);
+    }
+
+    public function test_form_groups_switches_and_explains_deactivation(): void
+    {
+        $html = $this->as('superadmin')->get('/app/admin/master/courts/create')->assertOk()
+            ->assertSee('role="switch"', false)
+            ->assertSee('Master tidak dihapus, hanya dinonaktifkan')
+            ->getContent();
+        // Dua checkbox court (Off-Court dan Aktif) menjadi saklar.
+        $this->assertSame(2, substr_count($html, 'role="switch"'));
+        // Resource tanpa is_active tidak menampilkan catatan.
+        $this->get('/app/admin/master/coach-rates/create')->assertOk()->assertDontSee('hanya dinonaktifkan');
+    }
+
     public function test_create_court_and_validate(): void
     {
         $su = $this->as('superadmin');

@@ -17,6 +17,23 @@ return [
     'active' => 'aktif',
     'inactive' => 'nonaktif',
     'no_role' => 'tanpa role',
+    'filter' => [
+        'label' => 'Filter pengguna',
+        'search' => 'Cari nama atau email',
+        'role' => 'Role',
+        'status' => 'Status',
+        'all' => 'Semua',
+        'apply' => 'Terapkan',
+        'reset' => 'Atur ulang',
+        'count' => 'Menampilkan :shown dari :total',
+        'no_match' => 'Tidak ada pengguna yang cocok.',
+    ],
+    'col' => ['user' => 'Pengguna', 'roles' => 'Role', 'status' => 'Status'],
+    'form' => [
+        'account' => 'Akun',
+        'access' => 'Akses',
+        'never_deleted' => 'Pengguna tidak dihapus, hanya dinonaktifkan, karena dirujuk oleh log dan transaksi.',
+    ],
     'last_superadmin' => 'Superadmin aktif terakhir tidak boleh dinonaktifkan atau dicabut rolenya.',
     'flash' => [
         'created' => 'Pengguna dibuat.',

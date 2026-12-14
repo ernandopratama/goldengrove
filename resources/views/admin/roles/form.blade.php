@@ -3,9 +3,10 @@
     $locked = $exists && $role->name === 'superadmin';
     $checked = collect(old('permissions', $selected))->map(fn ($id) => (int) $id)->all();
 @endphp
-<x-layouts.base :title="$exists ? $role->label : __('roles.create')">
-    <main class="mx-auto w-full max-w-2xl px-4 py-6">
-        <h1 class="mb-4 font-display text-2xl font-bold text-strong">{{ $exists ? __('roles.edit_title', ['label' => $role->label]) : __('roles.create') }}</h1>
+<x-layouts.admin :title="$exists ? __('roles.edit_title', ['label' => $role->label]) : __('roles.create')" active="roles">
+    <x-slot:subnav><x-app.admin-tabs active="roles" /></x-slot:subnav>
+
+    <div class="mx-auto w-full max-w-2xl px-4 py-4">
 
         @if (session('status'))
             <p role="status" class="mb-4 rounded-md border border-border bg-surface p-3 text-sm text-strong">{{ __('roles.flash.'.session('status')) }}</p>
@@ -55,5 +56,5 @@
                 <x-ui.button :href="route('admin.roles.index')" variant="secondary">{{ __('roles.back') }}</x-ui.button>
             </div>
         </form>
-    </main>
-</x-layouts.base>
+    </div>
+</x-layouts.admin>

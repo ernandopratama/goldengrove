@@ -28,11 +28,23 @@ class SettingsTest extends TestCase
         return $this->actingAs($u);
     }
 
+    public function test_page_groups_fields_in_cards_with_a_sticky_save_bar(): void
+    {
+        $html = $this->as('superadmin')->get('/app/admin/settings')->assertOk()
+            ->assertSee('Jam operasional')
+            ->assertSee('Pembayaran')
+            ->getContent();
+
+        $this->assertSame(5, substr_count($html, '<fieldset'));
+        $this->assertStringContainsString('sticky bottom-', $html);
+        $this->assertStringContainsString('name="business_name"', $html);
+    }
+
     private function payload(array $over = []): array
     {
         return array_merge([
             'business_name' => 'Golden Grove Society', 'operating_open' => '06:00', 'operating_close' => '22:00',
-            'payment_bank_account' => '', 'ball_boy_fee_per_hour' => '', 'crm_active_days' => '', 'crm_returning_days' => '', 'crm_inactive_days' => '',
+            'payment_bank_account' => '', 'ball_boy_fee_per_hour' => '', 'crm_active_days' => '30', 'crm_returning_days' => '90',
         ], $over);
     }
 
@@ -42,7 +54,10 @@ class SettingsTest extends TestCase
         $this->assertSame('22:00', Settings::get('operating.close'));
         $this->assertNull(Settings::get('payment.bank_account'));
         $this->assertNull(Settings::get('ball_boy.fee_per_hour'));
-        $this->assertNull(Settings::get('crm.active_days'));
+        // Ambang keaktifan pemain di-seed sesuai D-049 (Active ≤ 30, Returning ≤ 90); kategori Inactive tidak ada.
+        $this->assertSame(30, Settings::get('crm.active_days'));
+        $this->assertSame(90, Settings::get('crm.returning_days'));
+        $this->assertArrayNotHasKey('crm.inactive_days', Settings::definitions());
 
         Settings::put('operating.open', '07:00');
         $this->seed(DatabaseSeeder::class);
@@ -61,12 +76,13 @@ class SettingsTest extends TestCase
     public function test_update_saves_values_and_blank_clears_them(): void
     {
         $su = $this->as('superadmin');
-        $su->put('/app/admin/settings', $this->payload(['ball_boy_fee_per_hour' => '25000', 'crm_active_days' => '30']))->assertRedirect();
+        $su->put('/app/admin/settings', $this->payload(['ball_boy_fee_per_hour' => '25000', 'crm_active_days' => '45']))->assertRedirect();
         $this->assertSame(25000, Settings::get('ball_boy.fee_per_hour'));
-        $this->assertSame(30, Settings::get('crm.active_days'));
+        $this->assertSame(45, Settings::get('crm.active_days'));
 
-        $su->put('/app/admin/settings', $this->payload())->assertRedirect();
+        $su->put('/app/admin/settings', $this->payload(['ball_boy_fee_per_hour' => '', 'crm_active_days' => '']))->assertRedirect();
         $this->assertNull(Settings::get('ball_boy.fee_per_hour'));
+        $this->assertNull(Settings::get('crm.active_days'));
     }
 
     public function test_validation(): void

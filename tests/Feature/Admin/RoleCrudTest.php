@@ -42,6 +42,24 @@ class RoleCrudTest extends TestCase
         $su->get('/app/admin/roles?lang=en')->assertOk()->assertSee('Roles and permissions');
     }
 
+    public function test_matrix_shows_granted_permissions_per_role_and_is_superadmin_only(): void
+    {
+        $this->get('/app/admin/roles/matrix')->assertRedirect('/login');
+        $this->actingAs($this->userWith('admin_1'))->get('/app/admin/roles/matrix')->assertForbidden();
+
+        $html = $this->actingAs($this->userWith('superadmin'))->get('/app/admin/roles/matrix')
+            ->assertOk()
+            ->assertSee('Matriks role dan permission')
+            ->assertSee('activity-log.view')
+            ->assertSee('Pengguna dan role')
+            ->getContent();
+
+        // Superadmin memegang 6 permission; Owner hanya activity-log.view; role lain kosong. 7 role × 6 permission = 42 sel.
+        $this->assertSame(42, substr_count($html, 'data-granted='));
+        $this->assertSame(7, substr_count($html, 'data-granted="1"'));
+        $this->get('/app/admin/roles/matrix?lang=en')->assertOk()->assertSee('Role and permission matrix');
+    }
+
     public function test_create_role_with_permissions_is_logged(): void
     {
         $perm = Permission::where('name', 'activity-log.view')->first();

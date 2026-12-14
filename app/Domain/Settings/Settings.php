@@ -22,7 +22,6 @@ final class Settings
             'ball_boy.fee_per_hour' => ['group' => 'pricing', 'type' => 'integer', 'min' => 0, 'max' => 100000000],
             'crm.active_days' => ['group' => 'crm', 'type' => 'integer', 'min' => 1, 'max' => 3650],
             'crm.returning_days' => ['group' => 'crm', 'type' => 'integer', 'min' => 1, 'max' => 3650],
-            'crm.inactive_days' => ['group' => 'crm', 'type' => 'integer', 'min' => 1, 'max' => 3650],
         ];
     }
 

@@ -6,9 +6,10 @@ use App\Support\Ui\HasBadge;
 
 enum PlayerActivityStatus: string implements HasBadge
 {
+    // D-049, BR-64: Baru (belum ada sesi), Active, Returning, Dormant. Kategori Inactive tidak dipakai.
+    case New = 'new';
     case Active = 'active';
     case Returning = 'returning';
-    case Inactive = 'inactive';
     case Dormant = 'dormant';
 
     public function label(): string
@@ -19,9 +20,9 @@ enum PlayerActivityStatus: string implements HasBadge
     public function tone(): string
     {
         return match ($this) {
+            self::New => 'info',
             self::Active => 'success',
             self::Returning => 'warning',
-            self::Inactive => 'danger',
             self::Dormant => 'neutral',
         };
     }
@@ -29,9 +30,9 @@ enum PlayerActivityStatus: string implements HasBadge
     public function icon(): string
     {
         return match ($this) {
+            self::New => 'user',
             self::Active => 'circle-check',
             self::Returning => 'refresh-cw',
-            self::Inactive => 'circle-alert',
             self::Dormant => 'clock',
         };
     }

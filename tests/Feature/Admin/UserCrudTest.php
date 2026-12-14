@@ -53,6 +53,47 @@ class UserCrudTest extends TestCase
         $this->actingAs($this->userWith('superadmin'))->get('/app/admin/users?lang=en')->assertSee('Users');
     }
 
+    public function test_list_filters_by_search_role_and_status_and_ignores_bad_values(): void
+    {
+        $su = $this->userWith('superadmin', ['name' => 'Sari Pertama', 'email' => 'sari@example.test']);
+        $this->userWith('admin_1', ['name' => 'Budi Kedua', 'email' => 'budi@example.test']);
+        $this->userWith('admin_1', ['name' => 'Cici Ketiga', 'email' => 'cici@example.test', 'is_active' => false]);
+        $this->actingAs($su);
+
+        $names = fn (string $qs) => $this->get('/app/admin/users?'.$qs)->assertOk()->viewData('users')->pluck('name')->all();
+        $admin1 = Role::where('name', 'admin_1')->value('id');
+
+        $this->assertCount(3, $names(''));
+        $this->assertSame(['Budi Kedua'], $names('q=budi'));
+        $this->assertSame(['Cici Ketiga'], $names('q=cici@example'));
+        $this->assertSame(['Budi Kedua', 'Cici Ketiga'], $names('role='.$admin1));
+        $this->assertSame(['Cici Ketiga'], $names('status=inactive'));
+        $this->assertSame(['Budi Kedua'], $names('role='.$admin1.'&status=active'));
+        // Karakter LIKE dianggap biasa; nilai buruk atau array diabaikan.
+        $this->assertSame([], $names('q=%25'));
+        $this->assertCount(3, $names('role[]=1&status[]=active&q[]=x'));
+        $this->assertCount(3, $names('role=999999&status=bukan'));
+
+        // Customer tidak muncul sebagai pilihan role; ringkasan memuat total staf.
+        $res = $this->get('/app/admin/users?status=inactive')->assertOk()->assertSee('Menampilkan 1 dari 3');
+        $this->assertNotContains('customer', $res->viewData('roles')->pluck('name')->all());
+        $this->get('/app/admin/users?status=inactive&lang=en')->assertSee('Showing 1 of 3');
+    }
+
+    public function test_form_groups_account_and_access_with_chips_and_switch(): void
+    {
+        $html = $this->actingAs($this->userWith('superadmin'))->get('/app/admin/users/create')->assertOk()
+            ->assertSee('Akun')
+            ->assertSee('Akses')
+            ->assertSee('Pengguna tidak dihapus, hanya dinonaktifkan')
+            ->getContent();
+
+        // Role tampil sebagai chip checkbox `roles[]`; akun aktif sebagai saklar yang menyala pada pengguna baru.
+        $this->assertStringContainsString('name="roles[]"', $html);
+        $this->assertMatchesRegularExpression('/role="switch"[^>]*name="is_active"|name="is_active"[^>]*role="switch"/', $html);
+        $this->assertMatchesRegularExpression('/<input[^>]*name="is_active"[^>]*checked/', $html);
+    }
+
     public function test_create_user_hashes_password_assigns_role_and_logs_without_secrets(): void
     {
         $this->actingAs($this->userWith('superadmin'))->post('/app/admin/users', $this->payload())->assertRedirect();

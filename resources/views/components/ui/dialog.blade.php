@@ -2,7 +2,7 @@
     Modal atau panel samping berbasis <dialog> bawaan browser: fokus terjebak di dalam,
     Esc menutup, lapisan teratas tanpa perang z-index (DESIGN_SYSTEM §3 "Panel samping / modal").
     Buka: tombol dengan data-dialog-open="{id}". Tutup: data-dialog-close di dalam dialog.
-    variant: modal (tengah) | drawer (kanan di desktop, bottom sheet di HP).
+    variant: modal (tengah) | drawer (tengah, lebih lebar; bottom sheet di HP) | side (panel kanan, khusus "Lainnya").
 --}}
 @props(['id', 'title', 'variant' => 'modal'])
 <dialog id="{{ $id }}" aria-labelledby="{{ $id }}-title"
@@ -15,7 +15,7 @@
                 <x-ui.icon name="x" />
             </button>
         </header>
-        <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">{{ $slot }}</div>
+        <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 py-4">{{ $slot }}</div>
         @isset($footer)
             <footer class="flex flex-wrap justify-end gap-3 border-t border-border px-5 py-4">{{ $footer }}</footer>
         @endisset

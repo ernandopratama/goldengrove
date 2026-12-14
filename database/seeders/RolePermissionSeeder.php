@@ -21,6 +21,7 @@ class RolePermissionSeeder extends Seeder
         'user.manage' => 'users',
         'role.manage' => 'users',
         'master.manage' => 'master',
+        'player.manage' => 'players',
         'settings.manage' => 'settings',
         'activity-log.view' => 'activity',
     ];

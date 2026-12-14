@@ -17,6 +17,23 @@ return [
     'active' => 'active',
     'inactive' => 'inactive',
     'no_role' => 'no role',
+    'filter' => [
+        'label' => 'Filter users',
+        'search' => 'Search name or email',
+        'role' => 'Role',
+        'status' => 'Status',
+        'all' => 'All',
+        'apply' => 'Apply',
+        'reset' => 'Reset',
+        'count' => 'Showing :shown of :total',
+        'no_match' => 'No matching users.',
+    ],
+    'col' => ['user' => 'User', 'roles' => 'Roles', 'status' => 'Status'],
+    'form' => [
+        'account' => 'Account',
+        'access' => 'Access',
+        'never_deleted' => 'Users are deactivated, never deleted, because logs and transactions refer to them.',
+    ],
     'last_superadmin' => 'The last active Superadmin cannot be deactivated or lose the role.',
     'flash' => [
         'created' => 'User created.',

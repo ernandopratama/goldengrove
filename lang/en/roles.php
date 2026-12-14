@@ -2,6 +2,24 @@
 
 return [
     'title' => 'Roles and permissions',
+    'matrix' => [
+        'link' => 'View matrix',
+        'title' => 'Role and permission matrix',
+        'note' => 'Read only. To change it, open the role; every change is recorded in the activity log.',
+        'permission' => 'Permission',
+        'granted' => 'Granted',
+        'denied' => 'Not granted',
+        'legend' => 'Legend',
+        'edit_role' => 'Edit role :label',
+        'back' => 'Back to roles',
+        'groups' => [
+            'users' => 'Users and roles',
+            'master' => 'Master data',
+            'players' => 'Players',
+            'settings' => 'Settings',
+            'activity' => 'Activity log',
+        ],
+    ],
     'create' => 'Add role',
     'edit' => 'Edit',
     'delete' => 'Delete',

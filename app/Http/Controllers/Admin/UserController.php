@@ -23,10 +23,29 @@ class UserController extends Controller
 {
     private const SUPERADMIN = 'superadmin';
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        // Filter: nilai tak dikenal atau berbentuk array diabaikan, bukan galat.
+        $q = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 60) : '';
+        $roles = Role::where('name', '!=', 'customer')->orderBy('id')->get(['id', 'label']);
+        $roleQuery = $request->query('role');
+        $roleId = is_string($roleQuery) && ctype_digit($roleQuery) && $roles->contains('id', (int) $roleQuery) ? (int) $roleQuery : 0;
+        $status = in_array($request->query('status'), ['active', 'inactive'], true) ? $request->query('status') : '';
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%';
+
+        $users = User::where('user_type', User::TYPE_STAFF)->with('roles')
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->whereRaw("name like ? escape '!'", [$like])->orWhereRaw("email like ? escape '!'", [$like])))
+            ->when($roleId > 0, fn ($query) => $query->whereHas('roles', fn ($r) => $r->where('roles.id', $roleId)))
+            ->when($status !== '', fn ($query) => $query->where('is_active', $status === 'active'))
+            ->orderBy('name')->get();
+
         return view('admin.users.index', [
-            'users' => User::where('user_type', User::TYPE_STAFF)->with('roles')->orderBy('name')->get(),
+            'users' => $users,
+            'total' => User::where('user_type', User::TYPE_STAFF)->count(),
+            'roles' => $roles,
+            'q' => $q,
+            'roleId' => $roleId,
+            'status' => $status,
         ]);
     }
 

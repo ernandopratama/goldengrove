@@ -29,6 +29,7 @@ return [
     ],
 
     'theme' => [
+        'light_mode' => 'Light mode',
         'label' => 'Theme',
         'to_dark' => 'Switch to dark theme',
         'to_light' => 'Switch to light theme',

@@ -13,6 +13,13 @@
         'customer' => [
             ['key' => 'portal_slots', 'icon' => 'calendar', 'route' => 'dev.screens.portal.slots'],
             ['key' => 'portal', 'icon' => 'user', 'route' => 'dev.screens.portal'],
+            ['key' => 'portal_login', 'icon' => 'lock', 'route' => 'dev.screens.portal.login'],
+            ['key' => 'portal_register', 'icon' => 'users', 'route' => 'dev.screens.portal.register'],
+            ['key' => 'portal_book', 'icon' => 'plus', 'route' => 'dev.screens.portal.book'],
+            // Kode contoh PortalFixture: booking disetujui yang masih bisa diubah (tiket, invoice, ubah jadwal).
+            ['key' => 'portal_ticket', 'icon' => 'file-text', 'route' => 'dev.screens.portal.ticket', 'params' => ['code' => 'PC8N2QWE']],
+            ['key' => 'portal_invoice', 'icon' => 'receipt', 'route' => 'dev.screens.portal.invoice', 'params' => ['code' => 'PC8N2QWE']],
+            ['key' => 'portal_reschedule', 'icon' => 'refresh-cw', 'route' => 'dev.screens.portal.reschedule', 'params' => ['code' => 'PC8N2QWE']],
         ],
         'display' => [
             ['key' => 'tv', 'icon' => 'land-plot', 'route' => 'dev.screens.tv'],
@@ -47,7 +54,7 @@
                     @foreach ($items as $item)
                         @php $name = __('prototypes.screens.'.$item['key'].'.name'); @endphp
                         <li>
-                            <a href="{{ route($item['route'], $keep) }}" aria-label="{{ __('prototypes.open', ['name' => $name]) }}"
+                            <a href="{{ route($item['route'], array_merge($item['params'] ?? [], $keep)) }}" aria-label="{{ __('prototypes.open', ['name' => $name]) }}"
                                 class="gg-press flex h-full items-start gap-3 rounded-lg border border-border bg-surface p-4 hover:border-primary">
                                 <span class="flex size-10 shrink-0 items-center justify-center rounded-md bg-surface-2 text-primary">
                                     <x-ui.icon :name="$item['icon']" />

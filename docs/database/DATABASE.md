@@ -286,6 +286,8 @@ Aturan BR-32 (Off Peak untuk non-sewa sejak tanggal tertentu) menjadi pengaturan
 
 ### 3.3 M05 — Players & CRM
 
+> **Terimplementasi sebagian (2026-11-20):** `players` (tanpa `gender` dan `birth_date`, menunggu OQ-20) dan `player_aliases` (migrasi `2026_11_20_160000`).
+
 **players**
 
 | Kolom | Tipe | Aturan |

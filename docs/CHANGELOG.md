@@ -3,6 +3,503 @@
 > **Status dokumen:** Draft v0.6 · **Terakhir diperbarui:** 2026-11-20 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Riwayat perubahan kode dan dokumen, terbaru di atas. Format entri: `## YYYY-MM-DD — judul (D-/OQ- terkait)`, lalu Status, Perubahan, Diuji, Belum. Bila file menjadi terlalu panjang, entri lama dipindah ke arsip per tahun.
 
+## 2026-11-20 — Indeks /dev memuat semua layar portal; galeri komponen diperiksa
+
+- **Status:** alat bantu lokal (`APP_ENV=local`), data fiktif. Semua modul tetap `PLANNED`.
+- **Temuan:** indeks hanya memuat 4 layar portal, padahal ada 8 (Ajukan booking, Tiket, Invoice, Ubah jadwal tidak terdaftar dan hanya bisa dibuka lewat tautan dari layar lain). Galeri komponen sudah mengikuti token dan memakai `cases()` enum, jadi status pemain D-049 (termasuk Baru) otomatis tampil; tidak perlu perubahan.
+- **Perubahan:** indeks menambah Ajukan booking, Tiket pelanggan, Invoice pelanggan, dan Ubah jadwal; tiga yang terakhir memakai kode contoh `PC8N2QWE` dari `PortalFixture` (disetujui dan masih bisa diubah). Teks id dan en ditambahkan.
+- **Diuji:** `PrototypeIndexTest` memeriksa semua tautan baru; `php artisan test` lulus, Pint lulus; browser 375 px gelap (indeks dan galeri), sapuan lebar indeks dan galeri di 375, 768, 1024, 1440 px (terang, gelap+en) tanpa scroll horizontal.
+
+## 2026-11-20 — Portal pelanggan: layar Daftar booking dikelompokkan (FR-78, BR-100)
+
+- **Status:** prototipe lokal, data fiktif (`/dev/screens/portal`). Portal self-booking tetap `PLANNED` (OQ-29). Proyek Stitch yang dipilih tidak memuat layar ini.
+- **Temuan:** semua booking dalam satu daftar datar dengan urutan data contoh; booking yang butuh perhatian bercampur dengan yang sudah selesai; catatan batas H-1 (D-050/D-051) diulang di setiap kartu disetujui.
+- **Perubahan:** dua kelompok berjudul, Mendatang (menunggu atau disetujui, tanggal hari ini ke depan, terdekat dulu) dan Riwayat (ditolak, kedaluwarsa, dibatalkan, atau lewat, terbaru dulu), dengan jumlah dan keadaan kosong per kelompok; catatan batas H-1 tampil sekali di atas daftar; judul kartu menjadi `h3` di bawah judul kelompok `h2`.
+- **Sengaja tidak dibuat:** aturan baru; pengelompokan hanya tampilan dari status dan tanggal yang sudah ada. Langkah setelah penolakan tetap menunggu OQ-29, DP dan refund tetap OQ-31.
+- **Diuji:** tes daftar booking diperluas (urutan kelompok dan kartu, catatan sekali, en); `php artisan test` 156 lulus, Pint lulus; browser 375 px gelap, sapuan lebar 375, 768, 1024, 1440 px (terang, gelap, en) tanpa scroll horizontal.
+
+## 2026-11-20 — Portal pelanggan: layar Ajukan booking, status tombol jujur (FR-78, BR-96)
+
+- **Status:** prototipe lokal, data fiktif (`/dev/screens/portal/book`). Portal self-booking tetap `PLANNED` (OQ-29). Proyek Stitch yang dipilih tidak memuat layar ini.
+- **Temuan:** tombol Ajukan aktif begitu bukti dipilih walau jenis layanan (wajib) kosong, dan teks status hanya menyebut bukti; pelanggan juga diminta transfer sesuai total padahal total hanya tertulis "Dihitung server".
+- **Perubahan:** tombol aktif hanya bila bukti ada dan isian wajib `[data-proof-require]` terisi; teks status menyebut yang masih kurang (bukti, layanan, atau keduanya) dan berganti saat keadaan berubah. Catatan prototipe OQ-52 ditambahkan pada bagian harga.
+- **Sengaja tidak dibuat:** estimasi harga di klien (harga dihitung server, SR-11; tidak mengarang tarif). Cara pelanggan tahu total sebelum transfer dicatat sebagai OQ-52 (rekomendasi: pratinjau total hanya baca dari server).
+- **Diuji:** tes `test_portal_booking_form_requires_valid_free_slot_and_proof` diperluas (atribut data status, OQ-52, teks Inggris); `php artisan test` 156 lulus, Pint lulus; browser 375 px: awal nonaktif, hanya layanan nonaktif, layanan + bukti aktif, hanya bukti nonaktif; sapuan lebar 375, 768, 1440 px (terang, gelap, en).
+- **Dokumen:** `OPEN_QUESTIONS.md` v0.9 (OQ-52).
+
+## 2026-11-20 — Portal pelanggan: layar Pilih jadwal lebih mudah dipindai (FR-78, SR-38)
+
+- **Status:** prototipe lokal, data fiktif (`/dev/screens/portal/slots`). Portal self-booking tetap `PLANNED` (OQ-29). Proyek Stitch yang dipilih tidak memuat layar ini.
+- **Temuan:** chip tanggal pertama menempel di tepi layar HP karena `snap-start` mengabaikan padding strip; pelanggan harus mencoba tanggal dan court satu per satu untuk menemukan jam kosong; keadaan kosong hanya menyuruh "coba court atau tanggal lain".
+- **Perubahan:**
+  - Strip tanggal: `scroll-px-4` agar chip pertama sejajar dengan isi halaman; tiap tanggal menulis jumlah jam mulai kosong pada court terpilih ("3 kosong") atau "Penuh", sebagai teks, bukan hanya warna; chip dilebarkan ke 64 px agar angka dua digit tidak turun baris.
+  - Chip court menulis jumlah jam mulai kosong pada tanggal terpilih; `aria-label` memuat kalimat lengkap ("Court 1, 3 jam mulai kosong").
+  - Keadaan kosong menawarkan tombol "Jam kosong terdekat: ..." (tanggal, court, dan jam), dicari dari tanggal terpilih ke depan dengan court terpilih lebih dulu.
+  - Hanya angka dan jam yang ditampilkan; tidak ada nama pemain atau detail booking lain (SR-38).
+- **Sengaja tidak dibuat:** harga atau label peak per jam (aturan tarif pelanggan belum diputuskan), pengelompokan pagi/siang/malam (batasnya akan mengarang aturan), dan pilihan durasi di layar ini (tetap di layar Ajukan booking).
+- **Diuji:** dua tes baru (jumlah per tanggal dan court sama dengan data; jam kosong terdekat saat hari ini sudah habis dengan waktu dibekukan pukul 21.30), tes lama jam kosong tetap lulus; `php artisan test`, Pint; browser: 375 px terang dan gelap, 1440 px terang, sapuan lebar tiga varian × 375, 768, 1440 px (id dan en) tanpa scroll horizontal.
+- **Belum:** tombol jam terdekat tidak terlihat langsung di browser karena data contoh tidak memuat kombinasi tanggal dan court yang kosong; perilakunya dijaga tes dengan waktu dibekukan.
+
+## 2026-11-20 — Portal pelanggan: layar Ubah jadwal (D-050, D-051, D-052, OQ-51)
+
+- **Status:** prototipe lokal, data fiktif, tidak menyimpan (`/dev/screens/portal/ubah/{kode}`). Alur ubah jadwal tetap `PLANNED`. Proyek Stitch yang dipilih tidak memuat layar ini.
+- **Latar:** tombol "Ubah jadwal" di Booking saya hanya memunculkan toast; mekanismenya sudah diputuskan (D-052) tetapi tidak ada layarnya.
+- **Perubahan:**
+  - Layar: kartu Jadwal sekarang, navigator tanggal 7 hari, pilihan court, daftar jam mulai kosong (hanya yang muat sepanjang durasi booking dan bukan slot saat ini), ringkasan Sebelum dan Sesudah, tombol konfirmasi yang nonaktif sampai jam dipilih. Pilihan lewat query (`date`, `court`, `start`) dan divalidasi terhadap daftar kosong; nilai tak dikenal atau berbentuk array tidak memilih apa pun dan tidak menyebabkan galat.
+  - Aturan yang ditampilkan: batas pelanggan 23.59 pada hari H-1 (D-050); sesi lama berstatus Reschedule dan tidak ditagih, sesi baru dalam booking yang sama, pembayaran tetap melekat ke booking (D-052). Setelah batas, formulir dikunci dengan keterangan bahwa hanya admin yang dapat mengubah dengan alasan tercatat (D-051).
+  - Hanya booking berstatus Disetujui; selain itu dan kode salah memberi 404. Tombol "Ubah jadwal" di Booking saya kini menjadi tautan dan hanya ada pada booking yang masih bisa diubah.
+  - Kunci terjemahan `portal.my.reschedule_prototype` dihapus (tidak dipakai lagi).
+  - **OQ-51** ditambah di `OPEN_QUESTIONS.md` (v0.8): selisih tarif bila slot baru berbeda, langsung berlaku atau menunggu approval admin, boleh ganti durasi dan court atau tidak, dan batas jumlah perubahan. Durasi tetap di prototipe hanyalah usulan dan ditandai demikian.
+- **Sengaja tidak dibuat:** perhitungan selisih harga, alasan perubahan oleh pelanggan (alasan wajib hanya untuk admin, D-051), dan pembatasan jumlah perubahan; semuanya belum diputuskan.
+- **Diuji:** `test_portal_reschedule_picks_a_free_slot_before_the_deadline_and_locks_after_it` (pilih jam, nilai buruk, terkunci, 404, id dan en, tautan hanya pada booking yang bisa diubah); `php artisan test`, Pint; browser: pilih jam hingga ringkasan dan tombol aktif di 375 px, keadaan terkunci (gelap), sapuan lebar empat halaman × 375, 768, 1440 px tanpa scroll horizontal.
+
+## 2026-11-20 — Portal pelanggan: layar Daftar dan Masuk (FR-77, SR-28, SR-29, D-047)
+
+- **Status:** prototipe lokal, data fiktif, tidak ada akun yang dibuat atau diperiksa (`/dev/screens/portal/masuk`, `/dev/screens/portal/daftar`). Akun pelanggan tetap `PLANNED` sampai OQ-29 dan OQ-35 selesai. Proyek Stitch yang dipilih tidak memuat layar ini.
+- **Perubahan:**
+  - Shell portal mendapat prop `guest`: halaman tamu tanpa tab Pilih jadwal dan Booking saya, tanpa tautan ke area staf (SR-28).
+  - Masuk: pengenal "Nomor WhatsApp atau email", password, "Tampilkan password" (checkbox asli, handler `data-password-toggle` di `resources/js/app.js`), atribut `autocomplete` yang benar, dan contoh keadaan `?demo=error` (satu pesan generik untuk akun tak dikenal dan password salah, terhubung ke kolom lewat `aria-describedby`/`aria-invalid`) serta `?demo=throttle` (batas percobaan, SR-29). Nilai `demo` lain atau berbentuk array diabaikan.
+  - Daftar: hanya nama, nomor WhatsApp, dan password minimal 8 karakter (D-047: tidak ada domisili, tanggal lahir, atau email); contoh keadaan `?demo=invalid` dengan pesan per kolom (`aria-invalid`, id galat). Catatan bahwa mendaftar sendiri atau dibuatkan admin, verifikasi nomor, dan perlindungan bot menunggu OQ-29 dan OQ-35.
+  - Dua layar ditambah ke daftar prototipe di `/` (id dan en).
+- **Sengaja tidak dibuat:** captcha atau anti-bot (OQ-35a), verifikasi nomor lewat WhatsApp atau email (OQ-35b), "lupa password" dan "ingat saya" (tidak ada keputusan), konfirmasi password, dan persetujuan syarat (tidak ada dokumen syarat). Pesan nomor yang sudah terdaftar tidak dibuat agar tidak mengarang aturan pencocokan pemain (FR-29, BR-61).
+- **Diuji:** dua tes baru (masuk: galat generik, bahasa, tamu tanpa tautan staf, nilai demo buruk; daftar: data minimum, galat per kolom, id dan en) dan tes daftar prototipe diperluas; `php artisan test`, Pint; browser: galat dan batas percobaan di 375 px (terang dan gelap), keadaan tidak valid di 375 px, saklar password berfungsi, sapuan lebar empat varian × 375, 768, 1440 px tanpa scroll horizontal.
+- **Belum:** halaman ini belum memakai guard pelanggan sungguhan (SR-28) dan belum punya rate limit nyata; di prototipe keduanya hanya digambarkan.
+
+## 2026-11-20 — Portal pelanggan: layar Invoice dan riwayat pembayaran (FR-84, BR-50, BR-53, SR-17)
+
+- **Status:** prototipe lokal, data fiktif (`/dev/screens/portal/invoice/{kode}`). Portal self-booking, tautan bertanda tangan, dan penomoran invoice tetap `PLANNED` (OQ-29, SR-17, OQ-14). Proyek Stitch yang dipilih tidak memuat layar ini.
+- **Beda dengan Tiket:** tiket adalah konfirmasi booking; invoice adalah dokumen tagihan dengan judul "Invoice", rincian per kode booking (BR-50), dan riwayat pembayaran sebagai transaksi terpisah (BR-53).
+- **Perubahan:**
+  - Layar invoice pelanggan memakai komponen `x-booking.ticket` (judul bisa diganti lewat prop `heading`) ditambah kartu Riwayat pembayaran (tanggal, metode, jumlah) dan catatan sisa tagihan atau "Tagihan sudah lunas". Tema terang terkunci, hanya Cetak dan tautan kembali; tanpa tautan atau aksi staf (SR-28). Rekening tujuan hanya tampil bila masih ada sisa tagihan (BR-52).
+  - Hanya booking berstatus Disetujui yang punya invoice; selain itu dan kode tak dikenal memberi 404.
+  - Data contoh: sewa court PC8N2QWE baru dibayar setengah (agar keadaan sisa tagihan terlihat; aturan DP minimal dan pelunasan masih OQ-31, jadi catatan itu ditampilkan), coaching PD5R9TYB lunas. Tiket PC8N2QWE ikut berstatus DP.
+  - Booking saya: tombol "Lihat invoice" di samping "Lihat tiket"; tiket dan invoice saling menautkan.
+- **Sengaja tidak dibuat:** nomor invoice berurutan dan pajak (OQ-14; catatan yang sama tetap tampil), unggah bukti untuk pelunasan (alur pelunasan pelanggan belum ada di dokumentasi), jenis pembayaran DP atau pelunasan sebagai label (aturannya OQ-31).
+- **Diuji:** tes baru `test_portal_invoice_shows_payment_history_and_outstanding_balance` (sisa tagihan, lunas, 404, tautan silang, id dan en); `php artisan test`, Pint; browser: invoice DP dan lunas di 375 px, sapuan lebar lima halaman × 375, 768, 1440 px tanpa scroll horizontal, tombol di Booking saya (gelap).
+- **Belum:** cetak tidak dicoba di pratinjau cetak browser; gambar untuk WhatsApp belum diputuskan.
+
+## 2026-11-20 — Portal pelanggan: layar Tiket (FR-84, SR-17, SR-28)
+
+- **Status:** prototipe lokal, data fiktif (`/dev/screens/portal/tiket/{kode}`). Portal self-booking dan tautan bertanda tangan tetap `PLANNED` (OQ-29, SR-17). Proyek Stitch yang dipilih tidak memuat layar ini.
+- **Latar:** halaman Booking saya hanya menulis "invoice dapat dibuka lewat tautan khusus" tanpa tautan, dan satu-satunya tiket adalah layar invoice admin yang memuat tautan balik ke detail booking staf serta tombol Bagikan ke WhatsApp.
+- **Perubahan:**
+  - Komponen baru `x-booking.ticket` (`resources/views/components/booking/ticket.blade.php`) berisi tiket yang sebelumnya tertanam di invoice admin; invoice admin memakainya tanpa perubahan tampilan.
+  - Layar tiket pelanggan: tema terang terkunci, hanya tombol Cetak dan tautan kembali ke Booking saya; tanpa tautan ke layar admin, tanpa Bagikan ke WhatsApp dan Simpan gambar. Catatan bahwa di aplikasi nyata tiket dibuka lewat tautan bertanda tangan yang bisa kedaluwarsa atau setelah masuk, tanpa daftar booking publik.
+  - Tiket hanya ada untuk booking berstatus Disetujui; menunggu, ditolak, kedaluwarsa, dibatalkan, dan kode tak dikenal memberi 404. Penanggung tagihan memakai nama contoh "Pelanggan contoh".
+  - Booking saya: tombol "Lihat tiket" pada booking yang disetujui (baik yang masih bisa diubah maupun yang batasnya sudah lewat).
+  - Tiket yang sudah lunas tidak lagi menampilkan blok "Transfer ke" (rekening hanya relevan bila ada sisa tagihan); invoice admin tetap menampilkannya (BR-52).
+  - Baris coaching pada tiket pelanggan tidak menulis "Tanpa coach" karena coach belum diketahui (pilihan layanan self-booking masih OQ-29): kunci `bookings.invoice.line_coaching_open`.
+- **Diuji:** dua tes baru (tiket hanya untuk booking disetujui dan tanpa fitur staf; tautan hanya pada booking disetujui) serta tes 404 di luar lingkungan lokal; `php artisan test`, Pint; browser: tiket di 375 px, invoice admin tidak berubah, dan sapuan lebar halaman tiket dan Booking saya di 375, 768, 1440 px (id dan en) tanpa scroll horizontal.
+- **Belum:** gambar tiket untuk WhatsApp (cara pembuatan belum diputuskan); cetak A5 tidak dicoba di printer atau pratinjau cetak browser.
+
+## 2026-11-20 — Portal pelanggan: teks selaras D-050/D-051/D-052, tampil lebih lebar di desktop (D-014)
+
+- **Status:** prototipe lokal, data fiktif (`/dev/screens/portal*`). Portal self-booking tetap `PLANNED` sampai OQ-29 selesai. Proyek Stitch yang dipilih tidak memuat layar portal.
+- **Perubahan:**
+  - Teks yang masih menyebut "menunggu OQ-30" dan "menunggu OQ-37" diganti dengan keputusan yang sudah ada: batas pelanggan 23.59 pada hari H-1 (D-050), setelah itu hanya Admin/Superadmin dengan alasan tercatat (D-051), dan reschedule membuat sesi lama berstatus Reschedule serta sesi baru dalam booking yang sama (D-052). Berlaku di portal ("Ubah atau batalkan paling lambat :date pukul 23.59"), detail booking admin, dan catatan jadwal admin; id dan en. Tes yang menjaga teks lama diperbarui.
+  - Shell portal tetap mobile-first, tetapi di ≥ md kolom melebar ke `max-w-3xl`: daftar Booking saya dua kolom, navigator tanggal tidak lagi bergulir, daftar jam kosong enam kolom, form ajukan booking tetap satu kolom selebar `max-w-lg`.
+- **Sengaja tidak diubah:** teks yang masih benar menunggu OQ-29 (cara daftar, bukti bayar, penahanan slot), OQ-31 (DP dan refund), dan OQ-14.
+- **Diuji:** `php artisan test`, Pint; browser: Booking saya, Pilih jadwal, dan Ajukan booking di 1440 px (terang), serta lima varian halaman × 375, 768, dan 1024 px (gelap, id dan en) tanpa scroll horizontal.
+
+## 2026-11-20 — Beranda admin dan halaman Login (SR-03, D-032, D-035)
+
+- **Status:** halaman `/login` dan `/app` sudah ada (M01). Proyek Stitch yang dipilih tidak memuat dua layar ini; susunan mengikuti pola shell admin dan merek proyek.
+- **Perubahan:**
+  - Login: dua kolom di layar ≥ lg (panel merek gelap dengan foto lapangan milik Golden Grove di bawah lapisan gelap, lalu formulir); satu kolom dengan kartu di HP. Judul, keterangan "Khusus staf Golden Grove Society", dan satu pesan galat generik berperan `alert` yang ditautkan ke kolom email lewat `id="email-error"` dan `aria-describedby` (sebelumnya `aria-describedby` menunjuk id yang tidak ada). Pesan tetap sama untuk email tak dikenal, password salah, dan akun nonaktif (SR-03).
+  - Beranda: panel sambutan (tanggal, nama, peran) dengan foto yang sama, lalu tautan terkelompok Data dan Akses dan sistem, disaring permission (D-032); kelompok kosong tidak tampil; pengguna tanpa role melihat "Belum ada role". Di lingkungan lokal ada tautan ke daftar prototipe layar.
+  - Judul halaman Beranda kini "Beranda" (h1); sapaan menjadi h2 di panel.
+- **Sengaja tidak dibuat:** teks pemasaran di panel login (modul operasional belum ada), "lupa password" dan "ingat saya" (tidak ada alur atau keputusan untuk itu), ringkasan angka operasional (tidak ada datanya).
+- **Diuji:** `HomeTest` (tiga tes baru: sapaan, peran, tautan per permission, keadaan tanpa role, galat login tertaut ke kolom), `LoginTest`, `php artisan test`, Pint; browser pada database SQLite sementara dengan akun uji (dihapus setelahnya): login di 1440, 1024 (terang) dan 375 px (gelap) termasuk keadaan galat; beranda di 1440 dan 1024 px terang dan 375 px gelap; tanpa scroll horizontal. Pemeriksaan menemukan judul panel sambutan berwarna gelap di tema terang dan wordmark yang menimpa papan nama pada foto; keduanya diperbaiki.
+
+## 2026-11-20 — Status keaktifan pemain diselaraskan dengan D-049 (BR-64, FR-31)
+
+- **Status:** kalkulator dan pengaturan sudah ada; belum tampil di UI (butuh data sesi). FR-31 tetap `PLANNED`.
+- **Alasan:** D-049 (OQ-23 selesai 2026-11-20) memutuskan Active ≤ 30, Returning ≤ 90, di atasnya Dormant, pemain tanpa sesi = Baru, tanpa kategori Inactive, disimpan sebagai pengaturan. Kode masih memakai set lama (14/30/60 dengan Inactive).
+- **Perubahan:**
+  - `PlayerActivityStatus`: Inactive dihapus, `New` ("Baru") ditambah (nada info, ikon pengguna); terjemahan id dan en.
+  - `ActivityStatusCalculator`: dua ambang saja; tanpa kunjungan selalu Baru; ambang belum diisi tetap menghasilkan `null` (belum dapat ditentukan) bagi pemain yang punya kunjungan.
+  - Pengaturan: `crm.inactive_days` dihapus dari definisi dan form; `SettingsSeeder` mengisi `crm.active_days` = 30 dan `crm.returning_days` = 90 (tidak menimpa perubahan admin); petunjuk "belum diputuskan (OQ-23)" diganti ambang resmi D-049. Baris `crm.inactive_days` yang mungkin sudah ada di database tidak dibaca lagi.
+  - Dokumen: DESIGN_SYSTEM (pill status pemain), PRD FR-31, PROJECT_GLOSSARY.
+- **Diuji:** `PlayerDomainTest` (batas 30/31/90/91, tanpa kunjungan = Baru, ambang kosong), `StatusBadgeTest` (label id/en, nada, ikon semua status), `SettingsTest` (seed 30 dan 90, tanpa Inactive, simpan dan kosongkan); `php artisan test` 144 lulus, Pint.
+- **Belum:** BR-63 tetap sebagai catatan sejarah; tampilan status di daftar pemain menunggu data sesi (M04).
+
+## 2026-11-20 — Pengguna dan Pengaturan: filter, tabel, form terkelompok (FR-05, FR-66)
+
+- **Status:** halaman admin `/app/admin/users` (M02) dan `/app/admin/settings` (M13) sudah ada. Proyek Stitch yang dipilih tidak memuat dua layar ini, jadi pola yang sama dengan Pemain dan Master data dipakai agar konsisten.
+- **Perubahan:**
+  - Pengguna: filter pencarian (nama atau email, karakter LIKE dianggap biasa), Role (tanpa `customer`), dan Status; ringkasan "Menampilkan N dari M staf"; tabel di layar ≥ lg dan kartu di HP; status ditulis teks + ikon. Nilai filter berbentuk array atau tak dikenal diabaikan.
+  - Form pengguna: kelompok Akun (grid dua kolom) dan Akses; role menjadi chip checkbox `roles[]`, Akun aktif menjadi saklar, plus catatan bahwa pengguna tidak dihapus, hanya dinonaktifkan.
+  - Pengaturan: tiap kelompok menjadi kartu dengan judul besar dan grid dua kolom untuk isian pendek (Jam buka dan Jam tutup berdampingan); bilah Simpan menempel (di atas bottom nav di HP).
+  - Perbaikan: padding ganda pada form Pengguna dan Pengaturan dihapus (shell admin sudah memberi jarak).
+- **Ditemukan, belum diubah:** pengaturan CRM masih memuat ambang Inactive dan petunjuk "Ambang resmi belum diputuskan (OQ-23)", sedangkan D-049 (2026-11-20) memutuskan Active ≤ 30, Returning ≤ 90, lalu Dormant tanpa kategori Inactive, dan menyebut seed Settings serta `ActivityStatusCalculator`. `ActivityStatusCalculator` dan `PlayerDomainTest` masih memakai Inactive, jadi penyelarasannya perlu perubahan domain dan tes, bukan hanya tampilan.
+- **Diuji:** tiga tes baru (filter pengguna dengan nilai buruk, form pengguna, kartu pengaturan) yang juga menangkap satu crash (`?role[]=` memicu 500) dan sudah diperbaiki; `php artisan test`, Pint; browser pada database SQLite sementara dengan data fiktif (dihapus setelahnya): 1440 px terang dan 375 px gelap, tanpa scroll horizontal.
+
+## 2026-11-20 — Master data: filter daftar dan form terkelompok (FR-07, FR-16)
+
+- **Status:** halaman admin `/app/admin/master/*` (M03) sudah ada; tampilan diperbarui mengikuti referensi Stitch "Master data", hanya susunan.
+- **Perubahan:**
+  - Filter daftar generik untuk semua jenis master: pencarian atas judul baris, Status (Aktif/Nonaktif, hanya untuk master yang punya `is_active`), dan satu pilihan untuk tiap kolom `select` yang tampil di daftar (mis. Tipe hari dan Kategori jam pada tarif court, Klasifikasi pada jenis kelas). Nilai di luar opsi atau berbentuk array diabaikan, bukan galat. Ringkasan "Menampilkan N dari M" memakai total tanpa filter.
+  - Form: isian dalam grid dua kolom di layar ≥ sm; checkbox menjadi saklar (`role="switch"`, tetap checkbox asli sehingga submit dan keyboard tidak berubah) dalam kelompok Pengaturan; master yang punya `is_active` menampilkan catatan bahwa data tidak dihapus, hanya dinonaktifkan, dan tidak mengubah transaksi lama (FR-16).
+  - Item nonaktif ditandai teks "nonaktif" dengan latar redup (sudah ada) dan kini bisa disaring.
+- **Sengaja tidak diambil dari referensi:** foto court dan fasilitas, "Tersedia Publik", tiket servis, statistik utilisasi, unduhan CSV audit, panel edit melayang, dan tarif dasar sebelumnya (tidak ada di dokumentasi atau butuh data baru); saklar status langsung di daftar (perubahan status tetap lewat form agar tercatat di activity log, SR-39).
+- **Diuji:** dua tes baru (filter dan nilai buruk, saklar dan catatan form), `php artisan test`, Pint; browser pada database SQLite sementara dengan data seed (dihapus setelahnya): 1440 px terang, 9 jenis master × daftar, form tambah, dan daftar terfilter di 375 px gelap tanpa scroll horizontal; form ubah court nonaktif menampilkan saklar mati.
+
+## 2026-11-20 — Pemain: filter, ringkasan, dan form terkelompok (FR-28, D-047)
+
+- **Status:** halaman admin `/app/players` (M05) sudah ada; tampilan diperbarui mengikuti referensi Stitch "Pemain", hanya susunan.
+- **Perubahan:**
+  - Filter daftar: Level, Jenis member, dan Coach utama (termasuk "Tanpa coach utama") di samping pencarian; tombol Terapkan dan Atur ulang. Pilihan Level dan Jenis member diambil dari nilai yang sudah ada di data (tanpa daftar bawaan, menunggu OQ-43). Nilai tak dikenal atau berbentuk array diabaikan, bukan galat.
+  - Tiga kartu ringkasan dari seluruh pemain (bukan hasil filter): Total pemain, Punya coach utama, Bergabung 30 hari terakhir. Status keaktifan (D-049) tidak ditampilkan karena belum ada data sesi.
+  - Form: dua fieldset (Identitas dan kontak, Keanggotaan) dengan kolom dua di layar ≥ sm; Level dan Jenis member tetap teks bebas dengan saran `datalist` dari nilai yang sudah ada.
+- **Sengaja tidak diambil dari referensi:** slider level skala FIP, tipe Gold/Silver sebagai pilihan tetap, preferensi posisi, panel samping, banner "nama mirip" di daftar, tombol sinkron WhatsApp, kartu "verifikasi data" (semuanya belum ada di dokumentasi; OQ-43, OQ-45).
+- **Diuji:** dua tes baru (filter level/member/coach, nilai buruk, ringkasan, saran form), `php artisan test`, Pint; browser pada database SQLite sementara dengan data fiktif (dihapus setelahnya): 1440 px (terang), 1024 px, 375 px (gelap), tanpa scroll horizontal.
+
+## 2026-11-20 — Layar TV: ringkasan court, "Siap dimainkan", bar progres sesi (D-029, D-044)
+
+- **Status:** prototipe lokal, data fiktif (`/dev/screens/tv`). Modul M10 tetap `PLANNED` (OQ-25).
+- **Perubahan (susunan dari referensi Stitch "Mode TV Lobby", tanpa aset):**
+  - Ringkasan di header: "N court dipakai · M siap dimainkan", dihitung dari status live; tidak tampil di luar jam operasional.
+  - Court tanpa sesi berjalan menampilkan "Siap dimainkan" dengan ikon centang (bukan "Tidak ada sesi"); label baris menjadi "Status court" agar tidak kontradiktif.
+  - Court yang sedang dipakai menampilkan bar progres sesi (`role="progressbar"`, persen sesi yang sudah berjalan, tanpa animasi); angka diperbarui saat halaman dimuat ulang tiap 60 detik.
+  - `liveCourts()` menambah `progress` pada sesi berjalan; layar "Hari ini" tidak terpengaruh.
+- **Sengaja tidak diambil dari referensi:** cuaca dan pita pengumuman (OQ-40), hitung mundur menit:detik (OQ-41; yang ditampilkan hanya jam selesai dan bar), nama lengkap pemain (D-029/A-014 tetap "Budi S."), tombol "Keluar Mode TV" (layar TV tanpa interaksi, DESIGN_SYSTEM §4), tata letak potret sempit (layar TV 16:9).
+- **Diuji:** `php artisan test` (137 lulus, tes TV diperluas), Pint; browser di 1920×1080, 1280×720, dan 375 px dengan waktu dibekukan (`?at=13.30`, `?at=21.30`), tema gelap terkunci, tanpa scroll.
+
+## 2026-11-20 — Matriks role × permission, hanya baca (D-032, SR-40)
+
+- **Status:** `IMPLEMENTED` untuk tampilan baca; perubahan permission tetap lewat form tiap role.
+- **Perubahan:**
+  - `GET /app/admin/roles/matrix` (`admin.roles.matrix`, hanya `role.manage`): tabel permission (dikelompokkan per modul) × semua role. Tiap sel memuat ikon dan teks tersembunyi "Punya/Tidak" (bukan warna saja); kolom permission menempel di kiri; judul kolom menautkan ke form role.
+  - Tombol "Lihat matriks" di daftar role. Terjemahan `roles.matrix.*` (id, en); nama grup permission diterjemahkan, grup tak dikenal tampil apa adanya.
+  - Perbaikan layout admin: judul halaman tidak lagi menyusut menjadi "Role dan per…" di HP (`basis-48`, tombol aksi turun baris). Tabel dibungkus `relative` agar teks `sr-only` di sel yang tergulir tidak melebarkan halaman di 375 px.
+- **Sengaja tidak dibuat:** penanda "sensitif" pada permission (DESIGN_SYSTEM §3 dan D-032 menyebutnya, tetapi belum ada daftar permission sensitif; tidak dikarang); edit banyak role sekaligus dan bilah "belum disimpan" dari referensi Stitch lama (OQ-50; daftar permission sensitif di OQ-49) (jalur tulis baru perlu aturan Superadmin terakhir dan log yang sama dengan form role).
+- **Diuji:** tes baru (akses tamu dan non-superadmin ditolak, 42 sel, 7 sel "punya", id dan en), `php artisan test`, Pint; browser pada database SQLite sementara: 1440 px (terang), 375 px (gelap), tanpa scroll horizontal pada halaman.
+
+## 2026-11-20 — Shell admin asli terpisah dari prototipe, dicek di browser (D-054, D-042)
+
+- **Status:** halaman admin `/app/*` (M02, M03, M05, M12, M13) sudah ada; shell-nya diperbaiki. Modul operasional tetap `PLANNED`.
+- **Temuan di browser:** halaman admin memakai `layouts.app` versi prototipe, sehingga menampilkan banner "Prototipe dengan data contoh fiktif", navbar yang menuju layar `/dev`, item Pemain dan Pengaturan sebagai teks nonaktif, dan slot `subnav` (bilah Pengaturan cepat) tidak pernah tampil. Navigasi antar halaman admin praktis rusak.
+- **Perubahan:**
+  - Komponen baru `x-layouts.admin` (`resources/views/components/layouts/admin.blade.php`): navbar atas desktop (Beranda, Pemain, Master data, Log aktivitas, Lainnya), bottom nav HP, panel Lainnya berisi semua halaman admin, pemilih bahasa, dan tombol Keluar; item disaring permission (D-032); bilah Pengaturan cepat lewat slot `subnav`.
+  - Dipisah dari `layouts.app` agar perubahan prototipe `/dev` tidak mematahkan navigasi admin.
+  - Semua halaman `resources/views/admin/*` dan `app/home` memakai `x-layouts.admin`; daftar Role dipindah dari `layouts.base`. Beranda kini berupa kartu tautan sesuai permission.
+  - Judul halaman boleh turun baris di HP (tidak terpotong "Role dan per…").
+- **Diuji:** `php artisan test` (136 lulus), Pint. Browser pada database SQLite sementara di port terpisah dengan akun uji dan data fiktif (dihapus setelah selesai): 11 halaman admin di 375 px (gelap), 1024 px dan 1440 px (terang), tanpa scroll horizontal, tanpa banner prototipe; panel Lainnya terbuka berisi 7 halaman dan tombol Keluar.
+- **Belum:** halaman admin belum diukur ulang kontras di tema gelap (memakai token yang sudah diuji); matriks permission × role dan Mode TV tidak ada di proyek Stitch yang dipilih.
+
+## 2026-11-20 — Approval: tab Menunggu, Disetujui, Ditolak (D-054)
+
+- **Status:** prototipe lokal, data fiktif, tidak menyimpan. Modul M04/M07 dan portal self-booking tetap `PLANNED`.
+- **Perubahan:**
+  - `/dev/screens/approvals?tab=approved|rejected`: tab dengan hitungan di atas antrean; tab bawaan Menunggu, nilai tab tidak dikenal (termasuk array) jatuh ke sana.
+  - Tab Disetujui dan Ditolak memakai daftar + detail yang sama, tanpa tombol Setujui/Tolak dan tanpa dialog tolak; detail menampilkan waktu pengajuan, waktu keputusan, dan (Ditolak) alasan, serta catatan bahwa koreksi lewat booking dan tercatat di activity log.
+  - `ApprovalFixture::decided()` dan `forTab()`: 4 pengajuan disetujui dan 2 ditolak, nama dan kode fiktif.
+  - Contoh `?demo=taken` hanya berlaku di tab Menunggu; id dari tab lain tidak dipilih.
+- **Sengaja tidak diambil dari referensi:** angka 42 dan 3 pada tab (data contoh hanya beberapa baris), batas verifikasi "~23 menit tersisa" (OQ-29), nama pemutus keputusan (pemisahan tugas OQ-35), kolom "Kedaluwarsa" dan "Dibatalkan" (tidak ada di tab referensi).
+- **Diuji:** `php artisan test` (136 lulus, termasuk tes tab baru), Pint, cek visual di 375, 1024, dan 1440 px, tema terang dan gelap, tanpa scroll horizontal.
+
+## 2026-11-20 — Halaman admin dan prototipe /dev disesuaikan dengan Stitch "Golden Grove Society Dashboard" (D-054)
+
+- **Status:** halaman admin `/app/*` sudah ada (M02, M03, M05, M12); prototipe `/dev` memakai data fiktif. Modul operasional tetap `PLANNED`.
+- **Perubahan:**
+  - Pemain: tabel di layar ≥ lg (nama dengan inisial, WA tersamar, level, jenis member, coach utama, tanggal gabung), kartu di HP, hitungan total, tombol atur ulang; coach dimuat sekali per halaman.
+  - Master data: daftar kategori vertikal di desktop; item nonaktif ditandai teks "nonaktif" dengan latar redup.
+  - Log aktivitas: filter empat kolom, hitungan, dan perubahan berpasangan lama → baru tampil sebagai tabel; bentuk lain tetap JSON.
+  - Daftar booking: empat kartu ringkasan (total, menunggu approval, belum lunas atau DP, dibatalkan) dari seluruh data contoh, bukan hasil filter; dua kartu menjadi tautan. Perbaikan: kolom kartu `grid-cols-1` agar nama panjang tidak melebarkan halaman di 375 px.
+  - Jadwal harian: panel "Ringkasan hari" di layar ≥ xl (court-jam terpakai, persen dari kapasitas court fisik, jumlah sesi per status). Memakai `<section>`, bukan `<aside>`, karena D-054 melarang sidebar.
+  - Booking baru: di layar ≥ lg isian di kolom kiri dan ringkasan + Simpan menempel di kolom kanan; di HP tetap satu kolom dengan ringkasan menempel di atas bottom nav.
+- **Sengaja tidak diambil dari referensi:** refund, batas waktu verifikasi, PB1, diskon VIP/member, DP 50%, hash audit atau "tamper proof", bot WhatsApp, tab Disetujui/Ditolak di Approval (belum ada data), animasi varian "Animated & Interactive" (D-046). Semuanya tidak punya dasar di dokumentasi atau bertentangan dengan keputusan; dicatat sebagai OQ-40 s.d. OQ-48 di `OPEN_QUESTIONS.md` (v0.6); refund, batas verifikasi, dan PB1 sudah tercakup OQ-31, OQ-29, dan OQ-14.
+- **Diuji:** `php artisan test` (135 lulus), Pint, cek visual layar /dev di 375, 1024, dan 1440 px, tema terang dan gelap, tanpa scroll horizontal pada halaman yang diperiksa.
+- **Belum:** halaman admin `/app/*` belum diperiksa di browser (butuh login); Peran & Hak Akses (matriks) dan Mode TV tidak ada di proyek Stitch yang dipilih sehingga tidak diubah.
+
+## 2026-11-20 — Tombol melayang (Booking baru, Ke atas), menu profil, jarak navbar (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:**
+  - Tombol "+ Booking baru" dipindah dari navbar ke tombol melayang kanan bawah (`x-ui.floating-actions`; hanya desktop karena HP sudah punya Booking di bottom nav; tidak tampil di halaman Booking baru sendiri). Di atasnya tombol bulat "Ke atas" bergaya referensi Uiverse (cincin hijau, naik 3 px saat disorot, ikon membesar, label "Ke atas" muncul dari atas; turun 2 px saat ditekan; hover hanya di perangkat dengan hover); muncul setelah digulir 240 px, kembali ke puncak dengan gulir halus (instan bila gerak dikurangi). Keduanya hilang saat dialog atau panel samping terbuka (`html:has(dialog:modal)`). Tombol "Ke atas" juga ada di shell admin asli.
+  - Menu profil (dropdown) dari avatar (`x-ui.profile-menu`): nama dan keterangan akun, "Profil saya" (Segera hadir), pemilih bahasa, dan Keluar (di prototipe "Segera hadir"; di shell admin asli memakai form POST `logout`). Muncul dari pojok kanan atas, tutup dengan klik di luar atau Esc, `aria-expanded`. Akun di prototipe adalah contoh fiktif ("Admin Demo").
+  - Jarak lonceng, saklar tema, dan avatar 16 px. Item navbar aktif tidak lagi berborder `#9D4021` (border transparan agar ukuran sama). Avatar tampil lagi di 1024 px karena tombol plus sudah pindah.
+- **Diuji:** `php artisan test`, Pint; di browser: tombol hilang saat modal dan panel samping terbuka, dropdown tutup di luar dan Esc, 375 px.
+
+## 2026-11-20 — Navbar: pita prototipe 3 detik, scrollbar hijau tipis, border item, lonceng notifikasi, saklar tema (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:**
+  - Pita "Prototipe dengan data contoh fiktif..." dipindah ke paling atas (di atas navbar) di shell admin, tampil 3 detik lalu menciut dan hilang sendiri (`data-auto-dismiss`; tanpa animasi bila gerak dikurangi).
+  - Scrollbar tipis berwarna `#1F5A2A` di semua halaman dan area yang bergulir (`scrollbar-width: thin`, `scrollbar-color`, token `--gg-scrollbar`).
+  - Item navbar desktop diberi jarak lebih lebar (12 px di layar ≥ 1280 px, 8 px di 1024 px) dan border `#9D4021` (token `--gg-nav-border`). Di 1024 px tulisan "Society" dan inisial akun disembunyikan agar semua item muat satu baris.
+  - Tombol notifikasi (lonceng, komponen `x-ui.notification-bell`) di navbar desktop dan bilah atas HP: bulat, berayun saat disorot (hanya perangkat dengan hover), lencana jumlah. Membuka modal "Notifikasi" berisi ringkasan dari data yang sama dengan kartu "Perlu tindakan" (menunggu approval, tagihan belum lunas, reminder besok); hanya data contoh, belum ada sistem notifikasi sungguhan.
+  - Saklar tema (`x-ui.theme-toggle`) memakai rupa siang/malam: siang = matahari dan awan di jalur hijau, malam = bulan sabit dan bintang emas di jalur gelap, dibuat dari box-shadow; berlaku di semua layout (admin, portal, aplikasi). Berperan tombol sakelar (`aria-pressed`, aktif = mode terang).
+- **Diuji:** `php artisan test`, Pint; cek visual di 1024 px dan 375 px, dua tema, pita hilang sendiri, modal notifikasi.
+
+## 2026-11-20 — Hari tersibuk minggu ini: batang kapsul, saklar Statistik/Rincian (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** batang menjadi kapsul lebih lebar yang mengisi tinggi kartu; **hari tersibuk hijau** (bukan kuning, karena kuning kini berarti Selesai) dengan gelembung jumlah sesi, hari lain hijau pudar. Di bawah batang tiap hari memuat singkatan hari dan jumlah sesi; hari tersibuk diberi pil hijau, hari ini ditebalkan. Tautan "Lihat sebagai tabel" diganti saklar Statistik | Rincian yang memutar kartu seperti "Sesi berjalan per jam"; sisi belakang berupa daftar tujuh hari (hari, bar proporsi, jumlah sesi). Garis rata-rata mingguan tetap. Tinggi kartu tetap sama dengan kartu sebaris (418 px di 1440 px).
+- **Diuji:** `php artisan test`, Pint; putar bolak-balik dan cek visual terang dan gelap.
+
+## 2026-11-20 — Status sesi: cincin aktivitas bertingkat (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** donat diganti empat cincin konsentris bergaya cincin aktivitas (satu cincin per status, terbesar di luar, mulai dari jam 12 searah jarum jam, ujung membulat, jalur samar di belakang). Panjang busur = porsi status terhadap total sesi; warna: Selesai kuning, Terjadwal biru, Reschedule abu-abu, Dibatalkan merah. Total sesi di lubang tengah. Cincin lebih besar (hingga 17 rem, sebelumnya 14 rem) dan tumbuh dari nol saat halaman dibuka (700 ms, sekali; dimatikan saat gerak dikurangi). Kartu legenda 2×2 tetap.
+- **Diuji:** `php artisan test`, Pint; cek visual terang, gelap, 375 px.
+
+## 2026-11-20 — Status sesi: donat tipis dan kartu status (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** donat kini cincin tipis dengan ujung segmen membulat dan celah antarsegmen; total sesi di tengah lebih besar. Warna menurut status dan **Selesai kuning** (sama dengan grafik, kalender, dan modal); Terjadwal biru, Reschedule abu-abu, Dibatalkan merah. Tabel legenda diganti empat kartu kecil 2×2: nama status, jumlah sesi, persen, dan bar proporsi tipis. Teks status tidak terpotong (persen dipindah ke baris jumlah); satuan memakai kunci baru `sessions_unit`. Tinggi kartu tetap 624 px di layar lebar.
+- **Diuji:** `php artisan test`, Pint; cek visual terang, gelap, dan 375 px.
+
+## 2026-11-20 — Kalender Jadwal court: hari lampau = Selesai kuning, Penuh jadi biru (D-054, OQ-39)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** hari sebelum hari ini yang punya sesi (status harian Sebagian terisi atau Penuh) kini ditampilkan **Selesai** berwarna kuning, sama dengan sesi selesai di grafik dan modal; keterangan aksesibilitas dan badge di modal Detail hari ikut "Selesai". Karena kuning kini berarti Selesai, hari **Penuh** (yang akan datang) diganti biru (token `info`) di kalender dan di badge modal agar tidak ada dua arti kuning. Legenda ditambah "Selesai". Aturan Penuh dan Selesai harian masih contoh prototipe (OQ-39), bukan aturan bisnis.
+- **Diuji:** `php artisan test`, Pint; cek visual kalender dan modal.
+
+## 2026-11-20 — Jadwal court: pindah bulan tanpa muat ulang halaman (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** panah bulan sebelumnya/berikutnya di kalender kini mengambil halaman bulan itu lewat fetch dan hanya mengganti isi panel kalender (`data-cal-panels`); halaman, tab court terpilih, dan posisi gulir tetap. URL diperbarui dengan `history.replaceState` (`?month=…&court=…`), fokus tetap di panah yang sama, isi baru muncul dengan animasi masuk tipis (dimatikan saat gerak dikurangi). Bila fetch gagal, atau tautan dibuka dengan Ctrl/Cmd/Shift/Alt, atau JS mati, tautan memuat halaman seperti biasa.
+- **Diuji:** `php artisan test`, Pint; di browser pindah bulan maju-mundur, ganti ke Court 2 lalu pindah bulan, dan buka Detail hari dari bulan baru (tanpa muat ulang).
+
+## 2026-11-20 — Badge "Selesai" kuning di modal Detail jam dan Detail hari (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** di kedua modal (Detail jam dari kartu "Sesi berjalan per jam" dan Detail hari dari kartu "Jadwal court") sesi berstatus Selesai memakai badge kuning (token `gold`, ikon centang, cincin tipis) dan inisial peserta berlatar kuning; status lain tidak berubah. Komponen `x-ui.status-badge` dan nada `success` untuk Selesai di bagian lain aplikasi tidak diubah.
+- **Diuji:** `php artisan test`, Pint; periksa warna di modal Detail hari (tanggal lampau, 4 sesi selesai).
+
+## 2026-11-20 — Detail sesi mengikuti warna status: selesai kuning (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** di tampilan "Detail sesi" tiap sesi di kartu jam diberi bilah warna di kiri yang sama dengan kapsul di grafik (selesai kuning, sesi lain hijau di jam ramai atau hijau pudar di jam lain), status ditulis untuk pembaca layar, dan legenda tiga warna ada di atas nomor halaman. Di modal Detail jam, inisial sesi yang selesai berlatar kuning.
+- **Diuji:** `php artisan test`, Pint; cek visual kartu dan modal.
+
+## 2026-11-20 — "Sesi berjalan per jam": sesi selesai berwarna kuning (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** warna kapsul sesi kini menurut status sesi: **selesai = kuning penuh** (token `gold` dengan cincin tipis), sesi lain = hijau di jam ramai dan hijau pudar di jam lain (sebelumnya kuning pudar, yang mirip kuning selesai). Legenda tiga warna ditambahkan di bawah grafik (Selesai, Jam ramai, Sesi lain).
+- **Diuji:** `php artisan test`, Pint; cek visual terang dan gelap.
+
+## 2026-11-20 — "Sesi berjalan per jam": saklar tampilan dan putaran kartu (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** tombol teks "Lihat detail sesi" diganti saklar geser dengan dua label ("Statistik" di kiri, "Detail sesi" di kanan; label aktif bergaris bawah, tombol bergeser ke kanan dan track berwarna primer saat detail). Perpindahan tampilan kini berupa putaran 3D isi kartu 180° (520 ms, ease-in-out): grafik di sisi depan, rincian di sisi belakang. Hanya mekanisme saklar dan putaran yang diambil dari referensi Uiverse; tampilan (garis tebal, bayangan keras, warna) memakai token proyek. Sisi yang tidak tampil di-`inert` dan `aria-hidden`; saklar berperan `switch` dengan label. Gerak dikurangi: putaran praktis instan. Skrip di `resources/js/app.js`, gaya `.gg-flip*` di `components.css`. Kunci terjemahan `chart_table` dan `chart_stats` untuk kartu ini diganti `view_stats`, `view_details`, `view_switch`; `chart_table` tetap dipakai kartu "Hari tersibuk".
+- **Diuji:** `php artisan test`, Pint; putar bolak-balik di browser (1440 px dan 375 px).
+
+## 2026-11-20 — Status sesi: donat diperbesar, tinggi baris dikunci (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** donat Status sesi memakai lebar kartu (maksimum 15 rem, sebelumnya 11 rem) dan baris legenda sedikit lebih lega, sehingga ruang kosong berkurang. Pada layar lebar (xl, tiga kartu sebaris) tinggi kartu Jadwal court, Sesi berjalan per jam, dan Status sesi dikunci 39 rem (624 px), sama di tampilan statistik dan rincian, tidak berubah mengikuti isi.
+- **Diuji:** `php artisan test`, Pint; ukur tinggi dan cek luapan di kedua tampilan.
+
+## 2026-11-20 — Tinggi kartu mengikuti isi, tanpa ruang kosong (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** tinggi minimum 32 rem pada kartu "Sesi berjalan per jam" dihapus (penyebab ruang kosong di bawah kartu jam). Tinggi baris kini mengikuti kartu Jadwal court; di tampilan rincian baris kartu jam meregang membagi tinggi sama rata dan nomor halaman menempel di dasar. Tinggi tiga kartu tetap sama di kedua tampilan (609 px di 1440 px).
+- **Diuji:** `php artisan test`, Pint; ukur tinggi di kedua tampilan.
+
+## 2026-11-20 — Kartu rincian jam menampilkan paling banyak 2 sesi (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** kartu jam di "Lihat detail sesi" kini memuat paling banyak 2 sesi (sebelumnya 3); sisanya ditulis "+n sesi lainnya" dan seluruh sesi tetap ada di modal Detail jam saat kartu ditekan. Kartu jadi lebih pendek.
+- **Diuji:** `php artisan test`, Pint; cek visual.
+
+## 2026-11-20 — Rincian jam: 2 kartu per halaman di HP, kartu membuka modal Detail jam (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:**
+  - Halaman rincian kini diatur skrip menurut lebar area: 4 kartu (2 kolom) bila lebar, 2 kartu bila sempit (HP dan layar 2 kolom). Bila halaman lebih dari 5 tampil penanda "5 / 8" sebagai ganti deretan angka. Ukuran halaman berubah mengikuti lebar tanpa kehilangan posisi.
+  - Tiap kartu jam bisa ditekan dan membuka modal yang sama dengan Detail hari (judul "Detail jam"): kartu ringkasan (rentang jam, lencana Sekarang/Ramai, jumlah sesi, court terpakai dari 4, jumlah peserta, okupansi jam itu), lalu daftar semua sesi di jam itu (peserta, kelas, jam, court, coach, status) dan bilah Tutup | Buka di Jadwal. Endpoint baru `GET /dev/screens/today/hour?hour=6..21` (404 untuk masukan lain; hanya lokal). Tanpa JS kartu membuka layar Jadwal.
+  - Okupansi jam = menit court fisik terpakai di jam itu / (jumlah court fisik × 60); Off-Court tidak dihitung (BR-01).
+- **Diuji:** `php artisan test`, Pint; cek visual di 375 px (paging 2 kartu, modal) dan desktop.
+
+## 2026-11-20 — "Sesi berjalan per jam": rincian per jam berhalaman, kartu disederhanakan (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** tampilan "Lihat detail sesi" kini berhalaman (4 kartu jam per halaman, 4 halaman, tanpa gulir) dengan tombol angka dan panah sebelumnya/berikutnya; halaman awal memuat jam sekarang dan perpindahan halaman memakai animasi masuk tipis. Kartu disederhanakan agar jelas: rentang jam (mis. 08.00–09.00), lencana Ramai atau Sekarang, jumlah sesi, lalu paling banyak 3 sesi dengan ttulisan jelas "Court 3", nama peserta, jumlah orang ("3 orang", menggantikan "+2"), jam mulai–selesai, dan kelas; sisanya ditulis "+n sesi lainnya". Nama coach tidak ditampilkan di kartu ini (ada di Jadwal). Tinggi kartu sama pada kedua tampilan di layar ≥ 768 px sehingga tidak ada lompatan tata letak. Kunci terjemahan baru: `detail_people`, `detail_more`, `pager_*`.
+- **Diuji:** `php artisan test`, Pint; pindah halaman di browser, cek 375 px dan desktop, terang dan gelap.
+
+## 2026-11-20 — Jadwal court: garis pembatas (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** garis tipis (token `border`) memisahkan tombol court dari kalender, dan kalender dari legenda status (Tersedia, Sebagian terisi, dan seterusnya).
+- **Diuji:** `php artisan test`, Pint; cek visual terang dan gelap.
+
+## 2026-11-20 — Jadwal court: legenda "Sekarang" dihapus, tinggi kartu disamakan (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** legenda status live (Available, Booked, Tutup) di bawah kalender dihapus atas permintaan pemilik; status live tiap court tetap ada di ikon tab dan `aria-label`/tooltip. Kartu Jadwal court, Sesi berjalan per jam, dan Status sesi kini sama tinggi tanpa ruang kosong: legenda kalender menempel di dasar kartu dan donat Status sesi berada di tengah ruang yang tersisa.
+- **Diuji:** `php artisan test`, Pint; ukur tinggi ketiga kartu di 1440 px.
+
+## 2026-11-20 — "Sesi berjalan per jam": tabel diganti kartu rincian per jam (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** tampilan kedua pada kartu (dulu tabel jam dan jumlah) kini berupa kartu kecil per jam operasional 06–21. Tiap kartu memuat jam, jumlah sesi, dan rincian sesi yang berjalan di jam itu: nomor court, peserta (+tambahan), kelas, coach, dan jam mulai–selesai. Jam ramai diberi garis aksen dan lencana "Ramai", jam sekarang diberi cincin dan lencana "Sekarang", jam tanpa sesi menampilkan "Belum ada sesi". Dua kolom di kartu lebar, satu kolom di HP; area bergulir sendiri (maksimum 26 rem). Tombol kini berbunyi "Lihat detail sesi" dan "Lihat sebagai statistik". Controller mengirim `hourSessions` dan `courtNames`.
+- **Diuji:** `php artisan test`, Pint; cek visual di 375 px dan desktop, terang dan gelap.
+
+## 2026-11-20 — "Sesi berjalan per jam": ganti tampilan grafik dan tabel (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** tombol di bawah kartu menukar grafik menjadi tabel jam dan jumlah sesi di kartu yang sama, dan sebaliknya ("Lihat sebagai tabel" dan "Lihat sebagai statistik"). Tabel setinggi maksimum 22 rem dan bergulir sendiri agar kartu di sebelahnya tidak ikut memanjang. Skrip kecil di `resources/js/app.js` (`data-view-switch`); tanpa JS tampil grafik saja.
+- **Diuji:** `php artisan test`, Pint; tukar bolak-balik di browser.
+
+## 2026-11-20 — "Sesi berjalan per jam" mengisi tinggi kartu (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** area grafik kini mengisi seluruh tinggi kartu, jadi tidak ada ruang kosong ketika kartu lebih tinggi dari grafiknya (di desktop kartu ini setinggi kartu Jadwal court). Satu sesi kini berupa kapsul; tingginya tinggi area dibagi jumlah sesi tertinggi dan lebarnya mengikuti kolom jam, tanpa ukuran titik tetap. Di HP tinggi minimum tetap seperti sebelumnya.
+- **Diuji:** `php artisan test`, Pint; cek visual di 375 px dan desktop, terang dan gelap.
+
+## 2026-11-20 — Semua modal seragam, latar tertutup penuh, animasi masuk; kalender gelap (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:**
+  - Semua modal (`x-ui.dialog` varian `modal` dan `drawer`) tampil di tengah layar ≥ 640 px dengan sudut membulat besar; varian `drawer` tetap bottom sheet di HP. Pengecualian: panel samping "Lainnya" memakai varian baru `side` dan tidak berubah.
+  - Latar belakang modal tertutup penuh (halaman di belakang tidak terlihat). Ruang scrollbar halaman diwarnai sama dengan latar sehingga tidak ada sisa strip di sisi kanan.
+  - Animasi masuk: naik 16 px dan skala 0,96 menjadi normal dalam 280 ms (ease-out kuat), keluar 150 ms. Isi Detail hari ikut muncul dengan naik tipis. Gerak dikurangi: tanpa perpindahan dan skala.
+  - Kartu "Jadwal court" di tema gelap: hari "Sebagian terisi" dan tab court aktif memakai hijau lebih dalam (token `--gg-day-partial`, pasangan masuk `DesignTokenContrastTest`) agar tidak menyilaukan.
+- **Diuji:** `php artisan test`, Pint; cek visual Detail hari (terang dan gelap), galeri modal dan drawer, panel "Lainnya".
+
+## 2026-11-20 — Kartu "Court-jam terpakai" mengikuti tema terang dan gelap (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** kartu tetap emas di tema terang. Di tema gelap kartu memakai permukaan gelap bernuansa emas dengan teks krem, tab aktif, pil hari, dan tooltip emas bertinta hijau tua, serta garis dan penanda emas, agar tidak menjadi blok terang di layar gelap. Token baru `--gg-hours-*` di `tokens.css` (terang dan gelap); pasangan warnanya masuk `DesignTokenContrastTest`.
+- **Diuji:** `php artisan test`, Pint; cek visual di kedua tema.
+
+## 2026-11-20 — Modal Detail hari mengikuti referensi Stitch (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:**
+  - Modal Detail hari di desktop kini di tengah layar (75% lebar, animasi skala dari tengah); di HP tetap bottom sheet.
+  - Isi: kartu ringkasan (badge status, tanggal besar, pemilih court Court 1–4 yang mengganti isi tanpa menutup modal), empat statistik (Terpakai, Kosong dengan jumlah celah, Total sesi, Tingkat okupansi dengan bar), garis waktu 06–22 per 2 jam, lalu "Daftar sesi terjadwal" dengan jumlah, filter Semua | Selesai, kartu sesi (inisial, kelas, jam, coach, status), baris slot kosong dengan tombol "Tambah sesi" (ke Booking baru dengan tanggal, court, jam terisi), dan bilah bawah Tutup | Buka di Jadwal.
+  - Okupansi = jam terpakai / 16 jam; slot kosong = celah antarsesi aktif ≥ 30 menit (langkah slot), hanya untuk hari ini dan ke depan.
+  - Dialog: isi tidak bergulir ke samping.
+- **Sengaja tidak diambil dari referensi:** kartu Kondisi Lapangan (jenis karpet, lux, kebersihan), Estimasi Omzet, label "Optimal" dan "100% tepat waktu", menu per sesi, teks "Data disinkronkan otomatis". Tidak ada aturan atau datanya di dokumentasi.
+- **Diuji:** `php artisan test`, Pint, cek visual di 375 px dan desktop, terang dan gelap.
+
+## 2026-11-20 — Jadwal court: status live di tab, modal 75% lebar, satu scrollbar (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:**
+  - Status live tiap court (FR-23) kembali terlihat tanpa klik: ikon status (centang = Available, kalender = Booked, gembok = Tutup) di tab court, nama dan status di `aria-label`/tooltip, dan legenda "Sekarang" di bawah kartu.
+  - Modal Detail hari berlebar 75% layar di layar ≥ 640 px (bottom sheet penuh di HP) lewat kelas `gg-dialog-day`.
+  - Tata letak isi modal mengikuti lebar modal (container query): satu kolom di HP, dua kolom (ringkasan | daftar sesi) bila lebar, daftar sesi dua kolom bila lebih lebar lagi; kartu sesi menjadi satu baris (jam | peserta dan kelas | status) bila cukup lebar. Sesi batal atau reschedule dipudarkan dan jumlah sesi ditulis di judul daftar.
+  - Tiga scrollbar jadi satu: halaman di belakang dikunci saat modal terbuka (`html:has(dialog:modal)`), dialog tidak lagi meluap (`overflow: hidden`), dan hanya isi dialog yang bergulir (`overscroll-contain`). Berlaku untuk semua dialog.
+- **Diuji:** `php artisan test`, Pint; cek visual.
+- **Belum:** `scrollbar-gutter: stable` dipasang di halaman yang punya dialog agar tidak bergeser saat scroll dikunci.
+
+## 2026-11-20 — Jadwal court: modal detail hari (D-054, OQ-39)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** baris status live court di bawah kalender dihapus. Klik sebuah hari membuka modal (panel samping di desktop, bottom sheet di HP) berisi tanggal, court, status harian, jam terpakai dan kosong, jumlah sesi, garis waktu 06–22, dan daftar sesi hari itu (jam, peserta, kelas, coach, status). Untuk hari ini modal juga memuat status live court (Available/Booked/Tutup, sesi berjalan atau berikutnya, FR-23). Perawatan dan Libur menampilkan catatan prototipe (OQ-39) tanpa daftar sesi. Isi modal diambil lewat endpoint potongan HTML `GET /dev/screens/today/day?date=&court=` (404 untuk tanggal atau court tidak valid; hanya APP_ENV=local). Tanpa JS atau dengan Ctrl/Cmd-klik, tautan hari tetap membuka layar Jadwal.
+- **Diuji:** `php artisan test`, Pint; test baru endpoint (sesi per court, hari ini, hari tutup, input salah, di luar lokal); cek visual.
+- **Belum:** status live per court kini hanya terlihat di modal hari ini dan di kartu "Court sekarang" (jumlah terpakai); bila ingin tetap terlihat per court di kartu, perlu keputusan tampilan.
+
+## 2026-11-20 — Jadwal court: lima status harian di kalender (D-054, OQ-39)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`. Aturan Perawatan dan Libur belum diputuskan (OQ-39 baru).
+- **Perubahan:** warna kalender tidak lagi menurut tingkat jam, tetapi lima status harian per court: Tersedia (abu-abu, border hijau), Sebagian terisi (hijau; masih bisa dibooking), Penuh (emas), Perawatan (kuning, border dan ikon peringatan agar beda dari Penuh), Libur (merah). Hari ini ditandai titik kecil di bawah angka. Enum baru `CourtDayStatus`; `ScheduleFixture::dayStatus()` membuat contoh fiktif (Libur seluruh venue, Perawatan per court, ambang Penuh 12 jam, sekitar 1 dari 6 hari court tanpa booking agar Tersedia terlihat) dengan catatan prototipe di kartu. Jam tepat tetap di tooltip dan label aksesibilitas.
+- **Diuji:** `php artisan test`, Pint; test unit baru urutan prioritas status; cek visual.
+- **Belum:** OQ-39 menunggu keputusan pemilik (siapa menutup, alasan, nasib sesi yang ada, penutupan sebagian hari, definisi Penuh).
+
+## 2026-11-20 — Jadwal court: kalender dirapatkan ke gaya referensi (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** kartu "Jadwal court" dirapikan agar sejajar referensi: tab satu baris lebih rendah (40 px), kepala bulan ringkas (panah tanpa bingkai di tepi, nama bulan di tengah), lingkaran hari 32 px di dalam area ketuk 36 px, tiga tingkat warna (kosong abu-abu, 1–10 jam, lebih dari 10 jam), legenda berbentuk chip, dan status live court pindah ke satu baris di bawah kalender. Subjudul kartu dihapus.
+- **Diuji:** `php artisan test` (129 lulus), Pint, cek visual 375 terang/gelap.
+- **Belum:** area ketuk hari 36 px (lebar kolom × 36 px) sedikit di bawah 44 px yang disarankan, dan tab 40 px; dipilih demi kerapian seperti referensi.
+
+## 2026-11-20 — Jadwal court: tab ikon + nomor dan kalender bulanan (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** tab court di kartu "Jadwal court" tampil sebagai ikon lapangan + nomor lewat komponen baru `x-schedule.court-tab-label` (dipakai juga di kartu Court-jam). Titik per jam diganti kalender bulanan per court (Senin–Minggu): tiap hari berupa lingkaran bernomor dengan empat tingkat warna menurut jam terpakai (kosong, 1–5, 6–10, lebih dari 10 jam; ambang hanya untuk tampilan), hari ini diberi outline, dan tiap hari menautkan ke layar Jadwal pada tanggal dan court itu. Pindah bulan lewat `?month=YYYY-MM` (dibatasi 12 bulan dari bulan ini; nilai salah kembali ke bulan ini), court yang terbuka lewat `?court=`. Status live court tetap di atas kalender.
+- **Diuji:** `php artisan test` (129 lulus), Pint, cek visual 375 terang/gelap dan desktop; test baru untuk parameter bulan dan court serta input salah.
+- **Belum:** pindah bulan memuat ulang halaman karena prototipe tanpa session.
+
+## 2026-11-20 — Court-jam: sorotan mengikuti hover, bawaan di hari tertinggi (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** pita, lingkaran penanda, dan pil hari di grafik tren tidak lagi tetap di hari ini. Bawaannya di hari dengan jam tertinggi (per tab; yang pertama bila sama), dan berpindah ke hari yang di-hover, difokus keyboard, atau diketuk; kembali ke hari tertinggi saat pointer keluar. Penanda hari ini di grafik dihapus karena mirip sisa sorotan; hari ini tetap terbaca dari angka besar dan teks "hari ini" untuk pembaca layar. Aturan CSS `.gg-trend` di `resources/css/components.css` (selector `:has`, tanpa JS tambahan, tanpa transisi).
+- **Diuji:** `php artisan test` (128 lulus), Pint; di browser sorotan pindah saat hover dan kembali saat pointer keluar.
+- **Belum:** angka besar "35 jam" tetap nilai hari ini, tidak ikut hover.
+
+## 2026-11-20 — Court-jam: tab berikon lapangan dan tooltip per titik (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** tab court di kartu "Court-jam terpakai" tampil sebagai ikon lapangan + nomor (nama lengkap tetap di `aria-label` dan `title`). Tiap hari di grafik bisa di-hover, difokus keyboard, atau diketuk untuk memunculkan penanda di titiknya dan tooltip (hari, tanggal, jam). Grafik dan label kini satu daftar kolom, sel grafik berasio sama dengan SVG sehingga penanda tepat di titik. Tooltip tanpa animasi karena dipindai cepat.
+- **Diuji:** `php artisan test` (128 lulus), Pint, hover dicoba di desktop, fokus di tampilan HP.
+- **Belum:** tab "Jadwal court" masih memakai nama lengkap; samakan bila diinginkan.
+
+## 2026-11-20 — Court-jam: pilih court dan angka di bawah tiap hari (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** kartu "Court-jam terpakai" punya tab Semua dan Court 1–4 (pola WAI-ARIA Tabs yang sama dengan "Jadwal court"; angka besar, perbandingan dengan hari yang sama minggu lalu, garis, dan nilai tiap hari ikut berganti). Nilai court-jam tampil di bawah singkatan tiap hari. Tabel alternatif dihapus karena nilainya sudah terlihat; pembaca layar membaca daftar "hari: nilai". Garis diskalakan per seri.
+- **Diuji:** `php artisan test` (128 lulus), Pint, cek visual 1440 dan 375 tema terang/gelap.
+- **Belum:** hari depan di grafik adalah jadwal yang sudah ada.
+
+## 2026-11-20 — Kartu "Court-jam terpakai" jadi kartu emas bertren 7 hari (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** kartu memakai latar `gold` dengan teks `on-gold` (pasangan yang sudah diuji kontras), angka besar, satu garis halus putus-putus untuk tren court-jam 7 hari (hari ini di tengah, tiga hari lalu sampai tiga hari lagi), penanda lingkaran dan pita di hari ini, label hari ini berlatar `brand-deep`, tabel alternatif, dan tautan "Buka jadwal". Sumbu X berganti dari court ke hari karena garis hanya valid untuk data berurutan waktu; rincian per court ada di kartu "Jadwal court".
+- **Diuji:** `php artisan test` (128 lulus), Pint, cek visual 1440 terang/gelap dan 375.
+- **Belum:** hari depan di grafik adalah jadwal yang sudah ada, bukan jam yang sudah terpakai.
+
+## 2026-11-20 — Kartu utama "Hari ini": lebih pendek dan memakai foto lapangan (D-054)
+
+- **Status:** prototipe lokal, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** kartu "Court sekarang" dipendekkan (tinggi minimal 14rem, kartu baris pertama dirapatkan) agar proporsinya mendekati referensi. Ilustrasi raket diganti foto lapangan `public/images/hero-court.jpg` (JPEG 360×640, 38 KB, gambar pratinjau dari akun Instagram venue, diunduh atas izin pemilik, dipotong ke bagian lapangan lewat CSS, `alt` kosong karena dekoratif).
+- **Diuji:** `php artisan test`, Pint, cek visual 1440 terang dan 375.
+- **Belum:** resolusi foto rendah (360 px lebar), ganti dengan foto asli beresolusi tinggi sebelum rilis; pastikan hak pakai foto dan izin orang di dalamnya.
+
+## 2026-11-20 — Navbar atas desktop dan dasbor "Hari ini" mengikuti referensi (D-054)
+
+- **Status:** prototipe lokal `/dev/*`, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:**
+  - Shell admin: sidebar desktop diganti navbar atas (merek, pil Hari ini/Jadwal/Daftar booking/Approval, panel "Lainnya", tombol tema, + Booking baru, inisial akun). Judul halaman besar di desktop, skip link ke `#main`. Bottom nav HP tidak berubah.
+  - "Hari ini" disusun ulang ke grid 4 kolom × 2 baris seperti referensi: kartu utama hijau tua dengan ilustrasi raket dan bola buatan sendiri; hari tersibuk minggu ini (+% dibanding minggu lalu, garis rata-rata); court-jam terpakai per court; daftar "Perlu tindakan"; jadwal court dengan tab per court (titik per jam); sesi per jam sebagai matriks titik; donat status sesi dengan tabel persen.
+  - Token baru `--gg-brand-deep` / `--gg-on-brand-deep` (`#103816` / `#FFFFFF`, sama di dua tema) plus uji kontras.
+  - `resources/js/app.js`: tab aksesibel `[data-tabs]` (klik, panah, Home/End).
+  - Persentase utilisasi tetap tidak ditampilkan (rumus belum ada di BUSINESS_RULES).
+- **Diuji:** `php artisan test` (128 lulus), Pint lulus, cek visual 375, 1024, 1440, tema terang dan gelap.
+- **Belum:** uji di HP fisik; rumus utilisasi perlu OQ.
+
+## 2026-11-20 — Prototipe "Hari ini": tata letak dasbor baru (D-005, D-036, D-041)
+
+- **Status:** prototipe lokal `/dev/screens/today`, data fiktif. Modul tetap `PLANNED`.
+- **Perubahan:** struktur dasbor mengambil pola umum dasbor operasional dari referensi Dribbble (hanya susunan informasi, tanpa aset, foto, atau palet referensi). Warna, tipografi, ikon, dan komponen tetap token D-036.
+  - Kartu utama "Court sekarang" (latar `primary`, dekorasi garis lapangan padel buatan sendiri) dengan jumlah court terpakai dan baris per court (status, sesi berjalan/berikutnya).
+  - Kolom "Perlu tindakan": approval, 3 tagihan belum lunas, 3 reminder besok.
+  - "Ringkasan sesi": jumlah sesi, batang komposisi status dengan legenda, court-jam terpakai (court fisik saja), court kosong.
+  - Grafik baru "Hari tersibuk minggu ini" (Senin–Minggu, hari tersibuk disorot warna aksen, tabel alternatif).
+  - Grafik sesi per jam: semua jam dengan jumlah tertinggi disorot dan ditulis sebagai "Jam ramai".
+  - Grid: 1 kolom di HP (urutan prioritas), 2 kolom di `md`, 3 kolom + kolom tindakan di `xl`.
+  - Persentase utilisasi **tidak** ditampilkan karena rumusnya belum ada di BUSINESS_RULES.
+- **Diuji:** `php artisan test` (127 lulus), Pint lulus, cek visual 375 terang dan 1440 terang/gelap.
+- **Belum:** rumus utilisasi court perlu OQ baru bila ingin ditampilkan.
+
+## 2026-11-20 — Jawaban OQ-30, OQ-37, OQ-38 (D-050 s.d. D-053)
+
+- **Status:** hanya dokumen. Batas H-1 23.59 hanya untuk pelanggan, override Admin/Superadmin dengan alasan; reschedule = sesi lama `Reschedule` + sesi baru di booking sama; kanal booking jadi master data.
+- **Belum:** apakah kanal wajib diisi (OQ-38 sisa); master data kanal belum dibuat.
+
+## 2026-11-20 — Jawaban OQ-20 dan OQ-23 (D-047, D-048, D-049)
+
+- **Status:** hanya dokumen; belum ada perubahan kode.
+- **Perubahan:** data pribadi pemain minimum (D-047), retensi 3 tahun (D-048), ambang keaktifan set sheet 30/90 hari (D-049). Memperbarui `DECISION_LOG`, `OPEN_QUESTIONS`, `BUSINESS_RULES` (BR-63, BR-64).
+- **Belum:** seed ambang di `SettingsSeeder` (30 dan 90 hari), kolom gender/tanggal lahir di `players`, proses anonimisasi.
+
+## 2026-11-20 — M05 Players: data pemain, cegah duplikat, kalkulator status keaktifan (FR-28, FR-29, FR-31 sebagian, BR-60, BR-61)
+
+- **Status:** FR-28 dan FR-29 `IMPLEMENTED` untuk data dasar. FR-31 hanya kalkulatornya; belum dipakai karena belum ada data kunjungan. M05 belum lengkap.
+- **Perubahan:**
+  - Migrasi `players` (ID unik permanen, `legacy_code`, nama, panggilan, WA unik, level, jenis member, coach utama, tanggal gabung, catatan, soft delete) dan `player_aliases`; model `Player`, `PlayerAlias`.
+  - `PlayerController`, route `/app/players` (permission baru `player.manage`, Superadmin otomatis), view `admin/players`, `lang/{id,en}/players.php`. Daftar 25 per halaman dengan pencarian nama, panggilan, atau nomor WA (karakter LIKE di input dianggap biasa); nomor ditampilkan tersamar `62••••7890` di daftar (SR-13).
+  - `PlayerName` menormalkan nama (trim, spasi tunggal, Title Case; BR-61); nomor WA lewat `PhoneNumber` (BR-60) dan harus unik. Nama yang sama dengan pemain lain (atau alias) menolak simpan dengan daftar pemain yang mirip sampai admin mencentang konfirmasi (FR-29); berlaku juga saat mengganti nama.
+  - `ActivityStatusCalculator`: Active/Returning/Inactive/Dormant dari hari sejak kunjungan terakhir dengan ambang dari Settings (BR-63). Ambang belum lengkap atau belum ada kunjungan: null.
+  - Log `player.created`/`player.updated` dengan selisih; nomor WA dan catatan hanya ditandai berubah (SR-20).
+- **Sengaja belum:** kolom gender dan tanggal lahir (OQ-20, data pribadi minimum); kolom analitik (dihitung, tidak disimpan); nama anonim BR-62 (dibutuhkan saat booking); UI alias; hapus/nonaktifkan pemain.
+- **Diuji:** `PlayerTest` (akses, normalisasi, log tanpa data pribadi, pencarian, WA valid dan unik, konfirmasi duplikat nama dan alias, ganti nama, validasi, pilihan coach) dan `PlayerDomainTest` (nama, mask, kalkulator status). 127/127 lulus, Pint lulus. Migrasi dan seed dijalankan di DB lokal. Tampilan belum dilihat di browser.
+- **Belum:** kemiripan nama hanya persis sama (huruf besar/kecil dan spasi tidak dibedakan), belum fuzzy; riwayat aktivitas (FR-30), dashboard komunitas (FR-32), merge duplikat (FR-33), pendaftaran otomatis dari input booking (BR-66).
+
 ## 2026-11-20 — Master paket coaching (FR-14 sebagian, BR-36, BR-72)
 
 - **Status:** Master paket coaching `IMPLEMENTED` (nama, kuota, diskon, masa berlaku, aktif). Kredit paket per pemain (BR-72) dan pemakaian diskon ke harga sesi belum ada. Aturan paket (OQ-19) masih terbuka.

@@ -29,6 +29,7 @@ return [
     ],
 
     'theme' => [
+        'light_mode' => 'Mode terang',
         'label' => 'Tema',
         'to_dark' => 'Ganti ke tema gelap',
         'to_light' => 'Ganti ke tema terang',

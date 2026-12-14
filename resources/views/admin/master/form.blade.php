@@ -1,33 +1,27 @@
 @php $exists = $item->exists; @endphp
-<x-layouts.base :title="__('master.resources.'.$resource)">
-    <main class="mx-auto w-full max-w-2xl px-4 py-6">
-        <h1 class="mb-4 font-display text-2xl font-bold text-strong">
-            {{ __('master.resources.'.$resource) }} · {{ $exists ? __('master.edit') : __('master.add') }}
-        </h1>
+<x-layouts.admin :title="__('master.resources.'.$resource).' · '.($exists ? __('master.edit') : __('master.add'))" active="master">
+    <x-slot:subnav><x-app.admin-tabs active="master" /></x-slot:subnav>
+
+    <div class="mx-auto w-full max-w-3xl py-2">
 
         @if (session('status'))
             <p role="status" class="mb-4 rounded-md border border-border bg-surface p-3 text-sm text-strong">{{ __('master.flash.'.session('status')) }}</p>
         @endif
 
         <form method="POST" action="{{ $exists ? route('admin.master.update', [$resource, $item->id]) : route('admin.master.store', $resource) }}"
-            class="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
+            class="flex flex-col gap-6 rounded-lg border border-border bg-surface p-5">
             @csrf
             @if ($exists) @method('PUT') @endif
 
-            @foreach ($fields as $f)
+            <div class="grid gap-4 sm:grid-cols-2">
+            @foreach (collect($fields)->where('type', '!=', 'checkbox') as $f)
                 @php
                     $n = $f['name'];
                     $value = old($n, $item->{$n});
                     $label = __('master.fields.'.$n);
                     $hint = $f['type'] === 'phone' ? __('master.phone_hint') : null;
                 @endphp
-                @if ($f['type'] === 'checkbox')
-                    <label class="flex min-h-11 items-center gap-3">
-                        <input type="checkbox" name="{{ $n }}" value="1" class="size-5 accent-primary" @checked(old($n, $item->{$n}))>
-                        <span>{{ $label }}</span>
-                    </label>
-                @else
-                    <x-ui.field :for="$n" :label="$label" :hint="$hint" :error="$errors->first($n)" :required="$f['required'] ?? false">
+                    <x-ui.field :for="$n" :label="$label" :hint="$hint" :error="$errors->first($n)" :required="$f['required'] ?? false" class="{{ $f['type'] === 'textarea' ? 'sm:col-span-2' : '' }}">
                         @if ($f['type'] === 'select')
                             <x-ui.select :id="$n" :name="$n" :error="$errors->has($n)" required>
                                 @foreach ($f['options'] as $opt)
@@ -60,13 +54,27 @@
                                 maxlength="{{ $f['max'] ?? 30 }}" :required="$f['required'] ?? false" />
                         @endif
                     </x-ui.field>
-                @endif
             @endforeach
+            </div>
+
+            @php $flags = collect($fields)->where('type', 'checkbox'); @endphp
+            @if ($flags->isNotEmpty())
+                <fieldset class="flex flex-col gap-1 border-t border-border pt-4">
+                    <legend class="mb-1 font-display text-lg font-bold text-strong">{{ __('master.form.flags') }}</legend>
+                    @foreach ($flags as $f)
+                        <x-ui.switch :id="$f['name']" :label="__('master.fields.'.$f['name'])" :name="$f['name']" value="1" :checked="(bool) old($f['name'], $item->{$f['name']})" />
+                    @endforeach
+                </fieldset>
+            @endif
+
+            @if (collect($fields)->contains('name', 'is_active'))
+                <p class="flex gap-2 rounded-md bg-surface-2 p-3 text-sm text-text"><x-ui.icon name="info" class="mt-0.5 size-4 shrink-0 text-info" />{{ __('master.form.never_deleted') }}</p>
+            @endif
 
             <div class="flex gap-3">
                 <x-ui.button type="submit">{{ __('ui.actions.save') }}</x-ui.button>
                 <x-ui.button :href="route('admin.master.index', $resource)" variant="secondary">{{ __('master.back') }}</x-ui.button>
             </div>
         </form>
-    </main>
-</x-layouts.base>
+    </div>
+</x-layouts.admin>

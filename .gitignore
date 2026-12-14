@@ -28,3 +28,6 @@ Thumbs.db
 
 # Salinan skill AI pihak ketiga (tidak di-commit)
 .claude/skills/
+
+# Konfigurasi MCP lokal berisi API key (tidak di-commit)
+.mcp.json

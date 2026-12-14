@@ -2,6 +2,11 @@
 
 return [
     'title' => 'Activity log',
+    'subtitle' => 'History of data changes by users. Read only.',
+    'count' => ':count activities',
+    'field' => 'Field',
+    'old' => 'Old value',
+    'new' => 'New value',
     'menu' => 'Activity log',
     'action' => 'Action',
     'user' => 'User',

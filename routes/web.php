@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\MasterDataController;
+use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserController;
@@ -33,6 +34,15 @@ Route::middleware('auth')->group(function () {
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
     });
 
+    // M05: pemain, hanya `player.manage`.
+    Route::middleware('can:player.manage')->prefix('app/players')->name('admin.players.')->group(function () {
+        Route::get('/', [PlayerController::class, 'index'])->name('index');
+        Route::get('create', [PlayerController::class, 'create'])->name('create');
+        Route::post('/', [PlayerController::class, 'store'])->name('store');
+        Route::get('{player}/edit', [PlayerController::class, 'edit'])->name('edit');
+        Route::put('{player}', [PlayerController::class, 'update'])->name('update');
+    });
+
     // M12: log aktivitas (hanya baca), `activity-log.view`.
     Route::get('app/admin/activity', [ActivityLogController::class, 'index'])->middleware('can:activity-log.view')->name('admin.activity.index');
 
@@ -53,6 +63,7 @@ Route::middleware('auth')->group(function () {
 
     // M02: role dan permission, hanya `role.manage` (SR-40).
     Route::middleware('can:role.manage')->prefix('app/admin')->name('admin.')->group(function () {
+        Route::get('roles/matrix', [RoleController::class, 'matrix'])->name('roles.matrix');
         Route::resource('roles', RoleController::class)->except('show');
     });
 });
@@ -77,10 +88,17 @@ Route::prefix('dev')
         Route::get('screens/schedule', [ScreenPrototypeController::class, 'schedule'])->name('screens.schedule');
         Route::get('screens/booking/create', [ScreenPrototypeController::class, 'bookingCreate'])->name('screens.booking.create');
         Route::get('screens/today', [ScreenPrototypeController::class, 'today'])->name('screens.today');
+        Route::get('screens/today/day', [ScreenPrototypeController::class, 'courtDay'])->name('screens.today.day');
+        Route::get('screens/today/hour', [ScreenPrototypeController::class, 'todayHour'])->name('screens.today.hour');
         Route::get('screens/approvals', [ScreenPrototypeController::class, 'approvals'])->name('screens.approvals');
         Route::get('screens/portal', [ScreenPrototypeController::class, 'portal'])->name('screens.portal');
         Route::get('screens/portal/slots', [ScreenPrototypeController::class, 'portalSlots'])->name('screens.portal.slots');
+        Route::get('screens/portal/ubah/{code}', [ScreenPrototypeController::class, 'portalReschedule'])->where('code', '[A-Z0-9]{8}')->name('screens.portal.reschedule');
+        Route::get('screens/portal/masuk', [ScreenPrototypeController::class, 'portalLogin'])->name('screens.portal.login');
+        Route::get('screens/portal/daftar', [ScreenPrototypeController::class, 'portalRegister'])->name('screens.portal.register');
         Route::get('screens/portal/book', [ScreenPrototypeController::class, 'portalBook'])->name('screens.portal.book');
+        Route::get('screens/portal/tiket/{code}', [ScreenPrototypeController::class, 'portalTicket'])->where('code', '[A-Z0-9]{8}')->name('screens.portal.ticket');
+        Route::get('screens/portal/invoice/{code}', [ScreenPrototypeController::class, 'portalInvoice'])->where('code', '[A-Z0-9]{8}')->name('screens.portal.invoice');
         Route::get('screens/tv', [ScreenPrototypeController::class, 'tv'])->name('screens.tv');
         Route::get('screens/bookings', [ScreenPrototypeController::class, 'bookings'])->name('screens.bookings');
         Route::get('screens/bookings/{code}', [ScreenPrototypeController::class, 'bookingShow'])->where('code', '[A-Z0-9]{8}')->name('screens.bookings.show');

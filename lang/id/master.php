@@ -78,4 +78,21 @@ return [
         'updated' => 'Data disimpan.',
     ],
     'menu' => 'Master data',
+    'filter' => [
+        'label' => 'Filter master data',
+        'search' => 'Cari',
+        'status' => 'Status',
+        'all' => 'Semua',
+        'active' => 'Aktif',
+        'inactive' => 'Nonaktif',
+        'apply' => 'Terapkan',
+        'reset' => 'Atur ulang',
+        'count' => 'Menampilkan :shown dari :total',
+        'no_match' => 'Tidak ada data yang cocok.',
+    ],
+    'form' => [
+        'never_deleted' => 'Master tidak dihapus, hanya dinonaktifkan. Perubahan tidak mengubah transaksi yang sudah dibuat (FR-16).',
+        'flags' => 'Pengaturan',
+    ],
+    'subtitle' => 'Tarif, court, coach, dan opsi lain. Data tidak dihapus, hanya dinonaktifkan.',
 ];

@@ -2,6 +2,11 @@
 
 return [
     'title' => 'Log aktivitas',
+    'subtitle' => 'Riwayat perubahan data oleh pengguna. Hanya baca.',
+    'count' => ':count aktivitas',
+    'field' => 'Kolom',
+    'old' => 'Nilai lama',
+    'new' => 'Nilai baru',
     'menu' => 'Log aktivitas',
     'action' => 'Aksi',
     'user' => 'Pengguna',

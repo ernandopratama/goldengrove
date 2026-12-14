@@ -19,15 +19,48 @@ use Illuminate\View\View;
  */
 class MasterDataController extends Controller
 {
-    public function index(string $resource): View
+    public function index(Request $request, string $resource): View
     {
         $def = MasterResources::find($resource);
+        $fields = collect($def['fields']);
+        $title = $def['title'] ?? fn ($item) => $item->name;
+        $hasActive = $fields->contains('name', 'is_active');
+        $selects = $fields->where('type', 'select')->where('list', true)->values()->all();
+
+        // Filter: nilai di luar daftar opsi (atau bukan string) diabaikan, bukan galat.
+        $q = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 60) : '';
+        $status = $hasActive && in_array($request->query('status'), ['active', 'inactive'], true) ? $request->query('status') : '';
+
+        $query = $def['model']::query();
+        $filters = [];
+        foreach ($selects as $f) {
+            $value = $request->query('f_'.$f['name']);
+            $filters[$f['name']] = is_string($value) && in_array($value, $f['options'], true) ? $value : '';
+            if ($filters[$f['name']] !== '') {
+                $query->where($f['name'], $filters[$f['name']]);
+            }
+        }
+        if ($status !== '') {
+            $query->where('is_active', $status === 'active');
+        }
+
+        $items = $query->orderBy($def['order'], ($def['order_desc'] ?? false) ? 'desc' : 'asc')->orderBy('id')->get();
+        if ($q !== '') {
+            $needle = mb_strtolower($q);
+            $items = $items->filter(fn ($item) => str_contains(mb_strtolower((string) $title($item)), $needle))->values();
+        }
 
         return view('admin.master.index', [
             'resource' => $resource,
-            'fields' => collect($def['fields'])->where('list', true)->values()->all(),
-            'items' => $def['model']::orderBy($def['order'], ($def['order_desc'] ?? false) ? 'desc' : 'asc')->orderBy('id')->get(),
-            'title' => $def['title'] ?? fn ($item) => $item->name,
+            'fields' => $fields->where('list', true)->values()->all(),
+            'items' => $items,
+            'total' => $def['model']::count(),
+            'title' => $title,
+            'q' => $q,
+            'status' => $status,
+            'hasActive' => $hasActive,
+            'selects' => $selects,
+            'filters' => $filters,
         ]);
     }
 
