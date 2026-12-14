@@ -1,7 +1,15 @@
 # Changelog — Goldengrove
 
-> **Status dokumen:** Draft v0.11 · **Terakhir diperbarui:** 2026-12-10 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.12 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Riwayat perubahan kode dan dokumen, terbaru di atas. Format entri: `## YYYY-MM-DD — judul (D-/OQ- terkait)`, lalu Status, Perubahan, Diuji, Belum. Bila file menjadi terlalu panjang, entri lama dipindah ke arsip per tahun.
+
+## 2026-12-14 — Push branch `port-v6` ke GitHub (D-049; OQ-33)
+
+- **Status:** dokumen saja; tidak ada perubahan kode.
+- **Perubahan:** branch `port-v6` (aplikasi v6 tahap 1-5) di-push ke remote `origin` di GitHub. D-049 dicatat; OQ-33 butir (d) dijawab sebagian.
+- **Dicek sebelum push:** tidak ada `.env`, kredensial, ID spreadsheet, URL web app lama, nomor rekening, atau nomor telepon asli di file yang ter-track (hanya placeholder dan data uji).
+- **Diuji:** `php artisan test` 75 lulus.
+- **Belum:** daftar akses repo (OQ-33); aset OCR di `public/app/vendor` (sekitar 14 MB) ikut di repo.
 
 ## 2026-12-10 — Aplikasi v6 tahap 5: booking berulang, shift ball boy, reminder, dan laporan di MySQL (D-047, D-048; OQ-39)
 

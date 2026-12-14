@@ -1,6 +1,6 @@
 # Decision Log — Goldengrove
 
-> **Status dokumen:** Draft v0.6 · **Terakhir diperbarui:** 2026-12-10 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.6 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Sumber kebenaran tertinggi (lihat [README](../README.md) §2). Hanya keputusan yang **sudah disetujui pemilik proyek** yang boleh masuk §1. Rekomendasi AI yang belum disetujui masuk [OPEN_QUESTIONS](OPEN_QUESTIONS.md), bukan ke sini.
 
 ## Aturan penulisan
@@ -97,6 +97,14 @@ Sumber: instruksi pengguna di sesi kerja, 10-12-2026. Konfirmasi pemilik proyek 
 |---|---|---|---|---|
 | D-047 | Produk | Aplikasi v6 buatan tim lain (statis + Supabase) **dipindahkan ke Laravel + MySQL** dengan tampilan, fitur, dan fungsi yang sama. | Pengguna (sesi 10-12-2026) | Fitur v6 menjadi acuan perilaku. Skema awal dan patch 5-8 tidak tersedia (OQ-39). |
 | D-048 | Teknologi | **Tampilan v6 (HTML + JavaScript) dipakai apa adanya**; Laravel + MySQL menggantikan Supabase. | Pengguna (sesi 10-12-2026) | Menggantikan D-024 dan D-046 untuk aplikasi v6; tampilan mengikuti v6, bukan D-036. |
+
+### 1g. Keputusan 14 Desember 2026
+
+Sumber: instruksi pengguna di sesi kerja, 14-12-2026. Konfirmasi pemilik proyek (D-030) disarankan.
+
+| ID | Area | Keputusan | Diputuskan oleh | Dampak |
+|---|---|---|---|---|
+| D-049 | Repo | **Remote git di GitHub** (`origin`). Branch kerja `port-v6` di-push ke `origin`. | Pengguna (sesi 14-12-2026) | Menjawab OQ-33 butir (d) sebagian; daftar siapa yang punya akses masih terbuka. |
 
 ## 2. Asumsi kerja
 

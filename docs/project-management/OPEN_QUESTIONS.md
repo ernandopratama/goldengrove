@@ -1,6 +1,6 @@
 # Open Questions — Goldengrove
 
-> **Status dokumen:** Draft v0.5 · **Terakhir diperbarui:** 2026-12-10 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.5 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Satu-satunya register pertanyaan terbuka proyek. Jangan membuat daftar pertanyaan di dokumen lain; rujuk ID `OQ-xx` dari sini.
 
 ## Aturan
@@ -48,7 +48,7 @@
 | OQ-31 | P1 | Apakah ada DP dan berapa minimalnya? Apakah pembatalan H-1 mendapat refund, kredit, atau tidak? | Sisa OQ-03. | M07 Billing. | Tentukan sebelum M07 dibangun. | Ditunda 2026-11-16: pemilik akan menanyakan. Terbuka. |
 | OQ-32 | P1 | Rincian migrasi November: (a) tahun 2026? (b) booking yang sudah terjadwal di Desember 2026 dibawa atau dimasukkan ulang? (c) pemain di luar sesi November yang punya paket/kuota/academy aktif ikut dimigrasi? (d) riwayat November Academy dan komisi ikut? | D-016, A-007. 28 sesi di sheet bertanggal setelah 14-11-2026 sampai awal Desember. | Cakupan impor M14 dan rekonsiliasi angka. | Sesi 1 Nov 2026 s.d. akhir bulan berjalan, ditambah booking mendatang, pemain terkait, dan paket aktif. | **Selesai 2026-11-16**: rekomendasi disetujui (D-033). |
 
-| OQ-33 | P1 | Infrastruktur dan repo: (a) penyedia VPS, spesifikasi, OS? (b) domain? (c) strategi backup? (d) remote git di mana (GitHub, GitLab, lainnya) dan siapa yang punya akses? | D-025, D-028. | Runbook deployment, CI, dan backup. | Tentukan setelah rilis awal terlihat ukurannya. | Terbuka |
+| OQ-33 | P1 | Infrastruktur dan repo: (a) penyedia VPS, spesifikasi, OS? (b) domain? (c) strategi backup? (d) remote git di mana (GitHub, GitLab, lainnya) dan siapa yang punya akses? | D-025, D-028. | Runbook deployment, CI, dan backup. | Tentukan setelah rilis awal terlihat ukurannya. | Sebagian 2026-12-14: (d) remote di GitHub (D-049); siapa yang punya akses, serta (a)-(c), masih terbuka. |
 | OQ-34 | P1 | Detail promo dan voucher (D-021): jenis (persen/nominal), kode voucher atau otomatis, masa berlaku, batas pemakaian per pelanggan/total, boleh digabung, berlaku untuk jenis layanan apa, siapa boleh membuat/mengubah? | Master promo lama punya: nama, status, jenis, metode (% atau Rp), nilai, periode, hari, jam, court, min durasi, min transaksi. | Skema tabel promo dan mesin harga. | Pakai atribut master promo lama sebagai titik awal. | Terbuka |
 | OQ-35 | P1 | Keamanan self-booking: (a) captcha/anti-bot saat daftar dan login? (b) akun pelanggan diverifikasi lewat nomor WA atau email? (c) bukti bayar dibersihkan EXIF dan dipindai malware? (d) yang menyetujui bukti bayar boleh sekaligus Finance dan admin yang menerima booking? | Ancaman baru dari D-014, lihat THREAT_MODEL. | Permukaan serangan publik. | (a) Ya, (b) verifikasi WA, (c) ya, (d) tentukan pemisahan tugas. | Terbuka |
 
