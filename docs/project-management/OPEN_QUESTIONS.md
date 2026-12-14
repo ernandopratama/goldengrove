@@ -1,6 +1,6 @@
 # Open Questions — Goldengrove
 
-> **Status dokumen:** Draft v0.4 · **Terakhir diperbarui:** 2026-11-19 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.5 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Satu-satunya register pertanyaan terbuka proyek. Jangan membuat daftar pertanyaan di dokumen lain; rujuk ID `OQ-xx` dari sini.
 
 ## Aturan
@@ -48,13 +48,17 @@
 | OQ-31 | P1 | Apakah ada DP dan berapa minimalnya? Apakah pembatalan H-1 mendapat refund, kredit, atau tidak? | Sisa OQ-03. | M07 Billing. | Tentukan sebelum M07 dibangun. | Ditunda 2026-11-16: pemilik akan menanyakan. Terbuka. |
 | OQ-32 | P1 | Rincian migrasi November: (a) tahun 2026? (b) booking yang sudah terjadwal di Desember 2026 dibawa atau dimasukkan ulang? (c) pemain di luar sesi November yang punya paket/kuota/academy aktif ikut dimigrasi? (d) riwayat November Academy dan komisi ikut? | D-016, A-007. 28 sesi di sheet bertanggal setelah 14-11-2026 sampai awal Desember. | Cakupan impor M14 dan rekonsiliasi angka. | Sesi 1 Nov 2026 s.d. akhir bulan berjalan, ditambah booking mendatang, pemain terkait, dan paket aktif. | **Selesai 2026-11-16**: rekomendasi disetujui (D-033). |
 
-| OQ-33 | P1 | Infrastruktur dan repo: (a) penyedia VPS, spesifikasi, OS? (b) domain? (c) strategi backup? (d) remote git di mana (GitHub, GitLab, lainnya) dan siapa yang punya akses? | D-025, D-028. | Runbook deployment, CI, dan backup. | Tentukan setelah rilis awal terlihat ukurannya. | Terbuka |
+| OQ-33 | P1 | Infrastruktur dan repo: (a) penyedia VPS, spesifikasi, OS? (b) domain? (c) strategi backup? (d) remote git di mana (GitHub, GitLab, lainnya) dan siapa yang punya akses? | D-025, D-028. | Runbook deployment, CI, dan backup. | Tentukan setelah rilis awal terlihat ukurannya. | Sebagian 2026-12-14: (d) remote di GitHub (D-049); siapa yang punya akses, serta (a)-(c), masih terbuka. |
 | OQ-34 | P1 | Detail promo dan voucher (D-021): jenis (persen/nominal), kode voucher atau otomatis, masa berlaku, batas pemakaian per pelanggan/total, boleh digabung, berlaku untuk jenis layanan apa, siapa boleh membuat/mengubah? | Master promo lama punya: nama, status, jenis, metode (% atau Rp), nilai, periode, hari, jam, court, min durasi, min transaksi. | Skema tabel promo dan mesin harga. | Pakai atribut master promo lama sebagai titik awal. | Terbuka |
 | OQ-35 | P1 | Keamanan self-booking: (a) captcha/anti-bot saat daftar dan login? (b) akun pelanggan diverifikasi lewat nomor WA atau email? (c) bukti bayar dibersihkan EXIF dan dipindai malware? (d) yang menyetujui bukti bayar boleh sekaligus Finance dan admin yang menerima booking? | Ancaman baru dari D-014, lihat THREAT_MODEL. | Permukaan serangan publik. | (a) Ya, (b) verifikasi WA, (c) ya, (d) tentukan pemisahan tugas. | Terbuka |
 
 | OQ-36 | P1 | Setelah periode komisi ditutup (BR-108), bolehkah dibuka kembali? Siapa yang boleh, dan apa syaratnya (alasan tercatat, slip lama ditandai direvisi)? | D-022. | M08, integritas laporan komisi. | Hanya Superadmin/Owner, dengan alasan tercatat; slip lama ditandai revisi. | Terbuka |
 | OQ-37 | P1 | Mekanisme reschedule (FR-25, BR-27): apakah sesi lama diberi status `Reschedule` lalu dibuat sesi baru dengan kode booking yang sama? Bagaimana dengan pembayaran dan bukti bayar yang sudah ada? | Status `Reschedule` ada di sistem lama, tetapi cara memindahkan jadwal belum dirinci. Ditemukan saat analisis UI 19-11-2026. | Alur UI ubah jadwal dan rekonsiliasi tagihan. | Sesi lama `Reschedule` (tidak ditagih, BR-28), sesi baru dibuat dalam booking yang sama, pembayaran tetap melekat ke booking. | Terbuka |
 | OQ-38 | P1 | Daftar nilai **kanal** booking (FR-17): selain "AYO" dan "Self-booking" (BR-99), kanal apa saja yang dipakai (mis. walk-in, WhatsApp, telepon)? Apakah kanal wajib diisi? | FR-17 menyebut kanal "mis. AYO" tanpa daftar. Ditemukan saat membuat prototipe form booking 19-11-2026. | Pilihan kanal di form booking dan laporan per kanal. | Jadikan master data yang dapat diatur admin; isi awal AYO dan Self-booking. | Terbuka |
+| OQ-39 | P0 | Rumus harga, komisi, cek bentrok, dan pembayaran versi v6 ada di skema awal dan patch 5-8 Supabase. Bisakah file itu diperoleh dari tim pembuat? | Pengguna tidak punya akses Supabase (10-12-2026). | Backend Laravel bisa menghitung berbeda dari v6. | Minta file SQL dan data master ke tim pembuat. | Terbuka |
+| OQ-40 | P1 | Bolehkah front office melihat uang, tagihan, dan bukti transfer? | Panduan v6 menyebut tidak; komentar patch 9 menyebut "booking & tagihan"; fungsi patch 9 tidak membatasi. | Aturan akses backend. | Tidak boleh, sesuai panduan. | Terbuka |
+| OQ-41 | P1 | Jam operasional 06.00 atau 07.00 sampai 22.00? | Dokumen proyek menyebut 06.00; v6 memakai 07.00. | Grid jadwal dan validasi booking. | Jadikan pengaturan. | Terbuka |
+| OQ-42 | P1 | Aplikasi v6 memakai login kode 6 angka dengan 5 peran tetap. Apakah ini menggantikan akun + RBAC dinamis (D-032, SR-02, SR-04) untuk aplikasi ini? | Tahap 2 mengikuti perilaku v6; kode 6 angka lebih lemah daripada password, dan otorisasi masih berdasarkan peran, bukan nama permission. | Keamanan, model user, urutan pekerjaan. | Pakai v6 untuk uji internal; sebelum production putuskan akun per staf + permission. | Terbuka |
 
 ## 2. Riwayat versi
 

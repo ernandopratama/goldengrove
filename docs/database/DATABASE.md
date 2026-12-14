@@ -1,7 +1,7 @@
 # Database — Goldengrove
 
-> **Status dokumen:** Draft v0.3 · **Terakhir diperbarui:** 2026-11-16 · **Pemilik:** Rifan Heriyadi (Owner)
-> **Peran:** Dokumentasi database lama (Google Sheets "Coaching Management System") dan rancangan database baru (MySQL). Seluruh skema baru berstatus `PLANNED`; belum ada migration. Aturan perhitungan mengacu ke [BUSINESS_RULES](../product/BUSINESS_RULES.md). Sumber fakta lama: ekspor `Coaching Management System.xlsx` 13-11-2026 (A-002).
+> **Status dokumen:** Draft v0.3 · **Terakhir diperbarui:** 2026-12-10 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Peran:** Dokumentasi database lama (Google Sheets "Coaching Management System") dan rancangan database baru (MySQL). Seluruh skema baru berstatus `PLANNED`; tabel aplikasi v6 yang sudah punya migration ada di §3.0. Aturan perhitungan mengacu ke [BUSINESS_RULES](../product/BUSINESS_RULES.md). Sumber fakta lama: ekspor `Coaching Management System.xlsx` 13-11-2026 (A-002).
 > ID spreadsheet, nama pemain, nomor telepon, dan nama pribadi sengaja tidak dicantumkan.
 
 ## 1. Database lama (Google Sheets) — fakta audit
@@ -136,6 +136,31 @@ Sekitar 90 named range. Kelompok utama:
 | Bahasa | Kolom nama/label master yang tampil ke pengguna disimpan dalam bahasa default (Indonesia); terjemahan Inggris lewat file bahasa aplikasi, kecuali OQ-27 memutuskan kolom terjemahan di database (D-031). |
 
 ## 3. Rancangan skema — `PLANNED`
+
+### 3.0 Tabel aplikasi v6 — `IMPLEMENTED` (D-047)
+
+Migration `database/migrations/2026_12_10_000001_*` s.d. `_000005_*`; nama kolom mengikuti v6, uang Rupiah integer, ID string.
+
+| Tabel | Isi | Terbaca tanpa sesi staf |
+|---|---|---|
+| `courts`, `class_types`, `academy_plans`, `discount_reasons` | Referensi | Ya |
+| `staff` | Coach & ball boy: nama, peran, WA, harga flat | Hanya nama & peran |
+| `business_settings` | Pasangan kunci-nilai data usaha | Hanya brand, alamat, WA, Instagram |
+| `class_prices`, `court_rates`, `message_templates` | Harga, tarif, template WA | Tidak |
+| `desk_codes` | Staf aplikasi: nama, peran, HMAC kode, aktif | Tidak (tidak diekspos) |
+| `customers` | Nama, WA, kode `C00001` | Hanya nama depan lewat jadwal publik |
+| `bookings` | Kode 8 karakter (BR-26), customer, kelas, kanal, skema harga | Tidak |
+| `booking_sessions` | Satu sesi per court: waktu, court, coach, ball boy, status, snapshot harga, diskon, komisi; soft delete | Waktu, court, coach, kelas, status |
+| `booking_session_customer` | Peserta per sesi | Tidak |
+| `academy_enrollments` | Murid, paket, periode, kuota, harga disepakati | Tidak |
+| `invoices`, `invoice_items` | Invoice (nomor `INV/YYYYMM/NNNN`, `draft`/`sent`/`void`) dan isinya (sesi atau paket) | Tidak |
+| `payments`, `payment_allocations` | Uang masuk dan pembagiannya ke sesi/paket; pembayaran tidak dihapus | Tidak |
+| `customer_credits` | Saldo customer (kelebihan bayar, sesi batal) | Tidak |
+| `recurring_rules` | Booking berulang mingguan; booking hasilnya menunjuk lewat `bookings.rule_id` | Tidak |
+| `ballboy_shifts` | Shift ball boy, satu per orang per hari | Tidak |
+| `reminder_log` | Catatan pesan WhatsApp yang dibuka staf | Tidak |
+
+Rancangan §3 di bawah (D-032 dan seterusnya) belum disamakan dengan tabel ini; lihat OQ-42.
 
 Tipe ringkas: `id` = BIGINT UNSIGNED PK; `fk` = BIGINT UNSIGNED FK; `str` = VARCHAR; `money` = BIGINT UNSIGNED Rupiah.
 
