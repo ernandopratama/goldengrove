@@ -1,6 +1,6 @@
 # Open Questions — Goldengrove
 
-> **Status dokumen:** Draft v0.5 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.6 · **Terakhir diperbarui:** 2026-12-16 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Satu-satunya register pertanyaan terbuka proyek. Jangan membuat daftar pertanyaan di dokumen lain; rujuk ID `OQ-xx` dari sini.
 
 ## Aturan
@@ -48,7 +48,7 @@
 | OQ-31 | P1 | Apakah ada DP dan berapa minimalnya? Apakah pembatalan H-1 mendapat refund, kredit, atau tidak? | Sisa OQ-03. | M07 Billing. | Tentukan sebelum M07 dibangun. | Ditunda 2026-11-16: pemilik akan menanyakan. Terbuka. **Sebagian (D-052):** booking online wajib lunas, tanpa DP. Refund dan pembatalan oleh pelanggan belum diputuskan. |
 | OQ-32 | P1 | Rincian migrasi November: (a) tahun 2026? (b) booking yang sudah terjadwal di Desember 2026 dibawa atau dimasukkan ulang? (c) pemain di luar sesi November yang punya paket/kuota/academy aktif ikut dimigrasi? (d) riwayat November Academy dan komisi ikut? | D-016, A-007. 28 sesi di sheet bertanggal setelah 14-11-2026 sampai awal Desember. | Cakupan impor M14 dan rekonsiliasi angka. | Sesi 1 Nov 2026 s.d. akhir bulan berjalan, ditambah booking mendatang, pemain terkait, dan paket aktif. | **Selesai 2026-11-16**: rekomendasi disetujui (D-033). |
 
-| OQ-33 | P1 | Infrastruktur dan repo: (a) penyedia VPS, spesifikasi, OS? (b) domain? (c) strategi backup? (d) remote git di mana (GitHub, GitLab, lainnya) dan siapa yang punya akses? | D-025, D-028. | Runbook deployment, CI, dan backup. | Tentukan setelah rilis awal terlihat ukurannya. | Sebagian 2026-12-14: (d) remote di GitHub (D-049); siapa yang punya akses, serta (a)-(c), masih terbuka. |
+| OQ-33 | P1 | Infrastruktur dan repo: (a) penyedia VPS, spesifikasi, OS? (b) domain? (c) strategi backup? (d) remote git di mana (GitHub, GitLab, lainnya) dan siapa yang punya akses? | D-025, D-028. | Runbook deployment, CI, dan backup. | Tentukan setelah rilis awal terlihat ukurannya. | Sebagian 2026-12-14: (d) remote di GitHub (D-049). 2026-12-16: server **development** di cPanel Jagoan Hosting (D-053). Siapa yang punya akses repo, serta (a)-(c) untuk production, masih terbuka. |
 | OQ-34 | P1 | Detail promo dan voucher (D-021): jenis (persen/nominal), kode voucher atau otomatis, masa berlaku, batas pemakaian per pelanggan/total, boleh digabung, berlaku untuk jenis layanan apa, siapa boleh membuat/mengubah? | Master promo lama punya: nama, status, jenis, metode (% atau Rp), nilai, periode, hari, jam, court, min durasi, min transaksi. | Skema tabel promo dan mesin harga. | Pakai atribut master promo lama sebagai titik awal. | Terbuka |
 | OQ-35 | P1 | Keamanan self-booking: (a) captcha/anti-bot saat daftar dan login? (b) akun pelanggan diverifikasi lewat nomor WA atau email? (c) bukti bayar dibersihkan EXIF dan dipindai malware? (d) yang menyetujui bukti bayar boleh sekaligus Finance dan admin yang menerima booking? | Ancaman baru dari D-014, lihat THREAT_MODEL. | Permukaan serangan publik. | (a) Ya, (b) verifikasi WA, (c) ya, (d) tentukan pemisahan tugas. | Terbuka **Masih terbuka setelah D-052:** booking online belum punya captcha atau verifikasi WA; pembatasnya hanya rate limit dan maksimal 2 booking aktif per nomor. |
 
@@ -61,6 +61,9 @@
 | OQ-42 | P1 | Aplikasi v6 memakai login kode 6 angka dengan 5 peran tetap. Apakah ini menggantikan akun + RBAC dinamis (D-032, SR-02, SR-04) untuk aplikasi ini? | Tahap 2 mengikuti perilaku v6; kode 6 angka lebih lemah daripada password, dan otorisasi masih berdasarkan peran, bukan nama permission. | Keamanan, model user, urutan pekerjaan. | Pakai v6 untuk uji internal; sebelum production putuskan akun per staf + permission. | Terbuka |
 
 ## 2. Riwayat versi
+
+### v0.6 — 2026-12-16
+- OQ-33 diperbarui: server development di cPanel (D-053).
 
 ### v0.4 — 2026-11-19
 - OQ-27 diperbarui (PHPUnit, D-043). Menambah OQ-37 (mekanisme reschedule) dan OQ-38 (daftar kanal booking).

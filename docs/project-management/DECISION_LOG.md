@@ -1,6 +1,6 @@
 # Decision Log — Goldengrove
 
-> **Status dokumen:** Draft v0.6 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.7 · **Terakhir diperbarui:** 2026-12-16 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Sumber kebenaran tertinggi (lihat [README](../README.md) §2). Hanya keputusan yang **sudah disetujui pemilik proyek** yang boleh masuk §1. Rekomendasi AI yang belum disetujui masuk [OPEN_QUESTIONS](OPEN_QUESTIONS.md), bukan ke sini.
 
 ## Aturan penulisan
@@ -108,6 +108,7 @@ Sumber: instruksi pengguna di sesi kerja, 14-12-2026. Konfirmasi pemilik proyek 
 | D-050 | Paket coaching | **Aturan paket sesi di aplikasi v6:** (1) hanya coaching yang gratis; sewa court dan ball boy tetap ditagih; (2) kuota kembali bila sesi batal, reschedule, atau dihapus, tidak kembali bila no show; (3) hanya untuk booking atas nama pemilik paket; (4) paket dibuat admin/finance di halaman Customer. | Pengguna (sesi 14-12-2026) | Menjawab OQ-19 untuk pemakai dan cakupan diskon. Harga/penjualan paket, Grove Team (bila dipakai bersama), dan koreksi/penonaktifan paket belum diputuskan. |
 | D-051 | Front office & integrasi | **Ikuti PANDUAN v6:** (1) front office tidak menerima angka uang, tagihan, invoice, atau pembayaran; (2) front office boleh membatalkan dan menghapus sesi yang belum ada uang masuk, sesi terbayar tetap admin/finance. **Sinkron Google Sheets tidak dibangun dulu** supaya spreadsheet lama tidak tersentuh. | Pengguna (sesi 14-12-2026) | Menjawab OQ-40. Harga di form booking tetap tampil karena dipakai memberi tahu customer. |
 | D-052 | Booking online | **Pelanggan booking sendiri di halaman publik tanpa akun** (nama + nomor WA; cek status dengan kode booking + nomor WA). Layanan: sewa court dan coaching; Academy tetap lewat staf. Bayar lunas di muka, slot ditahan 24 jam. Dua cara bayar: **Midtrans** (booking langsung terkonfirmasi) dan **transfer manual** dengan unggah bukti (sah setelah admin menyetujui). Biaya Midtrans ditanggung Golden Grove. Menggantikan asumsi A-009 (tanpa payment gateway) dan mengubah D-014 untuk pembayaran Midtrans. | Pemilik proyek (sesi 14-12-2026) |
+| D-053 | Hosting | **Server development di cPanel Jagoan Hosting**, hanya untuk development/uji. Kode ditarik dari GitHub branch `dev` lewat Git™ Version Control cPanel dan disalin ke folder aplikasi oleh `.cpanel.yml` (opsi "clone dari GitHub"). Production tetap VPS (D-025). | Pengguna (sesi 16-12-2026) | Menjawab sebagian OQ-33 untuk server dev. Langkah: DEPLOYMENT_RUNBOOK §6. |
 
 ## 2. Asumsi kerja
 
@@ -133,6 +134,9 @@ Asumsi dipakai agar dokumentasi bisa disusun. Setiap asumsi harus dikonfirmasi a
 | A-015 | Pada OQ-25, **Komisi, Laporan, Mode TV, dan Reminder wajib ada saat go-live**; hanya **Academy** yang menunggu jawaban. | Jawaban pemilik: "khusus academy akan saya tanyakan nanti". | Konfirmasi pemilik proyek. |
 
 ## 3. Riwayat versi
+
+### v0.7 — 2026-12-16
+- D-053 server development di cPanel Jagoan Hosting.
 
 ### v0.5 — 2026-11-19
 - Menambah D-037 s.d. D-046 (persetujuan rekomendasi UI/UX Tahap A); A-012 dikonfirmasi.

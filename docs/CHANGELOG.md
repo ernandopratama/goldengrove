@@ -1,7 +1,14 @@
 # Changelog — Goldengrove
 
-> **Status dokumen:** Draft v0.12 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.13 · **Terakhir diperbarui:** 2026-12-16 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Riwayat perubahan kode dan dokumen, terbaru di atas. Format entri: `## YYYY-MM-DD — judul (D-/OQ- terkait)`, lalu Status, Perubahan, Diuji, Belum. Bila file menjadi terlalu panjang, entri lama dipindah ke arsip per tahun.
+
+## 2026-12-16 — Deploy server development lewat cPanel Git Version Control (D-053; OQ-33)
+
+- **Status:** konfigurasi siap; **belum dicoba di server cPanel**.
+- **Perubahan:** `.cpanel.yml` baru: menyalin kode branch `dev` dari clone cPanel ke `~/goldengrove-dev` (tanpa `.env`, `vendor/`, `storage/`), lalu `composer install --no-dev`, `php artisan migrate --force`, `php artisan optimize`. Deploy berhenti bila `.env` server belum ada. Panduan di DEPLOYMENT_RUNBOOK §6.
+- **Dokumen:** DECISION_LOG (D-053), OPEN_QUESTIONS (OQ-33), ENVIRONMENT_AND_DEPLOYMENT, DEPLOYMENT_RUNBOOK.
+- **Belum:** queue worker permanen tidak tersedia di shared hosting; versi PHP CLI dan Composer server perlu dicek.
 
 ## 2026-12-16 — Perbaikan fixture prototipe: booking multi-court selalu ada (BR-20)
 

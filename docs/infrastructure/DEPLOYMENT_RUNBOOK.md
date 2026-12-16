@@ -1,6 +1,6 @@
 # Deployment Runbook — Goldengrove
 
-> **Status dokumen:** Draft v0.3 · **Terakhir diperbarui:** 2026-11-16 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.4 · **Terakhir diperbarui:** 2026-12-16 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Langkah deploy, verifikasi, rollback, dan cut-over dari sistem lama. Seluruh isi `PLANNED`. Target hosting adalah **VPS** (D-025); penyedia, spesifikasi, dan OS menunggu OQ-33, sehingga langkah dijaga generik. Konfigurasi environment: [ENVIRONMENT_AND_DEPLOYMENT](ENVIRONMENT_AND_DEPLOYMENT.md).
 
 ## 1. Prasyarat
@@ -105,7 +105,51 @@ php artisan up
 7. **Paralel terbatas** (durasi diputuskan pemilik): sistem baru menjadi sumber utama; sheet hanya referensi baca.
 8. **Matikan** web app lama dan integrasi import Google Sheets; arsipkan spreadsheet.
 
+## 6. Server development di cPanel (Jagoan Hosting, D-053)
+
+Hanya untuk development/uji; production tetap VPS (D-025). Kode ditarik dari GitHub branch `dev` lewat fitur **Git™ Version Control** cPanel, lalu disalin ke folder aplikasi oleh `.cpanel.yml`.
+
+Susunan folder di server:
+
+- `~/repositories/goldengrove` — clone repo (dikelola cPanel; jangan diedit manual, deploy cPanel butuh working tree bersih).
+- `~/goldengrove-dev` — aplikasi yang berjalan; `.env`, `vendor/`, dan `storage/` hanya ada di sini.
+- Document root subdomain dev → `~/goldengrove-dev/public`.
+
+### 6.1 Persiapan sekali
+
+1. **Kunci SSH untuk GitHub** (repo privat): cPanel → *SSH Access* → *Manage SSH Keys* → buat kunci tanpa passphrase. Salin kunci publiknya ke GitHub → repo → *Settings* → *Deploy keys* → *Add deploy key* (read-only, jangan centang *Allow write access*). Kunci privat tidak pernah keluar dari server.
+2. **Cek PHP dan Composer** lewat cPanel → *Terminal*: `php -v` harus 8.3 atau lebih baru (atur di *Select PHP Version* / *MultiPHP Manager* bila perlu), `composer --version` harus jalan, `which rsync` harus `/usr/bin/rsync`.
+3. **Database**: cPanel → *MySQL Databases* → buat database dan user khusus dev, beri semua hak ke database itu saja.
+4. **Subdomain**: cPanel → *Domains* → buat subdomain dev, document root `goldengrove-dev/public`. Aktifkan SSL (AutoSSL).
+5. **Clone repo**: cPanel → *Git™ Version Control* → *Create* → *Clone a Repository* aktif, Clone URL `git@github.com:<pemilik>/goldengrove.git`, Repository Path `repositories/goldengrove`. Setelah selesai, *Manage* → pilih branch `dev` → *Update*.
+6. **`.env` server**: di *Terminal*, `mkdir -p ~/goldengrove-dev`, salin `.env.example` dari `~/repositories/goldengrove` ke `~/goldengrove-dev/.env`, isi `APP_ENV=staging`, `APP_DEBUG=false`, `APP_URL=https://<subdomain dev>`, kredensial database langkah 3. Jangan isi key Midtrans production; pakai sandbox atau kosongkan.
+7. **Deploy pertama**: *Manage* → *Pull or Deploy* → *Deploy HEAD Commit*. Lalu sekali di *Terminal*:
+
+```bash
+cd ~/goldengrove-dev && php artisan key:generate && php artisan optimize
+```
+
+8. **Cron scheduler** (cPanel → *Cron Jobs*, setiap menit):
+
+```bash
+cd ~/goldengrove-dev && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Data demo (opsional, database dev saja): `php artisan db:seed` di `~/goldengrove-dev`.
+
+### 6.2 Deploy rutin
+
+1. Push perubahan ke branch `dev` di GitHub.
+2. cPanel → *Git™ Version Control* → *Manage* → *Pull or Deploy* → *Update from Remote*, lalu *Deploy HEAD Commit*.
+3. `.cpanel.yml` menyalin kode (tanpa `.env`, `vendor/`, `storage/`), menjalankan `composer install --no-dev`, `php artisan migrate --force`, dan `php artisan optimize`. Bila `.env` belum ada, deploy berhenti sebelum menyentuh database.
+4. Hasil dan error deploy ada di log yang ditampilkan halaman *Pull or Deploy*.
+
+Catatan: aset Vite (`public/build`) tidak dibangun di server; aplikasi utama (`public/app`) tidak memakainya, hanya halaman `/dev` yang memang hanya ada saat `APP_ENV=local`.
+
 ## Riwayat versi
+
+### v0.4 — 2026-12-16
+- §6 server development di cPanel Jagoan Hosting lewat Git™ Version Control dan `.cpanel.yml` (D-053).
 
 ### v0.3 — 2026-11-16
 - D-025 VPS (hardening dasar, supervisor/systemd), D-033 cakupan import disetujui, D-027 pengamanan sistem lama dilaporkan selesai.

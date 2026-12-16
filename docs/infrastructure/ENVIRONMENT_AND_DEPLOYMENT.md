@@ -1,6 +1,6 @@
 # Environment and Deployment — Goldengrove
 
-> **Status dokumen:** Draft v0.4 · **Terakhir diperbarui:** 2026-11-20 · **Pemilik:** Rifan Heriyadi (Owner)
+> **Status dokumen:** Draft v0.5 · **Terakhir diperbarui:** 2026-12-16 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Rencana environment lokal, testing, staging, production, variabel konfigurasi, dan konfigurasi Claude Code khusus proyek. Semua `PLANNED`. Prinsip konfigurasi mengikuti D-007 dan D-008. Langkah deploy rinci ada di [DEPLOYMENT_RUNBOOK](DEPLOYMENT_RUNBOOK.md).
 > Dokumen ini hanya memuat **nama** variabel, tidak pernah nilainya.
 
@@ -30,6 +30,7 @@ Tidak ada perubahan environment variable global Windows (D-007). Semua konfigura
 | Development (lokal) | `.env` (tidak di-commit) | `goldengrove` | `APP_DEBUG=true` boleh. |
 | Testing | `.env.testing` (tidak berisi rahasia; boleh di-commit bila tanpa rahasia — perlu konfirmasi) | `goldengrove_test` | Dipakai `php artisan test`. |
 | Staging | Secret di server | terpisah | Opsional; bisa berupa database/virtual host terpisah di VPS yang sama (detail OQ-33). |
+| Development server | `.env` di `~/goldengrove-dev` pada cPanel Jagoan Hosting (D-053) | database khusus dev | `APP_ENV=staging`, `APP_DEBUG=false`; deploy dari branch `dev` lewat `.cpanel.yml` (DEPLOYMENT_RUNBOOK §6). |
 | Production | Secret di server (VPS, D-025) | terpisah | `APP_DEBUG=false` (SR-25). |
 
 Credential tidak dipakai lintas proyek; `.env` Tuffero tidak dipakai (D-007).
@@ -71,6 +72,7 @@ Konfigurasi Claude Code global tidak diubah (D-007).
 - **Target hosting: VPS** (D-025). Penyedia, spesifikasi, sistem operasi, domain, dan strategi backup belum diputuskan (OQ-33); dokumen ini menjaga isinya generik dan `PLANNED`.
 - Kebutuhan VPS minimum: PHP sesuai Laravel + ekstensi yang diperlukan, MySQL, web server (Nginx/Apache) dengan document root `public/`, HTTPS (sertifikat otomatis), **cron** untuk scheduler (termasuk kedaluwarsa booking menunggu approval), **queue worker** di bawah supervisor atau systemd, penyimpanan file privat untuk bukti bayar, backup database **dan** file bukti bayar.
 - Hardening dasar VPS (perlu dipenuhi sebelum production): firewall (hanya port SSH, 80, 443 terbuka), login SSH dengan kunci dan tanpa password/root, pembaruan keamanan OS otomatis, pengguna non-root untuk aplikasi, MySQL hanya mendengarkan `localhost`, permission `storage/` minimal, fail2ban atau setara. Detail menunggu OQ-33.
+- **Server development: cPanel Jagoan Hosting** (D-053), bukan untuk production. Git™ Version Control cPanel menarik branch `dev` dari GitHub; `.cpanel.yml` menyalin kode ke `~/goldengrove-dev`. Shared hosting tidak menjalankan queue worker permanen; scheduler lewat Cron Jobs cPanel.
 - Langkah deploy, verifikasi, rollback, dan cut-over dari sistem lama: [DEPLOYMENT_RUNBOOK](DEPLOYMENT_RUNBOOK.md).
 
 ## 7. `.gitignore` minimum — `PLANNED`
@@ -78,6 +80,9 @@ Konfigurasi Claude Code global tidak diubah (D-007).
 `.env`, `.env.*` (kecuali `.env.example` dan, bila disetujui, `.env.testing`), `/vendor`, `/node_modules`, `/public/build`, `/storage/*.key`, `.claude/settings.local.json`, file credential Google, dump database, ekspor xlsx berisi data pribadi.
 
 ## Riwayat versi
+
+### v0.5 — 2026-12-16
+- Server development di cPanel Jagoan Hosting (D-053).
 
 ### v0.3 — 2026-11-16
 - D-024/D-025/D-028/D-031: `git init` dilakukan, hosting VPS, locale `id` + fallback `en`, WhatsApp API ditunda; hardening VPS dasar.
