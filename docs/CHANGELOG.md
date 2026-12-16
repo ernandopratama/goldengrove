@@ -3,6 +3,78 @@
 > **Status dokumen:** Draft v0.12 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Riwayat perubahan kode dan dokumen, terbaru di atas. Format entri: `## YYYY-MM-DD — judul (D-/OQ- terkait)`, lalu Status, Perubahan, Diuji, Belum. Bila file menjadi terlalu panjang, entri lama dipindah ke arsip per tahun.
 
+## 2026-12-14 — Paket sesi coaching di server (D-050)
+
+- **Status:** `IMPLEMENTED` (`app/Models/Package.php`, `PackageController`, `BookingService`, `ScheduleController`, `public/app`), diuji di `tests/Feature/DeskPackageTest.php`.
+- **Skema:** migration `2026_12_14_000002` (tabel `packages`, kolom `booking_sessions.package_id`). Di server lain jalankan `php artisan migrate`.
+- **Perilaku:** admin/finance menambah paket di halaman Customer; front office bisa memilihnya saat booking. Coaching gratis, court dan ball boy tetap ditagih. Kuota kembali bila batal, reschedule, atau hapus; tidak bila no show. Booking ditolak bila kuota kurang, paket kedaluwarsa di tanggal sesi, bukan milik customer, atau kelas bukan coaching.
+- **Perbaikan:** `BookingService` memanggil `fail()` yang tidak ada, sehingga validasi "pilih coach/court" dan "jam selesai" menghasilkan error server 500; kini 422 dengan pesan.
+- **Belum:** mengubah atau menonaktifkan paket, dan penjualan/pembayaran paket.
+
+## 2026-12-14 — Booking online pelanggan + Midtrans (D-052)
+
+- **Status:** `IMPLEMENTED`, diuji di `tests/Feature/OnlineBookingTest.php` dengan Midtrans tiruan; **belum diuji terhadap sandbox Midtrans asli**. Di server lain jalankan `php artisan migrate`.
+- **Pelanggan:** `/app` halaman `#/reservasi` (pilih kelas, coach, tanggal lewat kalender bulanan, jam dikelompokkan pagi sampai malam, court, data, bayar) dan halaman status.
+- **Halaman depan:** satu tata letak untuk HP, tablet, dan desktop (`public/app/landing.css`): ajakan booking, empat court dilihat dari atas dengan status saat ini, jam kosong hari ini yang bisa digeser di HP.
+- **Admin:** `#/online` untuk melihat bukti, menyetujui, menolak, dan menandai uang yang sudah dikembalikan.
+- **Konfigurasi:** `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION`. Tanpa key, pilihan Midtrans disembunyikan. URL notifikasi di dashboard Midtrans: `https://<domain>/api/online/midtrans`.
+- **Keamanan:** endpoint publik dibatasi per IP, POST memakai CSRF; notifikasi Midtrans diperiksa tanda tangan dan nominalnya; bukti diperiksa isinya dan disimpan di disk privat; data customer lama hanya dipakai bila nama dan nomor cocok. Belum ada captcha atau verifikasi WA (OQ-35).
+
+## 2026-12-14 — Penyesuaian dengan PANDUAN v6 (D-051)
+
+- **Status:** `IMPLEMENTED`, diuji di `tests/Feature/DeskParityTest.php`. Di server lain jalankan `php artisan migrate` (migration `2026_12_14_000003`).
+- **Keamanan:** `/api/snapshot` untuk front office tidak lagi memuat invoice, alokasi, atau harga sesi; pratinjau harga sesi hanya akses penuh. Layar dan tiket front office tanpa angka uang.
+- **Front office:** boleh membatalkan dan menghapus sesi yang belum ada uang masuk.
+- **Tarif court:** centang "Hitung ulang" kini menghitung ulang biaya court sesi terjadwal/selesai yang belum dibayar.
+- **Nomor WA staf:** diisi di Data usaha (admin/finance).
+- **Bukti dari iPhone:** `POST /api/inbox` (tanpa sesi; hanya kunci rahasia, gambar maks 5 MB, antrean maks 50, 20 kiriman/menit), kotak masuk di halaman Bukti TF, kunci bisa diganti. Butuh server yang bisa dijangkau HP lewat HTTPS.
+- **Tidak dibangun:** sinkron Google Sheets.
+
+## 2026-12-14 — Bilah total Booking baru di tablet dan desktop (D-048)
+
+- **Status:** `IMPLEMENTED` (`public/app/desktop.css`, `app.js`, `index.html`).
+- **Perubahan:** bilah total dan Simpan kini selebar area formulir, berbentuk kartu mengambang, dengan ringkasan tanggal, jam, court, dan kelas. Perhitungan harga dan penyimpanan tidak berubah. HP tidak berubah.
+- **Diuji:** di browser pada 768, 1280, 1920, dan 390 px; `php artisan test`.
+
+## 2026-12-14 — Loader dan transisi pindah halaman (D-048)
+
+- **Status:** `IMPLEMENTED` (`public/app/app.js` `pageChange`, `index.html`).
+- **Perubahan:** di 768 px ke atas, pindah halaman menampilkan loader kubus (800 ms; dari Uiverse.io, csozidev, lisensi MIT, warna hijau Golden Grove). Di HP tanpa loader: halaman baru masuk dari kanan, kembali ke halaman sebelumnya masuk dari kiri. Muat pertama dan muat ulang halaman yang sama tanpa efek; "kurangi gerak" tetap dihormati.
+- **Diuji:** di browser pada 390 dan 1280 px (arah geser, loader); `php artisan test`.
+- **Belum:** belum dicoba di HP fisik.
+
+## 2026-12-14 — Halaman depan pengunjung baru untuk tablet dan desktop (D-048)
+
+- **Status:** `IMPLEMENTED` (`public/app/app.js` `renderPublic`, `desktop.css`, `index.html`).
+- **Perubahan:** di lebar 768 px ke atas, halaman sebelum login menampilkan menu atas (Jadwal, Lokasi, Masuk staf), judul dengan tombol booking, papan jam kosong per court hari ini (jam kosong membuka WhatsApp dengan court dan jam terisi), status tiap court, serta jam buka, lokasi, dan Instagram dari pengaturan. Data diambil dari papan publik yang sudah ada (tanpa nominal dan nomor WA pelanggan). HP tidak berubah.
+- **Diuji:** dicek di 390, 768, 1280, 1920 px, tema terang dan gelap, tanpa gulir samping dan tanpa error konsol; `php artisan test`.
+
+## 2026-12-14 — Aplikasi v6 responsif: HP, tablet, desktop (D-048)
+
+- **Status:** `IMPLEMENTED` (`public/app/desktop.css`, `app.js`).
+- **Perubahan:** tampilan desktop sebelumnya baru aktif di lebar 1100 px, sehingga laptop berskala 125–150% dan tablet mendapat tampilan HP. Kini: di bawah 768 px tampilan HP; 768–1099 px sidebar ikon (bisa dibuka) dan kartu dirapatkan; 1100 px ke atas sidebar penuh. Di 768 px ke atas lembar bawah menjadi jendela tengah, dan halaman pengunjung memakai lebar layar.
+- **Diuji:** lima lebar (390, 768, 1024, 1366, 1920), 15 halaman tanpa gulir samping; `php artisan test`.
+- **Belum:** belum dicoba di HP dan tablet fisik.
+
+## 2026-12-14 — Keamanan: front office tidak bisa lagi membuat saldo customer dari sesi terbayar
+
+- **Status:** `IMPLEMENTED` (`app/Http/Controllers/Desk/CourtSessionController.php`, `lang/*/desk.php`), diuji di `tests/Feature/DeskBookingTest.php`.
+- **Perubahan:** bila sesi sudah punya pembayaran, mengubah statusnya ke `no_show` atau `rescheduled` (keduanya memindahkan uang menjadi saldo customer) hanya boleh akses penuh; sebelumnya front office bisa memakainya bersama pelunasan AYO untuk membuat saldo tanpa uang masuk. Sesi belum dibayar tetap bisa ditandai front office; `cancelled` tetap khusus akses penuh.
+- **Diuji:** `php artisan test`.
+- **Belum:** pelunasan AYO oleh front office masih tanpa bukti bayar (perilaku v6); perlu keputusan pemilik bila ingin dicek ulang admin.
+
+## 2026-12-14 — Alamat utama membuka aplikasi (`/`)
+
+- **Status:** `IMPLEMENTED` (`routes/web.php`).
+- **Perubahan:** `/` kini menampilkan aplikasi tanpa `/app/` di bilah alamat (aset dilayani dari `public/app` lewat route; `/app/` tetap berfungsi); daftar prototipe UI pindah ke `/dev` (hanya lokal).
+- **Diuji:** `php artisan test`; alamat dibuka di browser.
+
+## 2026-12-14 — Aplikasi v6 desktop: Beranda mengikuti acuan, halaman menu selebar layar, fitur dari prototipe (D-048)
+
+- **Status:** `IMPLEMENTED` (`public/app/desktop.css`, `app.js`, `index.html`).
+- **Perubahan:** Beranda desktop (ikon di kartu angka, grafik mingguan bergaris, kartu pembayaran dengan rincian, kartu "Sesi per jam"); semua halaman menu memakai lebar penuh dengan daftar berkolom; dari prototipe dipindahkan scrollbar tipis `#1F5A2A`, tombol melayang "Ke atas" dan "Booking baru", dan lonceng notifikasi (ringkasan bukti masuk, belum lunas, butuh ball boy hari ini). HP hanya mendapat scrollbar dan tombol "Ke atas".
+- **Diuji:** browser 1280 px (15 halaman tanpa gulir samping) dan 375 px; `php artisan test`.
+
 ## 2026-12-14 — Aplikasi v6 desktop: struktur bilah atas dan sidebar disamakan dengan acuan (D-048)
 
 - **Status:** `IMPLEMENTED` (`public/app/desktop.css`, `app.js`, `index.html`).

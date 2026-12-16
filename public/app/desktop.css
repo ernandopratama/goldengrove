@@ -1,14 +1,46 @@
-/* Tampilan desktop (≥1100px): sidebar, bilah atas, dan dashboard Beranda. HP tidak berubah. Warna memakai token di index.html. */
+/* Tampilan tablet dan desktop (≥768px): sidebar, bilah atas, dan dashboard Beranda. HP tidak berubah. Warna memakai token di index.html. */
 .side, .deskonly { display: none; }
 
-@media (min-width: 1100px) {
+/* scrollbar tipis hijau di semua halaman (dipindah dari prototipe) */
+:root { scrollbar-width: thin; scrollbar-color: #1F5A2A transparent; }
+
+/* tombol melayang: ke atas (semua lebar), Booking baru (desktop; di HP sudah ada di bilah bawah) */
+.fab { position: fixed; right: 16px; bottom: calc(76px + var(--safe-b)); z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.fab svg { width: 20px; height: 20px; }
+.fab .up { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--brand); background: var(--surface); color: var(--brand-tx); display: grid; place-items: center; box-shadow: var(--shadow); }
+.fab .new { display: none; }
+body.public .fab, body:has(.sheet.on) .fab, body:has(#app.hidden) .fab, body[data-route="booking"] .fab .new, body[data-route="booking"] .fab { display: none; }
+
+@media (min-width: 768px) {
   body:not(.public) .nav { display: none; }
   body:not(.public) .side { display: flex; }
   body:not(.public) .deskonly { display: grid; }
   body:not(.public) main, body:not(.public) .top, body:not(.public) .datebar { max-width: none; }
   body:not(.public) main { max-width: none; margin-left: 324px; margin-right: 20px; padding-bottom: 32px; }
   body.rail:not(.public) main { margin-left: 112px; }
-  body:not(.public) .view:not(#v-home) { max-width: 900px; margin-inline: auto; }
+  .fab { right: 24px; bottom: 24px; }
+  body:not(.public) .fab .new { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 999px; background: var(--brand); color: var(--on-brand); font-weight: 700; font-size: 13.5px; text-decoration: none; box-shadow: var(--shadow); }
+  body:not(.public)[data-route="booking"] .fab .new { display: none; }
+
+  /* ---------- halaman menu selain Beranda: selebar konten ---------- */
+  body:not(.public) .view:not(#v-home) { padding-top: 16px; }
+  body:not(.public) .view .pad, body:not(.public) .view > .list, body:not(.public) .view > .search { padding-inline: 0; margin-inline: 0; }
+  body:not(.public) .view > .toolrow, body:not(.public) .view > .tabs { padding-inline: 0; }
+  body:not(.public) .view > .sum { margin-inline: 0; }
+  body:not(.public) .view .seg.wide, body:not(.public) .view .grid2 { max-width: 560px; }
+  body:not(.public) .view .pad > .inp, body:not(.public) #cuList > .inp, body:not(.public) .view > .search { max-width: 560px; }
+  #billList, #sesOut, #cuOut, #comOut, #recList, #enrList, #tplList, #remList, #remPeople { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px 12px; align-items: start; }
+  :is(#billList, #sesOut, #cuOut, #comOut, #recList, #enrList, #tplList, #remList, #remPeople) > :is(p, .empty, .sec, .btn, .spin, .warnbox, .okbox, table) { grid-column: 1 / -1; }
+  :is(#billList, #sesOut, #cuOut, #comOut, #recList, #enrList, #tplList, #remList, #remPeople) > :is(.item, .card, .rbox) { margin: 0; }
+  #v-laporan .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #v-laporan .kpi.big { grid-column: 1 / -1; }
+  body:not(.public) #repPdf { max-width: 560px; }
+  #v-data .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; align-items: start; }
+  #v-data .pad > .sec { display: none; }
+  #bkForm:not(.hidden) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; align-items: start; }
+  #bkForm > :not(.group) { grid-column: 1 / -1; }
+  #v-berulang-baru .pad, #v-academy-baru .pad, #v-doc, #v-bukti .pad, #v-staf .pad { max-width: 760px; margin-inline: auto; }
+  #v-papan .datebar { border: 1px solid var(--line); border-radius: 16px; }
   body:not(.public) .quote { left: 324px; bottom: 0; }
   body.rail:not(.public) .quote { left: 112px; }
   body:not(.public) .datebar { top: calc(var(--topH, 58px) + 16px); }
@@ -106,22 +138,138 @@
   .dash .stat2 small { font-size: 12px; font-weight: 600; color: var(--ink2); }
   .dash .stat2 b { font: 800 30px/1.1 "Jakarta"; margin-top: 14px; font-variant-numeric: tabular-nums; }
   .dash .stat2 span { margin-top: auto; padding-top: 14px; font-size: 12px; color: var(--muted); }
+  .dash .stat2 { position: relative; }
+  .chipico { position: absolute; top: 16px; right: 16px; width: 30px; height: 30px; border-radius: 50%; background: var(--surface2); color: var(--ink2); display: grid; place-items: center; font-style: normal; }
+  .chipico svg { width: 15px; height: 15px; }
+  .chipico.warn { background: var(--bad-soft); color: var(--bad); }
+  .dash .stat2 u { display: flex; gap: 5px; margin-top: 18px; text-decoration: none; }
+  .dash .stat2 u i { width: 7px; height: 3px; border-radius: 2px; background: var(--line2); }
+  .dash .stat2 u i.now { background: var(--accent); }
+  .dash .stat2 .go::after { content: "›"; float: right; font-size: 18px; line-height: 1; color: var(--ink2); }
+  .dash .hello .btn { gap: 7px; padding-inline: 18px; }
+  .dash .hello .btn svg { width: 16px; height: 16px; }
+  .dash header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dash header h3 { display: flex; align-items: center; gap: 8px; }
+  .dash header h3 svg { width: 17px; height: 17px; }
+  .dash header em { font-style: normal; font-weight: 700; font-size: 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
   .dash .chart { grid-column: span 8; }
   .dash .gauge { grid-column: span 4; text-align: center; }
   .dash .gauge h3 { text-align: left; }
-  .dash .key { display: flex; gap: 16px; margin: 10px 0; font-size: 12px; color: var(--muted); }
+  .dash .key { display: flex; gap: 16px; margin: 10px 0 16px; font-size: 12px; color: var(--muted); }
   .dash .key i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); margin-right: 6px; }
   .dash .key i.b { background: var(--accent); }
-  .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; height: 190px; }
-  .bars > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; font-size: 11.5px; color: var(--muted); }
-  .bars i { display: block; width: 100%; max-width: 42px; border-radius: 6px; background: var(--brand); }
-  .bars i.b { background: var(--accent); }
-  .bars b { color: var(--ink); font-size: 12px; }
-  .gauge svg { width: 100%; max-width: 260px; margin-top: 8px; }
+  .plot { position: relative; height: 210px; padding-bottom: 22px; }
+  .plot .grid { position: absolute; inset: 0 0 22px; display: flex; flex-direction: column; justify-content: space-between; }
+  .plot .grid span { position: relative; height: 1px; margin-left: 26px; background: var(--line); }
+  .plot .grid small { position: absolute; right: calc(100% + 10px); top: -8px; font-size: 11px; color: var(--muted); }
+  .bars { position: absolute; inset: 0 0 22px 26px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+  .bars > div { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: 0; height: 100%; }
+  .bars i { display: block; width: 100%; max-width: 34px; background: var(--brand); }
+  .bars i.b { background: var(--accent); border-radius: 6px 6px 0 0; }
+  .bars small { position: absolute; top: calc(100% + 6px); font-size: 11.5px; color: var(--muted); }
+  .nodata { position: absolute; inset: 0 0 22px 26px; margin: 0; display: grid; place-content: center; color: var(--muted); font-size: 12.5px; }
+  .gauge svg { width: 100%; max-width: 250px; margin-top: 8px; }
   .gauge .pct { font: 800 32px/1 "Jakarta"; margin-top: -34px; }
   .gauge p { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+  .gauge dl { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin: 14px 0 12px; padding-top: 12px; text-align: left; }
+  .gauge dl div:last-child { text-align: right; }
+  .gauge dt { font-size: 11.5px; color: var(--muted); }
+  .gauge dd { margin: 0; font-weight: 800; font-size: 16px; }
+  .gauge .note { display: block; text-align: left; background: var(--surface2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13px; }
+  .dash .hours { grid-column: 1 / -1; }
+  .hbars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; gap: 8px; height: 150px; margin-top: 14px; }
+  .hbars > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
+  .hbars b { color: var(--ink); }
+  .hbars i { display: block; width: 100%; max-width: 28px; border-radius: 6px; background: var(--brand); }
+  .blank { margin-top: 14px; border: 1px dashed var(--line2); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .blank svg { width: 40px; height: 40px; padding: 10px; border-radius: 12px; background: var(--surface2); }
+  .blank span { color: var(--muted); font-size: 12.5px; }
+  .notif { position: relative; }
+  .notif summary { list-style: none; position: relative; cursor: pointer; }
+  .notif summary::-webkit-details-marker { display: none; }
+  .notif .drop { position: absolute; right: 0; top: calc(100% + 8px); width: 280px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 8px; z-index: 40; }
+  .notif .drop a { display: block; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--ink); font-size: 13px; }
+  .notif .drop a:hover { background: var(--surface2); }
+  .notif .drop p { margin: 0; padding: 10px 12px; color: var(--muted); font-size: 13px; }
+  body:not(.public) .top .notif em { position: absolute; top: 2px; right: 2px; background: var(--bad); color: var(--surface); border-radius: 999px; min-width: 16px; height: 16px; font: 800 10px/16px "Jakarta"; font-style: normal; text-align: center; }
   .dash .half { grid-column: span 6; padding: 14px 0; }
   .dash .half h3 { padding: 0 20px 10px; }
   .dash .half .courts { grid-template-columns: 1fr 1fr; padding: 0 14px; }
   .dash .half .agenda { margin: 0 14px; }
+}
+
+/*
+ * Tiga tingkat: HP (< 768 px, tampilan asli v6), tablet (768–1099 px, sidebar ikon), desktop (≥ 1100 px, sidebar penuh).
+ * Aturan di bawah merapatkan isi untuk tablet dan laptop kecil.
+ */
+@media (min-width: 768px) {
+  #billList, #sesOut, #cuOut, #comOut, #recList, #enrList, #tplList, #remList, #remPeople { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+
+  /* lembar bawah HP menjadi jendela di tengah layar */
+  .sheet { left: 50%; right: auto; top: 50%; bottom: auto; width: min(560px, 92vw); max-height: 88vh; border-radius: 24px; padding-top: 16px; opacity: 0; transform: translate(-50%, -46%); transition: transform .2s cubic-bezier(.23,1,.32,1), opacity .2s, visibility .2s; }
+  .sheet.on { opacity: 1; transform: translate(-50%, -50%); }
+  .sheet .grab { display: none; }
+  .toast { left: auto; right: 24px; bottom: 88px; max-width: 360px; }
+
+}
+@media (min-width: 768px) and (max-width: 1399px) {
+  .dash .hello { grid-column: 1 / -1; }
+  .dash .stat2 { grid-column: span 4; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .dash .chart, .dash .gauge, .dash .half { grid-column: 1 / -1; }
+  .dash { gap: 12px; padding: 16px 0; }
+  body:not(.public) .top { margin-inline: 16px; padding-left: 14px; gap: 4px; }
+  body:not(.public) main { margin-right: 16px; }
+  .wordmark { width: 72px; }
+  .who summary span, .who summary::after { display: none; }
+  .side { left: 16px; }
+  body.rail:not(.public) main { margin-left: 104px; }
+  body.rail:not(.public) .quote { left: 104px; }
+  #v-laporan .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #v-data .pad { grid-template-columns: 1fr; }
+  .hbars { gap: 3px; }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  #bkForm:not(.hidden) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- menu pengunjung di bilah atas (tablet dan desktop) ---------- */
+.pubnav { display: none; }
+@media (min-width: 768px) {
+  body.public main, body.public .top, body.public .datebar { max-width: 1680px; }
+  body.public .top { border-bottom: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 14px 24px; }
+  body.public .top h1 { font-size: 18px; }
+  body.public .pubnav { display: flex; align-items: center; gap: 4px; }
+  body[data-route="staf"] .pubnav { display: none; }
+  .pubnav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; color: var(--ink2); font-weight: 600; font-size: 13.5px; text-decoration: none; }
+  .pubnav a.staf { border: 1px solid var(--line2); margin-inline: 6px; color: var(--ink); }
+}
+@media (min-width: 768px) and (hover: hover) {
+  .pubnav a:hover { background: var(--surface2); }
+}
+
+/* ---------- bilah total dan Simpan pada Booking baru (tablet dan desktop) ---------- */
+@media (min-width: 768px) {
+  body:not(.public) .quote { left: 324px; right: 20px; bottom: 16px; max-width: none; margin: 0; gap: 16px; padding: 14px 14px 14px 22px; border-radius: 24px; box-shadow: 0 14px 34px rgba(10, 30, 20, .28); }
+  body.rail:not(.public) .quote { left: 112px; }
+  .quote .q { flex: 0 0 auto; min-width: 140px; max-width: 260px; }
+  .quote .q b { font-size: 30px; letter-spacing: -.02em; }
+  .quote .qsum { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; min-width: 0; }
+  .qsum div { padding: 8px 11px; border-radius: 14px; background: rgba(241, 238, 223, .09); }
+  .qsum dt { font-size: 11.5px; color: #c5c9bd; }
+  .qsum dd { margin: 2px 0 0; font-weight: 700; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .qsum dd.empty-v { font-weight: 500; color: #c5c9bd; }
+  .quote .btn { flex: 0 0 auto; min-width: 150px; min-height: 56px; border-radius: 999px; font-size: 16px; transition: transform .16s cubic-bezier(.23, 1, .32, 1), filter .16s; }
+  .quote .btn:active { transform: scale(.97); }
+  body[data-route="booking"]:not(.public) main { padding-bottom: 128px; }
+  body.loading .quote { visibility: hidden; }
+}
+@media (min-width: 768px) and (hover: hover) { .quote .btn:hover { filter: brightness(1.08); } }
+@media (min-width: 768px) and (max-width: 1099px) {
+  body:not(.public) .quote { left: 312px; right: 16px; flex-wrap: wrap; gap: 12px; }
+  body.rail:not(.public) .quote { left: 104px; }
+  .quote .qsum { order: 3; flex-basis: 100%; }
+  .quote .q { flex: 1; }
+  body[data-route="booking"]:not(.public) main { padding-bottom: 200px; }
 }

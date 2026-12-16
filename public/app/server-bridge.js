@@ -129,6 +129,13 @@
     fn_invoice_remove_item: a => write('DELETE', 'invoices/' + a.p_invoice + '/items', a),
     fn_record_payment: async a => ok(await write('POST', 'invoices/' + a.p_invoice + '/payments', a)),
     fn_save_enrollment: a => write('POST', 'enrollments', a.p),
+    fn_set_staff_phone: async a => ok(await request('PUT', 'staff/' + a.p_staff + '/phone', { phone: a.p_phone })),
+    fn_inbox_list: async () => ok(await request('GET', 'inbox')),
+    fn_inbox_count: async () => ok(await request('GET', 'inbox?count=1')).count,
+    fn_inbox_done: async a => ok(await request('DELETE', 'inbox/' + a.p_id)),
+    fn_inbox_key: async () => ok(await request('GET', 'inbox-key')).key,
+    fn_inbox_new_key: async () => ok(await request('POST', 'inbox-key')).key,
+    fn_add_package: async a => ok(await write('POST', 'customers/' + a.p_customer + '/packages', a.p)),
 
     // ---- booking berulang, shift ball boy, laporan
     fn_save_recurring_rule: a => write('POST', 'recurring-rules', a.p),

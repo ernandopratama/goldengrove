@@ -152,7 +152,7 @@ class QuoteService
         return (float) (BusinessSetting::find($key)->value ?? 0);
     }
 
-    private static function minutes(string $time): int
+    public static function minutes(string $time): int
     {
         [$hour, $minute] = array_map('intval', explode(':', $time));
 

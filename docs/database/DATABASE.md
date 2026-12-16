@@ -153,6 +153,10 @@ Migration `database/migrations/2026_12_10_000001_*` s.d. `_000005_*`; nama kolom
 | `booking_sessions` | Satu sesi per court: waktu, court, coach, ball boy, status, snapshot harga, diskon, komisi; soft delete | Waktu, court, coach, kelas, status |
 | `booking_session_customer` | Peserta per sesi | Tidak |
 | `academy_enrollments` | Murid, paket, periode, kuota, harga disepakati | Tidak |
+| `packages` | Paket sesi coaching per customer: nama, jumlah sesi, berlaku sampai (D-050). Kuota terpakai dihitung dari `booking_sessions.package_id`, tidak disimpan | Tidak |
+| `proof_inbox` | Antrean bukti transfer dari Pintasan iPhone (berkas di disk privat, terhapus setelah 14 hari) | Tidak |
+| `desk_secrets` | Rahasia aplikasi terenkripsi (kunci kotak masuk) | Tidak |
+| `online_orders` | Booking online pelanggan: cara bayar, status, nominal, bukti, batas tahan slot (D-052) | Ya |
 | `invoices`, `invoice_items` | Invoice (nomor `INV/YYYYMM/NNNN`, `draft`/`sent`/`void`) dan isinya (sesi atau paket) | Tidak |
 | `payments`, `payment_allocations` | Uang masuk dan pembagiannya ke sesi/paket; pembayaran tidak dihapus | Tidak |
 | `customer_credits` | Saldo customer (kelebihan bayar, sesi batal) | Tidak |

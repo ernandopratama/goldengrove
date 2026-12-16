@@ -1113,7 +1113,7 @@
 
   // Jadwal, booking, dan tagihan milik server. Salinan di sini hanya untuk dibaca layar yang
   // masih memakai tiruan (rincian invoice, laporan, dsb.).
-  const SERVER_TABLES = ['bookings', 'sessions', 'invoices', 'invoice_items', 'payments', 'payment_allocations', 'customer_credits', 'academy_enrollments', 'recurring_rules', 'ballboy_shifts', 'reminder_log'];
+  const SERVER_TABLES = ['bookings', 'sessions', 'invoices', 'invoice_items', 'payments', 'payment_allocations', 'customer_credits', 'academy_enrollments', 'recurring_rules', 'ballboy_shifts', 'reminder_log', 'packages'];
   function setSnapshot(data) {
     if (!db.server_bookings) {
       // data transaksi fiktif dibuang sekali, supaya tidak bercampur dengan data asli

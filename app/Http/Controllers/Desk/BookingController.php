@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Desk;
 
 use App\Domain\Booking\BookingService;
 use App\Domain\Booking\CustomerService;
+use App\Domain\Booking\OnlineBookingService;
 use App\Domain\Pricing\QuoteService;
 use App\Http\Controllers\Controller;
 use App\Models\ClassType;
@@ -27,6 +28,7 @@ class BookingController extends Controller
             'p_coach' => ['nullable', Rule::exists('staff', 'id')],
             'p_use_ballboy' => ['nullable', 'boolean'],
             'p_scheme' => ['nullable', Rule::in(['standard', 'owner'])],
+            'p_package' => ['nullable', Rule::exists('packages', 'id')],
         ]);
         $this->assertMayDiscount(($data['p_scheme'] ?? 'standard') === 'owner');
 
@@ -34,11 +36,14 @@ class BookingController extends Controller
             ClassType::findOrFail($data['p_class']), $data['p_date'], $data['p_start'], $data['p_end'],
             (int) ($data['p_participants'] ?? 1), $data['p_coach'] ?? null, (bool) ($data['p_use_ballboy'] ?? false),
             ($data['p_scheme'] ?? 'standard') === 'owner',
+            coachingPct: empty($data['p_package']) ? null : 100.0,
         )]);
     }
 
     public function store(Request $request, BookingService $bookings): JsonResponse
     {
+        app(OnlineBookingService::class)->expire();
+
         $data = $request->validate([
             'class_type_id' => ['required', Rule::exists('class_types', 'id')],
             'date' => ['required', 'date_format:Y-m-d'],
@@ -54,6 +59,7 @@ class BookingController extends Controller
             'participant_ids.*' => ['string', Rule::exists('customers', 'id')],
             'participant_count' => ['nullable', 'integer', 'between:1,20'],
             'use_ballboy' => ['nullable', 'boolean'],
+            'package_id' => ['nullable', Rule::exists('packages', 'id')],
             'channel' => ['nullable', Rule::in(['direct', 'ayo'])],
             'scheme' => ['nullable', Rule::in(['standard', 'owner'])],
             'repeat_weeks' => ['nullable', 'integer', 'between:1,12'],

@@ -200,12 +200,14 @@
     });
     y += groups.length * 17 - 8; hline(y); y += 20;
     const perPerson = t.booking.category !== 'rental' && first.participant_count > 1 && totals.total > 0;
+    if (totals.total > 0) {
     { const yy = y; at(c => {
       c.textAlign = 'left'; c.fillStyle = C.ink; c.font = SANS(600, 11.5); c.fillText('Total', X, yy);
       if (perPerson) { c.fillStyle = C.muted; c.font = SANS(400, 9.5); c.fillText(`${rp(totals.total / Math.max(1, sessions.length) / first.participant_count)} / orang / sesi`, X, yy + 13); }
       c.textAlign = 'right'; c.fillStyle = C.green; c.font = SANS(700, 18); c.fillText(rp(totals.total), R, yy + 2);
     }); }
     y += perPerson ? 30 : 20;
+    }
     if (totals.paid > 0) {
       const yy = y;
       at(c => {
@@ -338,7 +340,7 @@
     const pays = d.payments || [];
     if (pays.length) {
       add(44, (c, y) => { c.fillStyle = C.muted; c.textAlign = 'left'; c.font = F(700, 13); c.fillText('R I W A Y A T   P E M B A Y A R A N', M, y + 30); }, true);
-      const MET = { transfer: 'Transfer', qris: 'QRIS', cash: 'Tunai', ayo: 'AYO', credit: 'Saldo', unknown: 'Pembayaran' };
+      const MET = { transfer: 'Transfer', qris: 'QRIS', cash: 'Tunai', ayo: 'AYO', midtrans: 'Midtrans', credit: 'Saldo', unknown: 'Pembayaran' };
       pays.forEach(p => add(28, (c, y) => {
         c.textAlign = 'left'; c.fillStyle = '#4a4e47'; c.font = F(400, 15);
         c.fillText(fit(c, `${dShort(p.paid_on)}  ·  ${p.payer ? p.payer + '  ·  ' : ''}${MET[p.method] || p.method}${p.reference ? '  ·  ' + p.reference : ''}`, CW - 220), M, y + 20);

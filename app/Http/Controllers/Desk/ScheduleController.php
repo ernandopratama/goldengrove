@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Desk;
 
+use App\Domain\Booking\OnlineBookingService;
 use App\Domain\Booking\SessionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AcademyEnrollment;
@@ -13,6 +14,7 @@ use App\Models\Customer;
 use App\Models\CustomerCredit;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\Package;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Models\RecurringRule;
@@ -30,6 +32,8 @@ class ScheduleController extends Controller
     /** Jadwal untuk pengunjung: nama depan saja, tanpa uang dan nomor WA (fn_public_board). */
     public function public(Request $request): JsonResponse
     {
+        app(OnlineBookingService::class)->expire();
+
         $data = $request->validate(['from' => ['required', 'date_format:Y-m-d'], 'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from']]);
         $to = min($data['to'], Carbon::parse($data['from'])->addDays(self::MAX_DAYS)->toDateString());
 
@@ -65,13 +69,24 @@ class ScheduleController extends Controller
      */
     public function snapshot(): JsonResponse
     {
+        app(OnlineBookingService::class)->expire();
+
         // Rincian pembayaran, saldo, dan pendaftaran Academy hanya untuk akses penuh.
         $full = Auth::guard('desk')->user()->role->hasFullAccess();
 
+        $used = Package::usingSessions()->selectRaw('package_id, count(*) as total')->groupBy('package_id')->pluck('total', 'package_id');
+
         return response()->json([
-            'invoices' => Invoice::orderBy('seq')->get(['id', 'number', 'customer_id', 'issued_on', 'due_on', 'status', 'wa_sent_at', 'notes']),
-            'invoice_items' => InvoiceItem::orderBy('id')->get(),
-            'payment_allocations' => PaymentAllocation::get(),
+            // Front office ikut menerimanya supaya bisa memilih paket saat booking.
+            'packages' => Package::orderBy('created_at')->get()->map(fn (Package $package) => [
+                ...$package->only(['id', 'customer_id', 'name', 'total_sessions', 'expires_on']),
+                'used_sessions' => (int) ($used[$package->id] ?? 0),
+                'discount_scheme' => 'package',
+                'status' => 'active',
+            ]),
+            'invoices' => $full ? Invoice::orderBy('seq')->get(['id', 'number', 'customer_id', 'issued_on', 'due_on', 'status', 'wa_sent_at', 'notes']) : [],
+            'invoice_items' => $full ? InvoiceItem::orderBy('id')->get() : [],
+            'payment_allocations' => $full ? PaymentAllocation::get() : [],
             'payments' => $full ? Payment::orderBy('paid_at')->get()->makeHidden(['created_at', 'updated_at', 'created_by']) : [],
             'customer_credits' => $full ? CustomerCredit::orderBy('created_at')->get() : [],
             'academy_enrollments' => $full ? AcademyEnrollment::orderBy('starts_on')->get() : [],
@@ -87,6 +102,11 @@ class ScheduleController extends Controller
             'sessions' => BookingSession::with('participants:id')->get()->map(fn (BookingSession $session) => [
                 ...$session->makeHidden(['participants', 'created_at', 'updated_at', 'deleted_at'])->toArray(),
                 'participants' => $session->participants->pluck('id'),
+                // Front office tanpa angka uang (D-051).
+                ...($full ? [] : array_fill_keys([
+                    'court_fee_list', 'coaching_fee_list', 'court_discount_pct', 'coaching_discount_pct',
+                    'court_fee_net', 'coaching_fee_net', 'addon_total', 'coach_commission', 'ballboy_commission',
+                ], 0)),
             ]),
         ]);
     }

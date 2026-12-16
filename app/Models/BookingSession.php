@@ -15,7 +15,7 @@ class BookingSession extends Model
     use HasUlids, SoftDeletes;
 
     protected $fillable = [
-        'booking_id', 'session_date', 'start_time', 'end_time', 'court_id', 'coach_id', 'ballboy_id', 'needs_ballboy', 'status',
+        'booking_id', 'session_date', 'start_time', 'end_time', 'court_id', 'coach_id', 'ballboy_id', 'package_id', 'needs_ballboy', 'status',
         'participant_count', 'court_fee_list', 'coaching_fee_list', 'court_discount_pct', 'coaching_discount_pct',
         'court_fee_net', 'coaching_fee_net', 'addon_total', 'coach_commission', 'ballboy_commission', 'notes',
     ];

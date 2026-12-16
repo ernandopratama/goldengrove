@@ -1,0 +1,140 @@
+/* Booking online pelanggan. Warna dan huruf memakai token di index.html. */
+.rsv{--ease:cubic-bezier(.23,1,.32,1);--r:22px;--r-in:14px;display:grid;gap:14px;padding:12px 12px 24px;max-width:1080px;margin:0 auto}
+.rsv fieldset{margin:0 0 14px;padding:18px 16px;min-width:0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
+/* legend di-float supaya duduk di dalam kartu, bukan menimpa garisnya */
+.rsv legend{float:left;width:100%;margin:0 0 14px;padding:0;font:800 18px/1.2 "Jakarta",system-ui,sans-serif;letter-spacing:-.02em}
+.rsv legend+*{clear:left}
+.rlab{margin:16px 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.rerr{margin:6px 0;font-size:13.5px;font-weight:600;color:var(--bad)}
+.rerr:empty{display:none}
+.rnote{margin:10px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
+
+/* pilihan = radio asli yang disembunyikan, jadi bisa dipakai dengan keyboard */
+.pick{position:relative;display:block;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick>span{display:flex;flex-direction:column;justify-content:center;gap:3px;height:100%;min-height:48px;padding:12px 14px;border:1.5px solid transparent;border-radius:var(--r-in);background:var(--surface2);transition:transform .16s var(--ease),border-color .16s,background-color .16s}
+.pick small{font-size:12px;line-height:1.35;color:var(--muted);font-weight:500}
+.pick:active>span{transform:scale(.97)}
+.pick input:checked+span{border-color:var(--brand-tx);background:var(--soft);color:var(--soft-tx)}
+.pick input:checked+span small{color:inherit;opacity:.8}
+.pick input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.pick input:disabled+span{cursor:not-allowed;opacity:.4}
+
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.picks b{font-size:14px;line-height:1.3}
+.picks.pays{grid-template-columns:minmax(0,1fr)}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}
+.chip2>span{min-height:44px;min-width:48px;align-items:center;border-radius:999px;padding:8px 14px;font-weight:600}
+.chip2 input:checked+span,.time input:checked+span{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+
+/* kalender */
+.rwhenbox{container-type:inline-size}
+.rwhengrid{display:grid;gap:8px 24px;align-items:start}
+.cal{width:100%;max-width:380px;margin:0 auto}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calhead b{font-size:15px}
+.calhead button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:transform .16s var(--ease)}
+.calhead button:active{transform:scale(.94)}
+.calhead button:disabled{opacity:.3;cursor:default}
+.calhead button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.calhead svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.calgrid>abbr{font-size:11px;font-weight:700;color:var(--muted);text-decoration:none;padding:4px 0}
+.calday>span{align-items:center;min-height:0;height:auto;aspect-ratio:1;padding:0;border-radius:50%;background:transparent;font-weight:600;font-variant-numeric:tabular-nums}
+.calday.caltoday>span{border-color:var(--line2)}
+.calday input:checked+span{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.calday input:disabled+span{opacity:.28}
+
+.times{transition:opacity .16s}
+.times.busy{opacity:.45;pointer-events:none}
+.tgroup{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.tgroup>p{grid-column:1/-1;margin-bottom:0}
+.tgroup+.tgroup>p{margin-top:8px}
+.time>span{align-items:center;padding:8px 4px;gap:1px}
+.time b{font-size:15px;font-variant-numeric:tabular-nums}
+.time small{font-size:11px;font-variant-numeric:tabular-nums}
+
+@container (min-width:560px){
+  .rwhengrid{grid-template-columns:300px minmax(0,1fr)}
+  .rwhengrid>.rslots>:first-child>.rlab{margin-top:0}
+}
+
+/* court dilihat dari atas */
+.rcourts{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+.court>span{align-items:center;text-align:center;padding:12px 4px 10px}
+.court b{font-size:13.5px}
+.court svg{width:min(70%,58px);height:auto;margin-bottom:6px;fill:var(--surface);stroke:var(--brand-tx);stroke-width:2}
+.court svg .net{stroke:var(--accent);stroke-width:4}
+.court input:checked+span svg{fill:var(--brand2);stroke:var(--on-brand)}
+.court input:checked+span svg .net{stroke:var(--accent)}
+
+.rbank{display:grid;gap:2px;margin:12px 0;padding:16px;border-radius:var(--r-in);background:var(--soft);color:var(--soft-tx)}
+.rbank b{font-size:22px;letter-spacing:.03em;font-variant-numeric:tabular-nums;-webkit-user-select:all;user-select:all}
+.rcopy{justify-self:start;margin-top:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font-weight:700;cursor:pointer}
+
+.rsum{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.rsum p{margin:0}
+.rsum .rwhat{font-weight:700}
+.rsum .rwhen{color:var(--muted);margin-top:4px}
+.rsum .rtotal{font:800 30px/1.15 "Jakarta",system-ui,sans-serif;letter-spacing:-.025em;margin:16px 0;padding-top:16px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rsum .rtotal span{font:500 13.5px/1.4 "Jakarta",system-ui,sans-serif;letter-spacing:0;color:var(--muted)}
+.rsum .rerr{margin:0 0 10px}
+
+.rbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 22px;border:1px solid transparent;border-radius:999px;background:var(--brand);color:var(--on-brand);font:700 15px "Jakarta",system-ui,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation;transition:transform .16s var(--ease),opacity .16s}
+.rbtn:active{transform:scale(.97)}
+.rbtn:disabled{opacity:.6;cursor:wait}
+.rbtn.ghost{background:transparent;border-color:var(--line2);color:var(--ink)}
+.rbtn:focus-visible,.rcopy:focus-visible,.rfind summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.rfind{padding:4px 4px 0}
+.rfind summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--brand-tx)}
+
+.rdone{max-width:480px}
+.rticket{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--warn);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.rticket[data-status=paid]{border-top-color:var(--ok)}
+.rticket[data-status=rejected],.rticket[data-status=expired],.rticket[data-status=refund_needed]{border-top-color:var(--bad)}
+.rticket h2{margin:0 0 6px;font:800 22px/1.2 "Jakarta",system-ui,sans-serif;letter-spacing:-.02em}
+.rticket p{margin:0;color:var(--ink2)}
+.rticket .rcode{margin:16px 0;padding:12px 0;border-block:1px dashed var(--line2);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rcode b{font-size:24px;letter-spacing:.12em;-webkit-user-select:all;user-select:all}
+.rticket dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}
+.rticket dt{color:var(--muted)}
+.rticket dd{margin:0;font-weight:600;text-align:right}
+
+.rlist{max-width:720px}
+.rlist header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rlist p{margin:4px 0 0;font-size:13.5px;color:var(--ink2);overflow-wrap:anywhere}
+.rlist footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rlist footer .btn{width:auto;flex:1 1 130px}
+.rlist footer:empty{display:none}
+.rbadge{flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface3)}
+[data-status=review] .rbadge,[data-status=refund_needed] .rbadge{background:var(--warn-soft);color:var(--warn)}
+[data-status=paid] .rbadge{background:var(--ok-soft);color:var(--ok)}
+
+body[data-route=reservasi] .nav,body[data-route=reservasi] .fab{display:none}
+
+/* HP: total dan tombol selalu terlihat di bawah, dalam satu baris */
+@media (max-width:767px){
+  body[data-route=reservasi] .rsum{position:sticky;bottom:0;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;margin:0 -12px;border-width:1px 0 0;border-radius:22px 22px 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+  .rsum>.rerr{grid-column:1/-1;order:-1}
+  .rsum>.rbtn{width:auto}
+  .rsum .rwhat,.rsum .rnote{display:none}
+  .rsum .rwhen{font-size:12px;line-height:1.35;margin:0}
+  .rsum .rtotal{font-size:21px;margin:2px 0 0;padding:0;border:0}
+  .rsum .rtotal span{font-size:12px}
+}
+@media (min-width:768px){
+  .rsv{padding:24px 24px 48px}
+  .rsv:not(.rdone):not(.rlist){grid-template-columns:minmax(0,1fr) 300px;gap:14px 24px;align-items:start}
+  .rsv>.rsum{grid-column:2;grid-row:1;position:sticky;top:88px}
+  .rsv>form{grid-column:1;grid-row:1}
+  .rsv>.rfind{grid-column:1}
+  .rsv fieldset{padding:22px}
+  .picks:not(.pays){grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+}
+@media (hover:hover) and (pointer:fine){
+  .pick:hover input:not(:checked):not(:disabled)+span{border-color:var(--line2)}
+  .calhead button:hover:not(:disabled){background:var(--surface2)}
+  .rbtn:hover{opacity:.9}
+}
+@media (prefers-reduced-motion:reduce){.rsv *{transition:none!important}}

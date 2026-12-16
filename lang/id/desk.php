@@ -5,7 +5,31 @@ return [
     'too_many' => 'Terlalu banyak percobaan. Coba lagi nanti.',
     'session_expired' => 'Sesi staf berakhir. Masukkan kode lagi.',
     'full_only' => 'Hanya admin / finance.',
+    'paid_full_only' => 'Sesi ini sudah dibayar. Minta admin / finance untuk mengubah statusnya.',
+    'inbox' => [
+        'not_image' => 'Kiriman harus gambar JPG, PNG, atau WebP (maks 5 MB).',
+        'full' => 'Kotak masuk penuh. Proses dulu bukti yang ada.',
+    ],
+
+    'online' => [
+        'class' => 'Kelas ini tidak bisa dipesan online.',
+        'coach' => 'Pilih coach yang tersedia.',
+        'participants' => 'Jumlah peserta melebihi kapasitas kelas.',
+        'duration' => 'Durasi tidak tersedia.',
+        'taken' => 'Jam itu baru saja terisi. Pilih jam lain.',
+        'method' => 'Cara bayar ini belum tersedia.',
+        'too_many' => 'Nomor ini masih punya booking yang belum selesai. Selesaikan dulu atau hubungi kami.',
+        'gateway' => 'Pembayaran online sedang tidak bisa dipakai. Coba lagi atau pilih transfer.',
+        'date' => 'Tanggal di luar jangkauan booking online.',
+        'not_found' => 'Booking tidak ditemukan. Periksa kode dan nomor WA.',
+        'decided' => 'Booking ini sudah diputuskan.',
+    ],
+
     'booking' => [
+        'package_coaching_only' => 'Paket hanya untuk kelas coaching.',
+        'package_owner' => 'Paket ini milik customer lain.',
+        'package_expired' => 'Paket sudah tidak berlaku di tanggal itu.',
+        'package_empty' => 'Sisa sesi paket tidak cukup.',
         'end_before_start' => 'Jam selesai harus setelah jam mulai.',
         'coach_required' => 'Pilih coach.',
         'court_required' => 'Pilih court.',

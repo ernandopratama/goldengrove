@@ -99,17 +99,38 @@ class DeskBookingTest extends TestCase
         $this->patchJson("/api/court-sessions/{$first->id}", ['status' => 'scheduled'])->assertStatus(422);
     }
 
-    public function test_front_office_may_book_but_not_discount_cancel_or_delete(): void
+    public function test_front_office_may_book_but_not_discount(): void
     {
         $this->login('222222');
         $session = $this->book();
 
         $this->postJson('/api/bookings', $this->booking(['start' => '12:00', 'end' => '13:00', 'court_pct' => 100]))->assertForbidden();
         $this->postJson('/api/bookings', $this->booking(['start' => '12:00', 'end' => '13:00', 'scheme' => 'owner']))->assertForbidden();
-        $this->patchJson("/api/court-sessions/{$session->id}", ['status' => 'cancelled'])->assertForbidden();
-        $this->deleteJson('/api/court-sessions', ['p_ids' => [$session->id]])->assertForbidden();
         $this->patchJson("/api/court-sessions/{$session->id}", ['status' => 'done', 'ballboy_id' => 'stf-dodo'])->assertOk();
         $this->assertSame(30000, $session->refresh()->ballboy_commission);
+    }
+
+    public function test_front_office_cannot_turn_paid_money_into_customer_credit(): void
+    {
+        $this->login('222222');
+        $paid = $this->book(['channel' => 'ayo']);
+        $unpaid = $this->book(['start' => '11:00', 'end' => '12:00']);
+        $this->postJson("/api/bookings/{$paid->booking_id}/settle-ayo")->assertOk();
+
+        foreach (['no_show', 'rescheduled'] as $status) {
+            $this->patchJson("/api/court-sessions/{$paid->id}", ['status' => $status])->assertForbidden();
+        }
+        $this->assertSame('scheduled', $paid->refresh()->status->value);
+        $this->assertDatabaseCount('customer_credits', 0);
+
+        // Tanpa uang yang dilepas, front office tetap boleh; sesi terbayar tetap bisa ditandai selesai.
+        $this->patchJson("/api/court-sessions/{$unpaid->id}", ['status' => 'no_show'])->assertOk();
+        $this->patchJson("/api/court-sessions/{$paid->id}", ['status' => 'done'])->assertOk();
+
+        // Akses penuh tetap bisa, dan uangnya menjadi saldo.
+        $this->login('111111');
+        $this->patchJson("/api/court-sessions/{$paid->id}", ['status' => 'no_show'])->assertOk();
+        $this->assertDatabaseCount('customer_credits', 1);
     }
 
     public function test_editing_notes_keeps_the_old_price_and_moving_the_session_reprices_it(): void

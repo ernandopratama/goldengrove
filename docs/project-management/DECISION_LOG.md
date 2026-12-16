@@ -105,6 +105,9 @@ Sumber: instruksi pengguna di sesi kerja, 14-12-2026. Konfirmasi pemilik proyek 
 | ID | Area | Keputusan | Diputuskan oleh | Dampak |
 |---|---|---|---|---|
 | D-049 | Repo | **Remote git di GitHub** (`origin`). Branch kerja `port-v6` di-push ke `origin`. | Pengguna (sesi 14-12-2026) | Menjawab OQ-33 butir (d) sebagian; daftar siapa yang punya akses masih terbuka. |
+| D-050 | Paket coaching | **Aturan paket sesi di aplikasi v6:** (1) hanya coaching yang gratis; sewa court dan ball boy tetap ditagih; (2) kuota kembali bila sesi batal, reschedule, atau dihapus, tidak kembali bila no show; (3) hanya untuk booking atas nama pemilik paket; (4) paket dibuat admin/finance di halaman Customer. | Pengguna (sesi 14-12-2026) | Menjawab OQ-19 untuk pemakai dan cakupan diskon. Harga/penjualan paket, Grove Team (bila dipakai bersama), dan koreksi/penonaktifan paket belum diputuskan. |
+| D-051 | Front office & integrasi | **Ikuti PANDUAN v6:** (1) front office tidak menerima angka uang, tagihan, invoice, atau pembayaran; (2) front office boleh membatalkan dan menghapus sesi yang belum ada uang masuk, sesi terbayar tetap admin/finance. **Sinkron Google Sheets tidak dibangun dulu** supaya spreadsheet lama tidak tersentuh. | Pengguna (sesi 14-12-2026) | Menjawab OQ-40. Harga di form booking tetap tampil karena dipakai memberi tahu customer. |
+| D-052 | Booking online | **Pelanggan booking sendiri di halaman publik tanpa akun** (nama + nomor WA; cek status dengan kode booking + nomor WA). Layanan: sewa court dan coaching; Academy tetap lewat staf. Bayar lunas di muka, slot ditahan 24 jam. Dua cara bayar: **Midtrans** (booking langsung terkonfirmasi) dan **transfer manual** dengan unggah bukti (sah setelah admin menyetujui). Biaya Midtrans ditanggung Golden Grove. Menggantikan asumsi A-009 (tanpa payment gateway) dan mengubah D-014 untuk pembayaran Midtrans. | Pemilik proyek (sesi 14-12-2026) |
 
 ## 2. Asumsi kerja
 

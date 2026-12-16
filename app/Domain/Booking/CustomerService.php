@@ -14,13 +14,7 @@ class CustomerService
         $customer = Customer::where('is_active', true)->whereRaw('lower(full_name) = ?', [mb_strtolower($name)])->first();
 
         if ($customer === null) {
-            $last = Customer::orderByDesc('code')->lockForUpdate()->value('code');
-
-            return Customer::create([
-                'code' => 'C'.str_pad((string) ((int) substr((string) $last, 1) + 1), 5, '0', STR_PAD_LEFT),
-                'full_name' => $name,
-                'phone' => $phone,
-            ]);
+            return $this->add($name, $phone);
         }
 
         if ($customer->phone === null && $phone !== null) {
@@ -28,6 +22,30 @@ class CustomerService
         }
 
         return $customer;
+    }
+
+    private function add(string $name, ?string $phone): Customer
+    {
+        $last = Customer::orderByDesc('code')->lockForUpdate()->value('code');
+
+        return Customer::create([
+            'code' => 'C'.str_pad((string) ((int) substr((string) $last, 1) + 1), 5, '0', STR_PAD_LEFT),
+            'full_name' => $name,
+            'phone' => $phone,
+        ]);
+    }
+
+    /**
+     * Untuk pengisi anonim (booking online): data lama dipakai hanya bila nama DAN nomornya cocok,
+     * supaya orang yang mengetik nama customer lain tidak menempel ke datanya.
+     */
+    public function findOrCreateByPhone(string $name, string $phone): Customer
+    {
+        $name = self::cleanName($name);
+        $phone = self::normalizePhone($phone);
+
+        return Customer::where('is_active', true)->where('phone', $phone)->whereRaw('lower(full_name) = ?', [mb_strtolower($name)])->first()
+            ?? $this->add($name, $phone);
     }
 
     public static function cleanName(string $name): string

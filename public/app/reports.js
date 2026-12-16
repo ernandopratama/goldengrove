@@ -10,7 +10,7 @@
   const dD = s => { const d = pd(s); return `${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()]}`; };
   const hm = t => String(t || '').slice(0, 5).replace(':', '.');
   const jam = h => (Math.round(h * 100) / 100).toString().replace('.', ',');
-  const MET = { transfer: 'Transfer', qris: 'QRIS', cash: 'Tunai', ayo: 'AYO', credit: 'Saldo', unknown: 'Lainnya' };
+  const MET = { transfer: 'Transfer', qris: 'QRIS', cash: 'Tunai', ayo: 'AYO', midtrans: 'Midtrans', credit: 'Saldo', unknown: 'Lainnya' };
 
   let logoData = null;
   async function logo() {

@@ -107,11 +107,11 @@
 
 | ID | Aturan | Sumber | Status |
 |---|---|---|---|
-| BR-95 | Pelanggan dapat memesan sendiri. Booking hasil self-booking berstatus **menunggu approval** sampai admin menyetujuinya; booking yang belum disetujui belum dianggap pasti. | D-014 | PLANNED → OQ-29 |
-| BR-96 | Pelanggan **wajib mengunggah bukti bayar** sebelum booking dapat diajukan untuk approval. Pembayaran dilakukan di luar sistem (transfer); tidak ada payment gateway (A-009). | D-014, A-009 | PLANNED → OQ-29 |
-| BR-97 | Admin menyetujui (**approve**) atau menolak bukti bayar. Pencatat dan waktu keputusan tersimpan di activity log. Approve adalah permission tersendiri pada matriks role (D-032); apakah penyetuju boleh sekaligus Finance atau admin penerima booking → OQ-35. | D-014, D-032 | PLANNED → OQ-35 |
-| BR-98 | Cek bentrok court dan coach (BR-23, BR-24) berlaku juga untuk self-booking. Apakah slot ditahan selama menunggu approval dan berapa lama menunggu belum diputuskan. | D-014 | PLANNED → OQ-29 |
-| BR-99 | Booking dari self-booking dicatat dengan kanal "Self-booking" dan metode bayar "TRANSFER" (daftar kanal/metode dapat bertambah). | A-009 | PLANNED |
+| BR-95 | Pelanggan dapat memesan sendiri di halaman publik tanpa akun. Transfer manual berstatus **menunggu persetujuan** sampai admin menyetujui; pembayaran Midtrans yang berhasil langsung terkonfirmasi. | D-014, D-052 | IMPLEMENTED |
+| BR-96 | Booking online wajib **lunas di muka**: lewat Midtrans, atau transfer dengan unggah bukti (gambar, maks 5 MB). | D-052 | IMPLEMENTED |
+| BR-97 | Admin, finance, owner, atau manager menyetujui atau menolak bukti transfer. Pencatat dan waktu keputusan tersimpan. Pemisahan penyetuju → OQ-35. | D-014, D-052 | IMPLEMENTED |
+| BR-98 | Cek bentrok court dan coach berlaku juga untuk booking online. Slot ditahan 24 jam; lewat batas atau ditolak, slot dibuka lagi. Uang yang masuk untuk slot yang sudah dilepas ditandai perlu dikembalikan. | D-052 | IMPLEMENTED |
+| BR-99 | Booking online dicatat dengan kanal `online` dan metode bayar `transfer` atau `midtrans`. Maksimal 2 booking aktif per nomor WA, paling jauh 30 hari ke depan. | D-052 | IMPLEMENTED |
 | BR-100 | **Perubahan jadwal dan pembatalan dapat dilakukan paling lambat H-1**, dihitung dari **tanggal jadwal** (D-015, D-020). Contoh: sesi Sabtu 20 Nov → H-1 = Jumat 19 Nov. | D-015, D-020 | PLANNED → OQ-30 |
 | BR-101 | Batas jam akhir pada hari H-1 (mis. 23.59) dan pihak yang terkena batas (pelanggan, admin) belum ditetapkan. | — | PLANNED → OQ-30 |
 | BR-102 | Setelah lewat batas H-1, perubahan/pembatalan memerlukan override yang tercatat. Siapa yang boleh override belum ditetapkan. | Rekomendasi audit | PLANNED → OQ-30 |

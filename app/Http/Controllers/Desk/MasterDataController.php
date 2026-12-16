@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Desk;
 
+use App\Domain\Booking\BookingService;
+use App\Domain\Booking\CustomerService;
 use App\Domain\Pricing\CourtRateService;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessSetting;
 use App\Models\MessageTemplate;
+use App\Models\StaffMember;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /** Perubahan data master: hanya akses penuh (middleware desk:full). */
@@ -42,7 +46,7 @@ class MasterDataController extends Controller
         return response()->json([['key' => $template->key]]);
     }
 
-    public function courtRates(Request $request, CourtRateService $rates): JsonResponse
+    public function courtRates(Request $request, CourtRateService $rates, BookingService $bookings): JsonResponse
     {
         $data = $request->validate([
             'p_from' => ['required', 'date_format:Y-m-d'],
@@ -52,10 +56,24 @@ class MasterDataController extends Controller
             'p_rows.*.day_type' => ['nullable', Rule::in(['any', 'weekday', 'weekend'])],
             'p_rows.*.start' => ['exclude_if:p_for,coaching', 'required', 'date_format:H:i'],
             'p_rows.*.end' => ['exclude_if:p_for,coaching', 'required', 'regex:/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/'],
+            'p_requote' => ['nullable', 'boolean'],
         ]);
 
-        $count = $rates->replace($data['p_for'], $data['p_from'], array_values($data['p_rows']));
+        // Satu transaksi: kalau hitung ulang gagal, tarif juga tidak jadi berubah.
+        [$count, $requoted] = DB::transaction(fn () => [
+            $rates->replace($data['p_for'], $data['p_from'], array_values($data['p_rows'])),
+            empty($data['p_requote']) ? 0 : $bookings->requoteCourt($data['p_for'], $data['p_from']),
+        ]);
 
-        return response()->json(['ok' => true, 'rows' => $count, 'requoted' => 0]);
+        return response()->json(['ok' => true, 'rows' => $count, 'requoted' => $requoted]);
+    }
+
+    public function staffPhone(Request $request, string $staffId): JsonResponse
+    {
+        $phone = $request->validate(['phone' => ['nullable', 'string', 'max:30']])['phone'] ?? null;
+        // Bukan route model binding: id staf data master (stf-...) bukan ULID.
+        StaffMember::findOrFail($staffId)->update(['phone' => CustomerService::normalizePhone($phone)]);
+
+        return response()->json(['ok' => true]);
     }
 }
