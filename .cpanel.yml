@@ -7,8 +7,9 @@ deployment:
     - mkdir -p $DEPLOYPATH
     # .env dibuat manual sekali di server; tanpa itu deploy berhenti sebelum menyentuh database.
     - test -f $DEPLOYPATH/.env || { echo "Buat $DEPLOYPATH/.env dulu (lihat runbook)"; exit 1; }
-    - /usr/bin/rsync -a --delete --exclude='/.git/' --exclude='/.env' --exclude='/vendor/' --exclude='/storage/' --exclude='/public/storage' --exclude='/public/.well-known/' ./ $DEPLOYPATH/
-    - /usr/bin/rsync -a --ignore-existing storage/ $DEPLOYPATH/storage/
-    - cd $DEPLOYPATH && composer install --no-dev --optimize-autoloader --no-interaction
+    # Server tidak punya rsync. git archive hanya berisi file yang di-commit, jadi .env, vendor/, dan isi storage/ tidak tertimpa.
+    # shortcut: file yang dihapus dari repo tetap tertinggal di $DEPLOYPATH; hapus manual bila mengganggu.
+    - git archive --format=tar HEAD | tar -x -C $DEPLOYPATH
+    - cd $DEPLOYPATH && $HOME/bin/composer install --no-dev --optimize-autoloader --no-interaction
     - cd $DEPLOYPATH && php artisan migrate --force
     - cd $DEPLOYPATH && php artisan optimize

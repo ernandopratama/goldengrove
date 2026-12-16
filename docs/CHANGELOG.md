@@ -8,7 +8,8 @@
 - **Status:** konfigurasi siap; **belum dicoba di server cPanel**.
 - **Perubahan:** `.cpanel.yml` baru: menyalin kode branch `dev` dari clone cPanel ke `~/goldengrove-dev` (tanpa `.env`, `vendor/`, `storage/`), lalu `composer install --no-dev`, `php artisan migrate --force`, `php artisan optimize`. Deploy berhenti bila `.env` server belum ada. Panduan di DEPLOYMENT_RUNBOOK §6.
 - **Dokumen:** DECISION_LOG (D-053), OPEN_QUESTIONS (OQ-33), ENVIRONMENT_AND_DEPLOYMENT, DEPLOYMENT_RUNBOOK.
-- **Belum:** queue worker permanen tidak tersedia di shared hosting; versi PHP CLI dan Composer server perlu dicek.
+- **Perbaikan (deploy pertama):** server tidak punya `rsync`, jadi penyalinan diganti `git archive HEAD | tar`; Composer dipanggil dengan path `$HOME/bin/composer`. Deploy pertama berhenti dengan benar karena `.env` server belum ada. Server: PHP CLI 8.5, Composer 2.10, SSH port 45022.
+- **Belum:** queue worker permanen tidak tersedia di shared hosting.
 
 ## 2026-12-16 — Perbaikan fixture prototipe: booking multi-court selalu ada (BR-20)
 

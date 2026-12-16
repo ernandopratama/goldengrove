@@ -118,7 +118,7 @@ Susunan folder di server:
 ### 6.1 Persiapan sekali
 
 1. **Kunci SSH untuk GitHub** (repo privat): cPanel → *SSH Access* → *Manage SSH Keys* → buat kunci tanpa passphrase. Salin kunci publiknya ke GitHub → repo → *Settings* → *Deploy keys* → *Add deploy key* (read-only, jangan centang *Allow write access*). Kunci privat tidak pernah keluar dari server.
-2. **Cek PHP dan Composer** lewat cPanel → *Terminal*: `php -v` harus 8.3 atau lebih baru (atur di *Select PHP Version* / *MultiPHP Manager* bila perlu), `composer --version` harus jalan, `which rsync` harus `/usr/bin/rsync`.
+2. **Cek PHP dan Composer** lewat cPanel → *Terminal*: `php -v` harus 8.3 atau lebih baru (atur di *Select PHP Version* / *MultiPHP Manager* bila perlu), `~/bin/composer --version` harus jalan (deploy memanggil `$HOME/bin/composer`). SSH akun ini memakai **port 45022**, bukan 22.
 3. **Database**: cPanel → *MySQL Databases* → buat database dan user khusus dev, beri semua hak ke database itu saja.
 4. **Subdomain**: cPanel → *Domains* → buat subdomain dev, document root `goldengrove-dev/public`. Aktifkan SSL (AutoSSL).
 5. **Clone repo**: cPanel → *Git™ Version Control* → *Create* → *Clone a Repository* aktif, Clone URL `git@github.com:<pemilik>/goldengrove.git`, Repository Path `repositories/goldengrove`. Setelah selesai, *Manage* → pilih branch `dev` → *Update*.
@@ -141,7 +141,7 @@ Data demo (opsional, database dev saja): `php artisan db:seed` di `~/goldengrove
 
 1. Push perubahan ke branch `dev` di GitHub.
 2. cPanel → *Git™ Version Control* → *Manage* → *Pull or Deploy* → *Update from Remote*, lalu *Deploy HEAD Commit*.
-3. `.cpanel.yml` menyalin kode (tanpa `.env`, `vendor/`, `storage/`), menjalankan `composer install --no-dev`, `php artisan migrate --force`, dan `php artisan optimize`. Bila `.env` belum ada, deploy berhenti sebelum menyentuh database.
+3. `.cpanel.yml` mengekstrak file yang di-commit (`git archive HEAD | tar`, karena server tidak punya `rsync`) ke `~/goldengrove-dev`, jadi `.env`, `vendor/`, dan isi `storage/` tidak tertimpa. File yang dihapus dari repo tidak ikut terhapus di server. Lalu menjalankan `composer install --no-dev`, `php artisan migrate --force`, dan `php artisan optimize`. Bila `.env` belum ada, deploy berhenti sebelum menyentuh database.
 4. Hasil dan error deploy ada di log yang ditampilkan halaman *Pull or Deploy*.
 
 Catatan: aset Vite (`public/build`) tidak dibangun di server; aplikasi utama (`public/app`) tidak memakainya, hanya halaman `/dev` yang memang hanya ada saat `APP_ENV=local`.
