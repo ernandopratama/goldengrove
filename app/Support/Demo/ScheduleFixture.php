@@ -142,17 +142,35 @@ class ScheduleFixture
      */
     private static function withMultiCourtBooking(array $sessions): array
     {
-        $court2 = array_filter($sessions, fn ($s) => $s['court_id'] === 2);
+        $overlaps = fn (array $a, array $b) => $a['start_minute'] < $b['end_minute'] && $a['end_minute'] > $b['start_minute'];
+        $twin = null;
 
-        foreach ($sessions as $s) {
+        foreach ($sessions as $i => $s) {
             if ($s['court_id'] !== 1 || $s['type'] !== 'rental' || $s['status'] === SessionStatus::Cancelled) {
                 continue;
             }
-            $free = ! array_filter($court2, fn ($o) => $o['start_minute'] < $s['end_minute'] && $o['end_minute'] > $s['start_minute']);
-            if ($free) {
-                $sessions[] = array_merge($s, ['id' => count($sessions) + 1, 'court_id' => 2, 'extra' => 0]);
+            $court2 = array_filter($sessions, fn ($o) => $o['court_id'] === 2 && $overlaps($o, $s));
+            if (! $court2) {
+                $twin = $i;
                 break;
             }
+        }
+
+        // Data acak per tanggal: bila tak ada sewa Court 1 yang slotnya kosong di Court 2, ubah sesi Court 1 pertama
+        // menjadi sewa dan kosongkan slotnya di Court 2, supaya booking multi-court selalu ada.
+        if ($twin === null) {
+            foreach ($sessions as $i => $s) {
+                if ($s['court_id'] === 1 && $s['status'] !== SessionStatus::Cancelled && $s['status'] !== SessionStatus::Rescheduled) {
+                    $twin = $i;
+                    $sessions[$i] = $s = array_merge($s, ['type' => 'rental', 'class' => 'Sewa Court (Tanpa Coaching)', 'coach' => null]);
+                    $sessions = array_filter($sessions, fn ($o) => $o['court_id'] !== 2 || ! $overlaps($o, $s));
+                    break;
+                }
+            }
+        }
+
+        if ($twin !== null) {
+            $sessions[] = array_merge($sessions[$twin], ['id' => max(array_column($sessions, 'id')) + 1, 'court_id' => 2, 'extra' => 0]);
         }
 
         // Jaga kontrak "urut court lalu jam" setelah kembaran ditambahkan di akhir.

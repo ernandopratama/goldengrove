@@ -3,6 +3,13 @@
 > **Status dokumen:** Draft v0.12 · **Terakhir diperbarui:** 2026-12-14 · **Pemilik:** Rifan Heriyadi (Owner)
 > **Peran:** Riwayat perubahan kode dan dokumen, terbaru di atas. Format entri: `## YYYY-MM-DD — judul (D-/OQ- terkait)`, lalu Status, Perubahan, Diuji, Belum. Bila file menjadi terlalu panjang, entri lama dipindah ke arsip per tahun.
 
+## 2026-12-16 — Perbaikan fixture prototipe: booking multi-court selalu ada (BR-20)
+
+- **Status:** alat bantu lokal (`APP_ENV=local`), data fiktif; tidak memengaruhi aplikasi.
+- **Temuan:** `ScreenPrototypeTest::test_booking_detail_and_invoice_render_without_account_numbers` gagal pada pekan tertentu, karena data contoh diacak per tanggal dan kadang tidak ada sewa Court 1 yang slotnya kosong di Court 2.
+- **Perubahan:** `ScheduleFixture::withMultiCourtBooking` mengubah sesi Court 1 pertama menjadi sewa dan mengosongkan slotnya di Court 2 bila tidak ada kandidat alami. Hari yang sudah punya kandidat tidak berubah.
+- **Diuji:** `php artisan test` 102 lulus; fixture dicek untuk 400 tanggal berurutan, semuanya punya booking multi-court.
+
 ## 2026-12-14 — Paket sesi coaching di server (D-050)
 
 - **Status:** `IMPLEMENTED` (`app/Models/Package.php`, `PackageController`, `BookingService`, `ScheduleController`, `public/app`), diuji di `tests/Feature/DeskPackageTest.php`.
